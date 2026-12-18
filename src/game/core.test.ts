@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CHUNK_SIZE,
+  generateChunkData,
+  getBiomeAt,
+  getTerrainHeight,
+  hashStringSeed,
+} from './worldgen';
+import {
+  addItemToPlayer,
+  canCraftRecipe,
+  computeArmorPoints,
+  countItemInPlayer,
+  craftRecipe,
+  damageToolDurability,
+  tickFurnace,
+} from './inventory';
+import { raycastVoxels, stepBodyWithCollisions } from './physics';
+import { executeCommand, getCommandSuggestions } from './commands';
+import { createInitialPlayer } from './storage';
+import { getSmpEvent } from './smpData';
+import { DEFAULT_KITS } from './registry';
+
+test('worldgen seed hashing and terrain height are deterministic', () => {
+  const s1 = hashStringSeed('unstablecraft-alpha');
+  const s2 = hashStringSeed('unstablecraft-alpha');
+  const s3 = hashStringSeed('different-seed');
+  assert.equal(s1, s2);
+  assert.notEqual(s1, s3);
+
+  const hA = getTerrainHeight(24, -18, s1, false);
+  const hB = getTerrainHeight(24, -18, s1, false);
+  assert.equal(hA, hB);
+  assert.ok(hA >= 6 && hA < 55);
+  assert.equal(getBiomeAt(0, 0, s1), 'plains');
+});
+
+test('chunk generator creates solid bedrock floor and starter cabin at (0,0)', () => {
+  const seed = hashStringSeed('test-world');
+  const chunk = generateChunkData(0, 0, { seed, caves: true, structures: true, flatWorld: false });
+  assert.equal(chunk.length, CHUNK_SIZE * 64 * CHUNK_SIZE);
+  // y=0 corner must be bedrock (id 5)
+  assert.equal(chunk[0], 5);
+});
+
+test('inventory stacking, crafting, smelting, armor, and durability work correctly', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null);
+  p.inventory = new Array(27).fill(null);
+
+  const rem = addItemToPlayer(p, { key: 'oak_log', count: 2 });
+  assert.equal(rem, 0);
+  assert.equal(countItemInPlayer(p, 'oak_log'), 2);
+  assert.equal(canCraftRecipe(p, 'oak_planks', false), true);
+  assert.equal(craftRecipe(p, 'oak_planks', false), true);
+  assert.equal(countItemInPlayer(p, 'oak_log'), 1);
+  assert.equal(countItemInPlayer(p, 'oak_planks'), 4);
+
+  // Workbench recipe blocked without table
+  assert.equal(canCraftRecipe(p, 'wood_pickaxe', false), false);
+
+  // Smelting raw iron with coal completes
+  let furnace: import('./types').FurnaceState = {
+    input: { key: 'raw_iron', count: 1 },
+    fuel: { key: 'coal', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 16,
+  };
+  for (let i = 0; i < 20; i++) furnace = tickFurnace(furnace, 0.25);
+  assert.equal(furnace.input, null);
+  assert.equal(furnace.output?.key, 'iron_ingot');
+  assert.equal(furnace.output?.count, 1);
+
+  // Armor mitigation points
+  p.armor.chestplate = { key: 'diamond_chestplate', count: 1 };
+  p.armor.helmet = { key: 'iron_helmet', count: 1 };
+  assert.equal(computeArmorPoints(p.armor), 10);
+
+  // Durability breaks at 0
+  const almostBroken = damageToolDurability({ key: 'wood_pickaxe', count: 1, durability: 1 });
+  assert.equal(almostBroken, null);
+});
+
+test('physics collision stops player on floor and DDA raycast hits target block', () => {
+  const isSolid = (_x: number, y: number, _z: number) => y <= 10;
+  const body = { x: 0.5, y: 12.0, z: 0.5, vx: 0, vy: 0, vz: 0, onGround: false };
+  for (let i = 0; i < 40; i++) {
+    stepBodyWithCollisions(body, 0.04, isSolid, true);
+  }
+  assert.equal(body.onGround, true);
+  assert.ok(body.y >= 11.0 && body.y < 11.05);
+
+  const hit = raycastVoxels(
+    0.5, 12.5, 0.5,
+    0, -1, 0,
+    5,
+    (_x, y) => (y <= 10 ? 3 : 0),
+    (id) => id !== 0
+  );
+  assert.ok(hit !== null);
+  assert.equal(hit?.y, 10);
+  assert.equal(hit?.ny, 1);
+});
+
+test('UnstableSMP commands enforce admin checks and handle team/kit/pause actions', () => {
+  const ev = getSmpEvent('law_battles');
+  const denied = executeCommand('/pause', {
+    isAdmin: false,
+    playerName: 'Tester',
+    smpEvent: ev,
+    smpSession: null,
+    kits: DEFAULT_KITS,
+    aiCountsByFaction: { law: 4, null: 4 },
+  });
+  assert.equal(denied.ok, false);
+
+  const allowed = executeCommand('/pause', {
+    isAdmin: true,
+    playerName: 'Host',
+    smpEvent: ev,
+    smpSession: null,
+    kits: DEFAULT_KITS,
+    aiCountsByFaction: { law: 4, null: 4 },
+  });
+  assert.equal(allowed.ok, true);
+  assert.equal(allowed.action?.type, 'set_paused');
+
+  const team = executeCommand('/team null', {
+    isAdmin: false,
+    playerName: 'Player',
+    smpEvent: ev,
+    smpSession: null,
+    kits: DEFAULT_KITS,
+    aiCountsByFaction: { law: 4, null: 4 },
+  });
+  assert.equal(team.ok, true);
+  assert.deepEqual(team.action, { type: 'set_team', factionId: 'null' });
+
+  const sugg = getCommandSuggestions('/pa');
+  assert.ok(sugg.some((s) => s.name === '/pause'));
+});

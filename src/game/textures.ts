@@ -1,0 +1,813 @@
+import { ResourcePackId } from './types';
+
+// ---------------------------------------------------------------------------
+// Deterministic 16x16 Pixel-Art Texture Atlas Generator
+// Zero random noise, zero blurry gradients, zero AI-looking plastic surfaces.
+// Every tile is crafted on a 16x16 grid with restrained, natural palettes and
+// consistent upper-left directional lighting.
+// ---------------------------------------------------------------------------
+
+export const TILE_SIZE = 16;
+export const ATLAS_COLS = 16;
+export const ATLAS_ROWS = 8; // 128 tile slots
+export const ATLAS_WIDTH = TILE_SIZE * ATLAS_COLS;
+export const ATLAS_HEIGHT = TILE_SIZE * ATLAS_ROWS;
+
+// Deterministic pixel hash for repeatable natural patterns
+function h(x: number, y: number, seed = 1): number {
+  let n = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+  n = (n ^ (n >> 13)) * 1274126177;
+  n = n ^ (n >> 16);
+  return (n >>> 0) / 4294967295;
+}
+
+function clampByte(v: number): number {
+  return Math.max(0, Math.min(255, Math.round(v)));
+}
+
+function shiftHex(hex: string, delta: number): string {
+  const c = parseInt(hex.slice(1), 16);
+  const r = clampByte(((c >> 16) & 255) + delta);
+  const g = clampByte(((c >> 8) & 255) + delta);
+  const b = clampByte((c & 255) + delta);
+  return `rgb(${r},${g},${b})`;
+}
+
+interface PackPalette {
+  grass: [string, string, string, string];
+  dirt: [string, string, string, string];
+  stone: [string, string, string, string];
+  oakPlank: [string, string, string];
+  sand: [string, string, string];
+  water: string;
+  leaves: [string, string, string];
+}
+
+const PACK_PALETTES: Record<ResourcePackId, PackPalette> = {
+  natural: {
+    grass: ['#5ca33b', '#6cb848', '#7ecc56', '#4c8c30'],
+    dirt: ['#7a5436', '#8c6240', '#9d714b', '#634329'],
+    stone: ['#767c80', '#878d91', '#999fa3', '#5f6569'],
+    oakPlank: ['#a9814c', '#bd9259', '#8a6639'],
+    sand: ['#d8c78d', '#e4d49e', '#c9b67b'],
+    water: 'rgba(48, 134, 212, 0.72)',
+    leaves: ['#478531', '#589c3f', '#366b24'],
+  },
+  crisp: {
+    grass: ['#407b3f', '#4e8f4b', '#60a35a', '#356834'],
+    dirt: ['#614530', '#705139', '#805e43', '#503827'],
+    stone: ['#727a82', '#868f98', '#98a1ab', '#5d656d'],
+    oakPlank: ['#a37e4e', '#ba9460', '#87663d'],
+    sand: ['#cfc091', '#ded0a2', '#bfb080'],
+    water: 'rgba(46, 134, 186, 0.70)',
+    leaves: ['#356b38', '#448246', '#28542a'],
+  },
+  warm_earth: {
+    grass: ['#6c7a32', '#7f8f3d', '#94a34d', '#586426'],
+    dirt: ['#6f4428', '#825031', '#945f3e', '#59341d'],
+    stone: ['#736b62', '#857d73', '#978e84', '#5f5850'],
+    oakPlank: ['#8b5d34', '#a16e40', '#704926'],
+    sand: ['#d1ad71', '#dfbe82', '#bfa060'],
+    water: 'rgba(62, 116, 145, 0.74)',
+    leaves: ['#647329', '#7d8f34', '#4b571e'],
+  },
+};
+
+export interface AtlasData {
+  canvas: HTMLCanvasElement;
+  uvMap: Record<string, [number, number, number, number]>; // [u0, v0, u1, v1]
+  tileDataUrls: Record<string, string>;
+}
+
+const TILE_NAMES = [
+  'grass_top', 'grass_side', 'dirt', 'stone', 'cobblestone', 'bedrock', 'sand', 'sandstone_top',
+  'sandstone_side', 'gravel', 'water', 'oak_log_side', 'oak_log_top', 'oak_planks', 'oak_leaves', 'birch_log_side',
+  'birch_log_top', 'birch_planks', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'spruce_planks', 'glass', 'coal_ore',
+  'iron_ore', 'copper_ore', 'gold_ore', 'diamond_ore', 'emerald_ore', 'redstone_ore', 'lapis_ore', 'snow',
+  'snow_side', 'ice', 'deepslate', 'granite', 'stone_bricks', 'bricks', 'bookshelf', 'crafting_top',
+  'crafting_side', 'furnace_top', 'furnace_front', 'chest_top', 'chest_front', 'glowstone', 'lantern', 'torch',
+  'obsidian', 'cinder_rock', 'crimson_stone', 'end_stone', 'void_brick', 'spark_lamp', 'piston_top', 'piston_side',
+  'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
+  'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
+];
+
+function drawTile(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  ox: number,
+  oy: number,
+  pal: PackPalette
+) {
+  const px = (x: number, y: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(ox + x, oy + y, 1, 1);
+  };
+  const fillAll = (color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(ox, oy, 16, 16);
+  };
+
+  // Helper: natural soil base
+  const drawDirt = (seed = 1) => {
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const r = h(x, y, seed);
+        let col = pal.dirt[1];
+        if (r < 0.2) col = pal.dirt[0];
+        else if (r < 0.36) col = pal.dirt[2];
+        else if (r > 0.90) col = pal.dirt[3];
+        // subtle horizontal pebble pairs
+        if (r > 0.94) {
+          px(x, y, pal.stone[0]);
+        } else {
+          px(x, y, col);
+        }
+      }
+    }
+  };
+
+  // Helper: stratified natural stone
+  const drawStone = (base = pal.stone, seed = 7) => {
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const band = Math.sin((y + Math.sin(x * 0.6 + seed) * 0.8) * 1.1);
+        const r = h(x, y, seed);
+        let col = base[1];
+        if (band < -0.55 || r < 0.14) col = base[0];
+        else if (band > 0.62 && r > 0.45) col = base[2];
+        if (r > 0.91 && (x + y) % 2 === 0) col = base[3];
+        px(x, y, col);
+      }
+    }
+    // restrained diagonal fracture hints
+    px(3, 4, base[3]); px(4, 4, base[3]); px(5, 5, base[3]);
+    px(10, 11, base[3]); px(11, 11, base[3]); px(12, 12, base[0]);
+    px(2, 12, base[2]); px(3, 12, base[2]);
+    px(11, 2, base[2]); px(12, 3, base[2]);
+  };
+
+  // Helper: integrated ore vein inside stone crevices
+  const drawOre = (oreMain: string, oreBright: string, oreShadow: string, seed: number) => {
+    drawStone(pal.stone, 7);
+    const clusters: [number, number][] = [
+      [3, 3], [4, 3], [4, 4],
+      [10, 4], [11, 4], [11, 5],
+      [5, 10], [6, 10], [6, 11], [5, 11],
+      [12, 12], [11, 12],
+      [2, 7], [13, 8],
+    ];
+    for (const [cx, cy] of clusters) {
+      const r = h(cx, cy, seed);
+      if (r < 0.82) {
+        // crevice shadow directly below-right
+        if (cx + 1 < 16 && cy + 1 < 16) px(cx + 1, cy + 1, pal.stone[3]);
+        px(cx, cy, r < 0.25 ? oreBright : r > 0.65 ? oreShadow : oreMain);
+      }
+    }
+  };
+
+  // Helper: wooden planks with believable grain and plank seams
+  const drawPlanks = (colors: [string, string, string], seed: number) => {
+    for (let y = 0; y < 16; y++) {
+      const plankRow = Math.floor(y / 4);
+      const localY = y % 4;
+      const jointX = (plankRow * 5 + 3 + seed) % 14 + 1;
+      for (let x = 0; x < 16; x++) {
+        if (localY === 3 || x === jointX) {
+          px(x, y, colors[2]); // recessed seam
+        } else if (localY === 0) {
+          px(x, y, shiftHex(colors[1], h(x, y, seed) > 0.5 ? 6 : 0)); // upper bevel highlight
+        } else {
+          const wave = Math.sin(x * 0.45 + plankRow * 2.1 + seed);
+          px(x, y, wave > 0.55 ? colors[1] : wave < -0.55 ? colors[0] : shiftHex(colors[0], 10));
+        }
+      }
+    }
+  };
+
+  // Helper: log bark side
+  const drawLogSide = (dark: string, mid: string, light: string, seed: number) => {
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const ridge = (x + Math.floor(h(x, y >> 1, seed) * 2)) % 3;
+        let col = ridge === 0 ? dark : ridge === 1 ? mid : light;
+        if (h(x, y, seed + 3) > 0.85) col = dark;
+        if (x === 0 || x === 15) col = dark;
+        px(x, y, col);
+      }
+    }
+  };
+
+  // Helper: log cut ring top
+  const drawLogTop = (bark: string, outerWood: string, heartwood: string) => {
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+        if (d >= 6.5) px(x, y, bark);
+        else if (d >= 5.2 || (d >= 2.8 && d <= 3.7)) px(x, y, outerWood);
+        else px(x, y, heartwood);
+      }
+    }
+  };
+
+  switch (name) {
+    case 'grass_top': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 2);
+          let col = pal.grass[1];
+          if (r < 0.22) col = pal.grass[0];
+          else if (r > 0.72) col = pal.grass[2];
+          else if (r > 0.90) col = pal.grass[3];
+          // delicate turf tufts
+          if (h(x, y - 1, 9) > 0.88 && y > 0) col = pal.grass[2];
+          px(x, y, col);
+        }
+      }
+      break;
+    }
+    case 'grass_side': {
+      drawDirt(1);
+      for (let x = 0; x < 16; x++) {
+        const hang = 3 + Math.floor(h(x, 0, 5) * 3);
+        for (let y = 0; y < hang; y++) {
+          const isTip = y === hang - 1;
+          const r = h(x, y, 12);
+          px(x, y, isTip ? pal.grass[3] : y === 0 ? pal.grass[2] : r > 0.5 ? pal.grass[1] : pal.grass[0]);
+        }
+        if (hang < 16) px(x, hang, pal.dirt[3]); // contact shadow under turf lip
+      }
+      break;
+    }
+    case 'dirt':
+      drawDirt(1);
+      break;
+    case 'stone':
+      drawStone(pal.stone, 7);
+      break;
+    case 'cobblestone': {
+      fillAll(pal.stone[3]);
+      // Hand-fitted rounded stones with recessed mortar
+      const stones = [
+        [0, 0, 6, 4], [7, 0, 8, 5], [0, 5, 4, 5], [5, 5, 6, 4], [12, 6, 4, 4],
+        [0, 11, 7, 5], [8, 10, 8, 6],
+      ];
+      for (let i = 0; i < stones.length; i++) {
+        const [sx, sy, sw, sh] = stones[i];
+        const shade = (i % 3) * 7 - 6;
+        for (let y = sy; y < Math.min(16, sy + sh); y++) {
+          for (let x = sx; x < Math.min(16, sx + sw); x++) {
+            const onEdge = x === sx + sw - 1 || y === sy + sh - 1;
+            const onTopLeft = x === sx || y === sy;
+            if (onEdge) px(x, y, pal.stone[3]);
+            else if (onTopLeft) px(x, y, shiftHex(pal.stone[2], shade));
+            else px(x, y, shiftHex(pal.stone[1], shade + (h(x, y, i) > 0.7 ? -6 : 0)));
+          }
+        }
+      }
+      break;
+    }
+    case 'bedrock': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 41);
+          px(x, y, r < 0.28 ? '#232629' : r < 0.58 ? '#3a3e42' : r < 0.85 ? '#4c5156' : '#5e6369');
+        }
+      }
+      break;
+    }
+    case 'sand': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const ripple = Math.sin((y + Math.sin(x * 0.4) * 0.7) * 0.9);
+          const r = h(x, y, 17);
+          px(x, y, ripple > 0.45 && r > 0.35 ? pal.sand[1] : r < 0.22 ? pal.sand[2] : pal.sand[0]);
+        }
+      }
+      break;
+    }
+    case 'sandstone_top': {
+      fillAll(pal.sand[1]);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (x === 0 || y === 0) px(x, y, pal.sand[0]);
+          else if (x === 15 || y === 15) px(x, y, pal.sand[2]);
+          else px(x, y, h(x, y, 19) > 0.7 ? pal.sand[0] : pal.sand[1]);
+        }
+      }
+      break;
+    }
+    case 'sandstone_side': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (y === 0 || y === 1) px(x, y, pal.sand[1]);
+          else if (y === 2 || y === 13) px(x, y, pal.sand[2]);
+          else if (y > 2 && y < 6) px(x, y, (x % 4 === 0) ? pal.sand[2] : pal.sand[0]);
+          else px(x, y, (h(x, y, 21) > 0.7) ? pal.sand[2] : pal.sand[0]);
+        }
+      }
+      break;
+    }
+    case 'gravel': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 27);
+          px(x, y, r < 0.25 ? '#666360' : r < 0.55 ? '#827e79' : r < 0.85 ? '#96918c' : '#575350');
+        }
+      }
+      break;
+    }
+    case 'water': {
+      fillAll(pal.water);
+      ctx.fillStyle = 'rgba(130, 190, 224, 0.35)';
+      for (let x = 0; x < 16; x += 2) {
+        const wy = Math.floor(Math.sin(x * 0.6) * 1.4 + 4);
+        ctx.fillRect(ox + x, oy + wy, 2, 1);
+        ctx.fillRect(ox + ((x + 5) % 15), oy + ((wy + 7) % 15), 2, 1);
+      }
+      break;
+    }
+    case 'oak_log_side':
+      drawLogSide('#4d3621', '#664a2f', '#785838', 3);
+      break;
+    case 'oak_log_top':
+      drawLogTop('#4d3621', '#8f6b43', '#b38d5e');
+      break;
+    case 'oak_planks':
+      drawPlanks(pal.oakPlank, 1);
+      break;
+    case 'birch_log_side': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 31);
+          px(x, y, r > 0.88 && x > 1 && x < 14 ? '#3c3b36' : r < 0.2 ? '#c4c0b4' : '#dcd8ce');
+        }
+      }
+      // horizontal bark dashes
+      ctx.fillStyle = '#383631';
+      ctx.fillRect(ox + 2, oy + 3, 4, 1);
+      ctx.fillRect(ox + 9, oy + 7, 5, 1);
+      ctx.fillRect(ox + 3, oy + 12, 3, 1);
+      ctx.fillRect(ox + 11, oy + 13, 3, 1);
+      break;
+    }
+    case 'birch_log_top':
+      drawLogTop('#b8b4a8', '#c4ab7e', '#dec9a0');
+      break;
+    case 'birch_planks':
+      drawPlanks(['#bfa87e', '#d6c298', '#9c865e'], 4);
+      break;
+    case 'spruce_log_side':
+      drawLogSide('#2d1f14', '#402c1d', '#543b27', 9);
+      break;
+    case 'spruce_log_top':
+      drawLogTop('#2d1f14', '#63472d', '#7d5c3d');
+      break;
+    case 'spruce_planks':
+      drawPlanks(['#63472b', '#755636', '#4a341f'], 6);
+      break;
+    case 'oak_leaves': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 13);
+          if (r < 0.14 && (x + y) % 2 === 0) continue; // crisp leaf perforation
+          px(x, y, r < 0.36 ? pal.leaves[2] : r < 0.74 ? pal.leaves[0] : pal.leaves[1]);
+        }
+      }
+      break;
+    }
+    case 'spruce_leaves': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 22);
+          if (r < 0.14 && (x + y) % 2 === 1) continue;
+          px(x, y, r < 0.42 ? '#2e5735' : r < 0.78 ? '#3d6e44' : '#4f8756');
+        }
+      }
+      break;
+    }
+    case 'glass': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (x === 0 || y === 0 || x === 15 || y === 15) px(x, y, 'rgba(195, 224, 232, 0.92)');
+          else if ((x === 3 && y >= 3 && y <= 5) || (x === 4 && y === 3) || (x === 11 && y === 11))
+            px(x, y, 'rgba(235, 248, 252, 0.75)');
+          else px(x, y, 'rgba(155, 206, 224, 0.16)');
+        }
+      }
+      break;
+    }
+    case 'coal_ore': drawOre('#2d3033', '#424549', '#1c1e21', 51); break;
+    case 'iron_ore': drawOre('#b59076', '#d1b097', '#8a6952', 52); break;
+    case 'copper_ore': drawOre('#bf6b41', '#5a9e82', '#8e4a2b', 53); break;
+    case 'gold_ore': drawOre('#d9b13d', '#f0cf65', '#a67f1e', 54); break;
+    case 'diamond_ore': drawOre('#4bc0c9', '#8ce9f0', '#2b8a94', 55); break;
+    case 'emerald_ore': drawOre('#3ca85c', '#6cd98b', '#22753c', 56); break;
+    case 'redstone_ore': drawOre('#b83c32', '#e06055', '#82231c', 57); break;
+    case 'lapis_ore': drawOre('#355db5', '#5d86db', '#1f3b7d', 58); break;
+    case 'snow': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 61);
+          px(x, y, r < 0.25 ? '#c4d2dc' : r > 0.78 ? '#dde6ec' : '#d2dde4');
+        }
+      }
+      break;
+    }
+    case 'snow_side': {
+      drawDirt(1);
+      for (let x = 0; x < 16; x++) {
+        const hang = 3 + Math.floor(h(x, 0, 62) * 3);
+        for (let y = 0; y < hang; y++) {
+          px(x, y, y === hang - 1 ? '#b8c8d4' : y === 0 ? '#dde6ec' : '#cfdbe3');
+        }
+      }
+      break;
+    }
+    case 'ice': {
+      fillAll('rgba(148, 198, 224, 0.80)');
+      ctx.fillStyle = 'rgba(218, 240, 250, 0.55)';
+      ctx.fillRect(ox + 2, oy + 2, 4, 1);
+      ctx.fillRect(ox + 3, oy + 3, 2, 1);
+      ctx.fillRect(ox + 9, oy + 10, 4, 1);
+      ctx.fillRect(ox + 10, oy + 11, 2, 1);
+      break;
+    }
+    case 'deepslate':
+      drawStone(['#3b3f45', '#484d54', '#585e66', '#2c2f34'], 65);
+      break;
+    case 'granite':
+      drawStone(['#855d4e', '#9c705f', '#ad8371', '#6e4b3d'], 67);
+      break;
+    case 'stone_bricks': {
+      fillAll(pal.stone[3]);
+      for (let row = 0; row < 4; row++) {
+        const y0 = row * 4;
+        const offset = (row % 2) * 4;
+        for (let x = 0; x < 16; x++) {
+          const isMortarX = (x + offset) % 8 === 0;
+          for (let ly = 0; ly < 4; ly++) {
+            const y = y0 + ly;
+            if (ly === 3 || isMortarX) px(x, y, pal.stone[3]);
+            else if (ly === 0 || (x + offset) % 8 === 1) px(x, y, pal.stone[2]);
+            else px(x, y, shiftHex(pal.stone[1], h(x, y, 71) > 0.7 ? -6 : 0));
+          }
+        }
+      }
+      break;
+    }
+    case 'bricks': {
+      fillAll('#b5aea2'); // pale lime mortar
+      for (let row = 0; row < 4; row++) {
+        const y0 = row * 4;
+        const offset = (row % 2) * 4;
+        for (let x = 0; x < 16; x++) {
+          const isMortarX = (x + offset) % 8 === 0;
+          const bcol = ((x + offset) >> 3) % 2 === 0 ? '#964e3d' : '#a65a46';
+          for (let ly = 0; ly < 3; ly++) {
+            if (!isMortarX) px(x, y0 + ly, ly === 0 ? shiftHex(bcol, 14) : bcol);
+          }
+        }
+      }
+      break;
+    }
+    case 'bookshelf': {
+      drawPlanks(pal.oakPlank, 2);
+      // Two book bays
+      for (const by of [2, 9]) {
+        ctx.fillStyle = '#29221d';
+        ctx.fillRect(ox + 1, oy + by, 14, 5);
+        const bookColors = ['#8c3631', '#3b5a7d', '#497343', '#a67f37', '#6a446e', '#995233'];
+        let bx = 1;
+        let idx = by;
+        while (bx < 15) {
+          const bw = bx % 3 === 0 ? 2 : 1;
+          const bh = 4 + (idx % 2 === 0 ? 1 : 0);
+          ctx.fillStyle = bookColors[idx % bookColors.length];
+          ctx.fillRect(ox + bx, oy + by + (5 - bh), Math.min(bw, 15 - bx), bh);
+          ctx.fillStyle = '#d4c398';
+          ctx.fillRect(ox + bx, oy + by + (5 - bh) + 1, Math.min(bw, 15 - bx), 1);
+          bx += bw;
+          idx++;
+        }
+      }
+      break;
+    }
+    case 'crafting_top': {
+      drawPlanks(pal.oakPlank, 1);
+      // Crisp 3x3 inlaid grid + steel rim corners
+      ctx.fillStyle = '#5c4024';
+      ctx.fillRect(ox + 2, oy + 2, 12, 12);
+      for (let gy = 0; gy < 3; gy++) {
+        for (let gx = 0; gx < 3; gx++) {
+          ctx.fillStyle = (gx + gy) % 2 === 0 ? '#b88f5a' : '#ad8450';
+          ctx.fillRect(ox + 3 + gx * 4 - (gx > 0 ? gx : 0), oy + 3 + gy * 4 - (gy > 0 ? gy : 0), 2, 2);
+        }
+      }
+      // simple tool pegs
+      px(1, 1, '#3b3e42'); px(14, 1, '#3b3e42'); px(1, 14, '#3b3e42'); px(14, 14, '#3b3e42');
+      break;
+    }
+    case 'crafting_side': {
+      drawPlanks(pal.oakPlank, 2);
+      ctx.fillStyle = '#523820';
+      ctx.fillRect(ox, oy, 16, 2);
+      // hung saw and hammer silhouettes
+      ctx.fillStyle = '#aeb5ba';
+      ctx.fillRect(ox + 3, oy + 5, 3, 5);
+      ctx.fillStyle = '#6b4d30';
+      ctx.fillRect(ox + 4, oy + 4, 1, 2);
+      ctx.fillStyle = '#aeb5ba';
+      ctx.fillRect(ox + 9, oy + 5, 4, 2);
+      ctx.fillStyle = '#6b4d30';
+      ctx.fillRect(ox + 10, oy + 7, 1, 5);
+      break;
+    }
+    case 'furnace_top':
+      drawStone(pal.stone, 9);
+      ctx.fillStyle = '#474a4d';
+      ctx.fillRect(ox + 3, oy + 3, 10, 10);
+      ctx.fillStyle = '#666b6e';
+      ctx.fillRect(ox + 4, oy + 4, 8, 8);
+      break;
+    case 'furnace_front': {
+      drawStone(pal.stone, 9);
+      // Recessed hearth opening with ember glow
+      ctx.fillStyle = '#2d3033';
+      ctx.fillRect(ox + 4, oy + 3, 8, 3);
+      ctx.fillRect(ox + 3, oy + 8, 10, 6);
+      ctx.fillStyle = '#1b1d1f';
+      ctx.fillRect(ox + 4, oy + 9, 8, 4);
+      ctx.fillStyle = '#c45b2d';
+      ctx.fillRect(ox + 5, oy + 11, 6, 2);
+      ctx.fillStyle = '#e39e3d';
+      ctx.fillRect(ox + 6, oy + 12, 4, 1);
+      break;
+    }
+    case 'chest_top': {
+      drawPlanks(pal.oakPlank, 3);
+      ctx.fillStyle = '#4a3520';
+      ctx.fillRect(ox, oy, 16, 1); ctx.fillRect(ox, oy + 15, 16, 1);
+      ctx.fillRect(ox, oy, 1, 16); ctx.fillRect(ox + 15, oy, 1, 16);
+      break;
+    }
+    case 'chest_front': {
+      drawPlanks(pal.oakPlank, 3);
+      ctx.fillStyle = '#4a3520';
+      ctx.fillRect(ox, oy, 16, 1); ctx.fillRect(ox, oy + 5, 16, 1); ctx.fillRect(ox, oy + 15, 16, 1);
+      ctx.fillRect(ox, oy, 1, 16); ctx.fillRect(ox + 15, oy, 1, 16);
+      // Iron latch
+      ctx.fillStyle = '#c2c7cc';
+      ctx.fillRect(ox + 7, oy + 4, 2, 4);
+      ctx.fillStyle = '#5c6064';
+      ctx.fillRect(ox + 7, oy + 6, 2, 1);
+      break;
+    }
+    case 'glowstone': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 88);
+          px(x, y, r < 0.2 ? '#9e7535' : r < 0.55 ? '#cc9f49' : r < 0.82 ? '#e3c36b' : '#f2df94');
+        }
+      }
+      break;
+    }
+    case 'lantern': {
+      // cutout iron lantern centered
+      ctx.fillStyle = '#2d3136';
+      ctx.fillRect(ox + 6, oy + 3, 4, 2);
+      ctx.fillRect(ox + 5, oy + 5, 6, 2);
+      ctx.fillRect(ox + 5, oy + 12, 6, 2);
+      ctx.fillRect(ox + 5, oy + 7, 1, 5);
+      ctx.fillRect(ox + 10, oy + 7, 1, 5);
+      ctx.fillStyle = '#f0bc4d';
+      ctx.fillRect(ox + 6, oy + 7, 4, 5);
+      ctx.fillStyle = '#fff0b3';
+      ctx.fillRect(ox + 7, oy + 8, 2, 3);
+      break;
+    }
+    case 'torch': {
+      ctx.fillStyle = '#6e4e2e';
+      ctx.fillRect(ox + 7, oy + 6, 2, 10);
+      ctx.fillStyle = '#c95c28';
+      ctx.fillRect(ox + 6, oy + 4, 4, 2);
+      ctx.fillStyle = '#f2b846';
+      ctx.fillRect(ox + 7, oy + 3, 2, 3);
+      ctx.fillStyle = '#fff4c4';
+      ctx.fillRect(ox + 7, oy + 4, 1, 1);
+      break;
+    }
+    case 'obsidian': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 91);
+          px(x, y, r < 0.25 ? '#1b1424' : r < 0.6 ? '#2a2036' : r < 0.85 ? '#3a2b4a' : '#4a3a5e');
+        }
+      }
+      break;
+    }
+    case 'cinder_rock': drawStone(['#323438', '#404347', '#4e5257', '#232426'], 93); break;
+    case 'crimson_stone': drawStone(['#592523', '#6e312f', '#823f3c', '#451b19'], 94); break;
+    case 'end_stone': drawStone(['#c2c093', '#d4d1a3', '#e0deb4', '#a8a67c'], 95); break;
+    case 'void_brick': {
+      fillAll('#6b4d70');
+      for (let row = 0; row < 4; row++) {
+        for (let x = 0; x < 16; x++) {
+          if ((x + (row % 2) * 4) % 8 === 0) continue;
+          ctx.fillStyle = '#99739e';
+          ctx.fillRect(ox + x, oy + row * 4, 1, 3);
+        }
+      }
+      break;
+    }
+    case 'spark_lamp': {
+      fillAll('#3d2c20');
+      ctx.fillStyle = '#9e5d2a';
+      ctx.fillRect(ox + 2, oy + 2, 12, 12);
+      ctx.fillStyle = '#d98f3b';
+      ctx.fillRect(ox + 4, oy + 4, 8, 8);
+      ctx.fillStyle = '#f2c86b';
+      ctx.fillRect(ox + 6, oy + 6, 4, 4);
+      break;
+    }
+    case 'piston_top': {
+      drawPlanks(pal.oakPlank, 8);
+      ctx.fillStyle = '#5c4226';
+      ctx.fillRect(ox + 4, oy + 4, 8, 8);
+      ctx.fillStyle = pal.stone[1];
+      ctx.fillRect(ox + 6, oy + 6, 4, 4);
+      break;
+    }
+    case 'piston_side': {
+      drawStone(pal.stone, 11);
+      ctx.fillStyle = pal.oakPlank[1];
+      ctx.fillRect(ox, oy, 16, 4);
+      ctx.fillStyle = pal.stone[3];
+      ctx.fillRect(ox, oy + 4, 16, 2);
+      break;
+    }
+    case 'cactus_top': {
+      fillAll('#457332');
+      ctx.fillStyle = '#588c42';
+      ctx.fillRect(ox + 2, oy + 2, 12, 12);
+      ctx.fillStyle = '#335724';
+      ctx.fillRect(ox + 5, oy + 5, 6, 6);
+      break;
+    }
+    case 'cactus_side': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const stripe = x % 4 === 0 ? '#325723' : x % 4 === 2 ? '#598c41' : '#467332';
+          px(x, y, stripe);
+          if ((x % 4 === 0) && (y % 5 === 2)) px(x, y, '#c7c2a3'); // spine
+        }
+      }
+      break;
+    }
+    case 'tall_grass': {
+      const blades = [3, 5, 7, 10, 12, 14];
+      for (const bx of blades) {
+        const bh = 6 + Math.floor(h(bx, 1, 77) * 6);
+        for (let y = 15; y > 15 - bh; y--) {
+          px(bx + (y < 9 ? (bx % 2 === 0 ? 1 : -1) : 0), y, y < 10 ? pal.grass[2] : pal.grass[0]);
+        }
+      }
+      break;
+    }
+    case 'flower_red': {
+      ctx.fillStyle = pal.grass[0];
+      ctx.fillRect(ox + 7, oy + 9, 2, 7);
+      ctx.fillRect(ox + 5, oy + 11, 2, 2);
+      ctx.fillStyle = '#b5342d';
+      ctx.fillRect(ox + 6, oy + 5, 4, 4);
+      ctx.fillStyle = '#d44b42';
+      ctx.fillRect(ox + 5, oy + 6, 6, 2);
+      ctx.fillStyle = '#2d221f';
+      ctx.fillRect(ox + 7, oy + 6, 2, 2);
+      break;
+    }
+    case 'flower_gold': {
+      ctx.fillStyle = pal.grass[0];
+      ctx.fillRect(ox + 7, oy + 9, 2, 7);
+      ctx.fillRect(ox + 9, oy + 12, 2, 2);
+      ctx.fillStyle = '#cf9e2d';
+      ctx.fillRect(ox + 6, oy + 5, 4, 4);
+      ctx.fillStyle = '#e8c44d';
+      ctx.fillRect(ox + 7, oy + 6, 2, 2);
+      break;
+    }
+    case 'farmland': {
+      for (let y = 0; y < 16; y++) {
+        const furrow = y % 4 === 0 ? '#422a18' : y % 4 === 1 ? '#5c3c24' : '#4d321d';
+        for (let x = 0; x < 16; x++) {
+          px(x, y, h(x, y, 81) > 0.85 ? '#3b2414' : furrow);
+        }
+      }
+      break;
+    }
+    case 'wheat_crop': {
+      for (const bx of [2, 5, 8, 11, 13]) {
+        ctx.fillStyle = '#998233';
+        ctx.fillRect(ox + bx, oy + 7, 1, 9);
+        ctx.fillStyle = '#ccb047';
+        ctx.fillRect(ox + bx, oy + 3, 2, 5);
+        ctx.fillStyle = '#e0c965';
+        ctx.fillRect(ox + bx, oy + 3, 1, 2);
+      }
+      break;
+    }
+    case 'iron_block':
+    case 'gold_block':
+    case 'diamond_block': {
+      const cols: Record<string, [string, string, string]> = {
+        iron_block: ['#9fa6ab', '#c4c9cc', '#dde2e6'],
+        gold_block: ['#a88024', '#d9b13d', '#f0cf65'],
+        diamond_block: ['#308f99', '#55bcc4', '#8fe3ea'],
+      };
+      const [dark, mid, light] = cols[name];
+      fillAll(mid);
+      ctx.fillStyle = light;
+      ctx.fillRect(ox, oy, 16, 2); ctx.fillRect(ox, oy, 2, 16);
+      ctx.fillStyle = dark;
+      ctx.fillRect(ox, oy + 14, 16, 2); ctx.fillRect(ox + 14, oy, 2, 16);
+      ctx.fillStyle = light;
+      ctx.fillRect(ox + 4, oy + 4, 3, 1);
+      break;
+    }
+    case 'clay':
+      drawStone(['#7f8791', '#9098a3', '#a0a8b3', '#707780'], 102);
+      break;
+    case 'mossy_cobble': {
+      drawTile(ctx, 'cobblestone', ox, oy, pal);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (h(x, y, 108) > 0.72) px(x, y, pal.grass[0]);
+        }
+      }
+      break;
+    }
+    case 'wool_crimson':
+    case 'wool_obsidian':
+    case 'wool_royal':
+    case 'wool_emerald': {
+      const baseMap: Record<string, string> = {
+        wool_crimson: '#9c3633',
+        wool_obsidian: '#25222c',
+        wool_royal: '#34548f',
+        wool_emerald: '#326e53',
+      };
+      const base = baseMap[name];
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const weave = (x + y) % 2 === 0 ? 7 : -7;
+          px(x, y, shiftHex(base, weave + (h(x, y, 111) > 0.8 ? -6 : 0)));
+        }
+      }
+      break;
+    }
+    default:
+      drawStone(pal.stone, 7);
+  }
+}
+
+export function generateAtlas(pack: ResourcePackId): AtlasData {
+  const pal = PACK_PALETTES[pack] || PACK_PALETTES.natural;
+  const canvas = document.createElement('canvas');
+  canvas.width = ATLAS_WIDTH;
+  canvas.height = ATLAS_HEIGHT;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, ATLAS_WIDTH, ATLAS_HEIGHT);
+
+  const uvMap: Record<string, [number, number, number, number]> = {};
+  const tileDataUrls: Record<string, string> = {};
+
+  // Small offscreen canvas to export crisp 16x16 UI icons for hotbar/inventory
+  const iconCanvas = document.createElement('canvas');
+  iconCanvas.width = TILE_SIZE;
+  iconCanvas.height = TILE_SIZE;
+  const iconCtx = iconCanvas.getContext('2d')!;
+
+  TILE_NAMES.forEach((name, idx) => {
+    const col = idx % ATLAS_COLS;
+    const row = Math.floor(idx / ATLAS_COLS);
+    const ox = col * TILE_SIZE;
+    const oy = row * TILE_SIZE;
+    drawTile(ctx, name, ox, oy, pal);
+
+    // Tiny half-texel inset prevents mip bleeding / seams across adjacent atlas cells
+    const padU = 0.08 / ATLAS_WIDTH;
+    const padV = 0.08 / ATLAS_HEIGHT;
+    const u0 = col / ATLAS_COLS + padU;
+    const u1 = (col + 1) / ATLAS_COLS - padU;
+    // Note: Canvas y=0 is top, Three.js UV v=1 is top
+    const v1 = 1 - row / ATLAS_ROWS - padV;
+    const v0 = 1 - (row + 1) / ATLAS_ROWS + padV;
+    uvMap[name] = [u0, v0, u1, v1];
+
+    iconCtx.clearRect(0, 0, TILE_SIZE, TILE_SIZE);
+    iconCtx.drawImage(canvas, ox, oy, TILE_SIZE, TILE_SIZE, 0, 0, TILE_SIZE, TILE_SIZE);
+    tileDataUrls[name] = iconCanvas.toDataURL();
+  });
+
+  return { canvas, uvMap, tileDataUrls };
+}

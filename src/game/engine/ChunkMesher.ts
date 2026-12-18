@@ -1,0 +1,248 @@
+import * as THREE from 'three';
+import { BLOCK_BY_ID } from '../registry';
+import { CHUNK_HEIGHT, CHUNK_SIZE, chunkIndex } from '../worldgen';
+
+// ---------------------------------------------------------------------------
+// Face-culled chunk mesher with smooth baked corner Ambient Occlusion (AO)
+// Produces separate opaque, cutout (leaves/plants/glass), and translucent (water)
+// BufferGeometries sharing a single pixel-art texture atlas.
+// ---------------------------------------------------------------------------
+
+interface MeshBuilder {
+  pos: number[];
+  norm: number[];
+  uv: number[];
+  col: number[];
+  idx: number[];
+}
+
+function createBuilder(): MeshBuilder {
+  return { pos: [], norm: [], uv: [], col: [], idx: [] };
+}
+
+function toGeometry(b: MeshBuilder): THREE.BufferGeometry | null {
+  if (b.pos.length === 0) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(b.norm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+  g.setIndex(b.idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
+// Neighbor solid lookup for corner AO shading
+function aoLevel(side1: number, side2: number, corner: number): number {
+  if (side1 && side2) return 0.64;
+  const occ = side1 + side2 + corner;
+  if (occ === 2) return 0.76;
+  if (occ === 1) return 0.88;
+  return 1.0;
+}
+
+// 6 face definitions in CCW outward winding order
+interface FaceDef {
+  dir: [number, number, number];
+  corners: [[number, number, number], [number, number, number], [number, number, number], [number, number, number]];
+  uvIdx: [[number, number], [number, number], [number, number], [number, number]];
+  texKey: 'top' | 'bottom' | 'side';
+  shade: number;
+}
+
+const FACES: FaceDef[] = [
+  // +Y Top
+  {
+    dir: [0, 1, 0],
+    corners: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]],
+    uvIdx: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    texKey: 'top',
+    shade: 1.0,
+  },
+  // -Y Bottom
+  {
+    dir: [0, -1, 0],
+    corners: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]],
+    uvIdx: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    texKey: 'bottom',
+    shade: 0.62,
+  },
+  // +X East
+  {
+    dir: [1, 0, 0],
+    corners: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]],
+    uvIdx: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    texKey: 'side',
+    shade: 0.86,
+  },
+  // -X West
+  {
+    dir: [-1, 0, 0],
+    corners: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]],
+    uvIdx: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    texKey: 'side',
+    shade: 0.82,
+  },
+  // +Z South
+  {
+    dir: [0, 0, 1],
+    corners: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]],
+    uvIdx: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    texKey: 'side',
+    shade: 0.94,
+  },
+  // -Z North
+  {
+    dir: [0, 0, -1],
+    corners: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]],
+    uvIdx: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    texKey: 'side',
+    shade: 0.84,
+  },
+];
+
+export interface ChunkGeometries {
+  opaque: THREE.BufferGeometry | null;
+  cutout: THREE.BufferGeometry | null;
+  water: THREE.BufferGeometry | null;
+}
+
+export function buildChunkGeometry(
+  cx: number,
+  cz: number,
+  blocks: Uint8Array,
+  uvMap: Record<string, [number, number, number, number]>,
+  getWorldBlock: (wx: number, wy: number, wz: number) => number
+): ChunkGeometries {
+  const opaque = createBuilder();
+  const cutout = createBuilder();
+  const water = createBuilder();
+
+  const baseX = cx * CHUNK_SIZE;
+  const baseZ = cz * CHUNK_SIZE;
+
+  const isOpaqueOccluder = (wx: number, wy: number, wz: number): number => {
+    const id = getWorldBlock(wx, wy, wz);
+    if (id === 0) return 0;
+    const def = BLOCK_BY_ID[id];
+    return def && !def.transparent && def.solid ? 1 : 0;
+  };
+
+  for (let y = 0; y < CHUNK_HEIGHT; y++) {
+    for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+      for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        const id = blocks[chunkIndex(lx, y, lz)];
+        if (id === 0) continue;
+        const def = BLOCK_BY_ID[id];
+        if (!def) continue;
+
+        const wx = baseX + lx;
+        const wz = baseZ + lz;
+
+        // Cross-quad vegetation / torch / lantern
+        if (def.cross) {
+          const uv = uvMap[def.textures.side] || uvMap['tall_grass'];
+          const [u0, v0, u1, v1] = uv;
+          const b = cutout;
+          const hOff = def.key === 'lantern' ? 0.55 : def.key === 'torch' ? 0.75 : 0.92;
+          const x0 = wx + 0.14, x1 = wx + 0.86, z0 = wz + 0.14, z1 = wz + 0.86;
+          const emit = def.emissive ? 1.08 : 0.94;
+
+          const pushQuad = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx2: number, cy2: number, cz2: number, dx: number, dy: number, dz: number) => {
+            const vStart = b.pos.length / 3;
+            b.pos.push(ax, ay, az, bx, by, bz, cx2, cy2, cz2, dx, dy, dz);
+            b.norm.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
+            b.uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+            for (let i = 0; i < 4; i++) b.col.push(emit, emit, emit);
+            b.idx.push(vStart, vStart + 1, vStart + 2, vStart, vStart + 2, vStart + 3);
+          };
+
+          pushQuad(x0, y, z0, x1, y, z1, x1, y + hOff, z1, x0, y + hOff, z0);
+          pushQuad(x1, y, z0, x0, y, z1, x0, y + hOff, z1, x1, y + hOff, z0);
+          continue;
+        }
+
+        const isWater = !!def.liquid;
+        const target = isWater ? water : def.cutout ? cutout : opaque;
+
+        for (let fi = 0; fi < FACES.length; fi++) {
+          const face = FACES[fi];
+          const nx = wx + face.dir[0];
+          const ny = y + face.dir[1];
+          const nz = wz + face.dir[2];
+
+          const nId = ny < 0 ? 5 : ny >= CHUNK_HEIGHT ? 0 : getWorldBlock(nx, ny, nz);
+          if (nId !== 0) {
+            const nDef = BLOCK_BY_ID[nId];
+            if (isWater) {
+              // Cull water faces against solid or other water
+              if (nId === id || (nDef && !nDef.transparent)) continue;
+            } else if (def.cutout) {
+              // Cull glass against glass; let leaves show depth slightly
+              if (def.key === 'glass' && nId === id) continue;
+              if (def.key === 'ice' && nId === id) continue;
+              if (nDef && !nDef.transparent) continue;
+            } else if (nDef && !nDef.transparent) {
+              continue;
+            }
+          }
+
+          const texName = def.textures[face.texKey];
+          const uvRect = uvMap[texName] || uvMap['stone'];
+          const [u0, v0, u1, v1] = uvRect;
+          const vStart = target.pos.length / 3;
+          const aos: number[] = [];
+
+          for (let ci = 0; ci < 4; ci++) {
+            const [cxOff, cyOff, czOff] = face.corners[ci];
+            const py = isWater && cyOff === 1 && nId === 0 && face.dir[1] === 1 ? y + 0.86 : y + cyOff;
+            target.pos.push(wx + cxOff, py, wz + czOff);
+            target.norm.push(face.dir[0], face.dir[1], face.dir[2]);
+
+            const [ux, uy] = face.uvIdx[ci];
+            target.uv.push(ux === 0 ? u0 : u1, uy === 0 ? v0 : v1);
+
+            // Smooth corner ambient occlusion for opaque solid blocks
+            let ao = 1.0;
+            if (!isWater && !def.emissive) {
+              const sx = cxOff === 0 ? -1 : 1;
+              const sy = cyOff === 0 ? -1 : 1;
+              const sz = czOff === 0 ? -1 : 1;
+              let s1 = 0, s2 = 0, c = 0;
+              if (face.dir[1] !== 0) {
+                s1 = isOpaqueOccluder(wx + sx, ny, wz);
+                s2 = isOpaqueOccluder(wx, ny, wz + sz);
+                c = isOpaqueOccluder(wx + sx, ny, wz + sz);
+              } else if (face.dir[0] !== 0) {
+                s1 = isOpaqueOccluder(nx, y + sy, wz);
+                s2 = isOpaqueOccluder(nx, y, wz + sz);
+                c = isOpaqueOccluder(nx, y + sy, wz + sz);
+              } else {
+                s1 = isOpaqueOccluder(wx + sx, y, nz);
+                s2 = isOpaqueOccluder(wx, y + sy, nz);
+                c = isOpaqueOccluder(wx + sx, y + sy, nz);
+              }
+              ao = aoLevel(s1, s2, c);
+            }
+            aos.push(ao);
+            const lit = (def.emissive ? 1.06 : face.shade) * ao;
+            target.col.push(lit, lit, lit);
+          }
+
+          // Flip quad diagonal when needed to eliminate AO interpolation artifacts
+          if (aos[0] + aos[2] > aos[1] + aos[3]) {
+            target.idx.push(vStart, vStart + 1, vStart + 2, vStart, vStart + 2, vStart + 3);
+          } else {
+            target.idx.push(vStart + 1, vStart + 2, vStart + 3, vStart + 1, vStart + 3, vStart);
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    opaque: toGeometry(opaque),
+    cutout: toGeometry(cutout),
+    water: toGeometry(water),
+  };
+}

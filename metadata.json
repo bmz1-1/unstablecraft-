@@ -1,0 +1,6 @@
+{
+  "name": "UNSTABLECRAFT",
+  "description": "Original browser-based 3D voxel sandbox game with procedural worlds, survival & creative modes, custom textures, crafting, mobs, and UnstableSMP local event arenas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

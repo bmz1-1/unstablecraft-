@@ -1,0 +1,611 @@
+import { BLOCK_BY_KEY } from './registry';
+import { SmpEvent } from './types';
+
+export const CHUNK_SIZE = 16;
+export const CHUNK_HEIGHT = 64;
+export const SEA_LEVEL = 22;
+
+export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach';
+
+export const BIOME_LABELS: Record<BiomeId, string> = {
+  plains: 'Grasslands',
+  forest: 'Oak Forest',
+  desert: 'Golden Desert',
+  snowy: 'Frost Tundra',
+  mountains: 'Highland Peaks',
+  ocean: 'Great Sea',
+  river: 'Winding River',
+  beach: 'Coastal Beach',
+};
+
+export function hashStringSeed(seedStr: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function fade(t: number): number {
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+function hash2D(ix: number, iz: number, seed: number): number {
+  let n = Math.imul(ix, 374761393) + Math.imul(iz, 668265263) + Math.imul(seed, 1442695041);
+  n = (n ^ (n >>> 13)) | 0;
+  n = Math.imul(n, 1274126177);
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967295;
+}
+
+function hash3D(ix: number, iy: number, iz: number, seed: number): number {
+  let n =
+    Math.imul(ix, 374761393) +
+    Math.imul(iy, 668265263) +
+    Math.imul(iz, 2147483647) +
+    Math.imul(seed, 1442695041);
+  n = (n ^ (n >>> 13)) | 0;
+  n = Math.imul(n, 1274126177);
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967295;
+}
+
+export function valueNoise2D(x: number, z: number, seed: number): number {
+  const ix = Math.floor(x);
+  const iz = Math.floor(z);
+  const fx = fade(x - ix);
+  const fz = fade(z - iz);
+  const a = hash2D(ix, iz, seed);
+  const b = hash2D(ix + 1, iz, seed);
+  const c = hash2D(ix, iz + 1, seed);
+  const d = hash2D(ix + 1, iz + 1, seed);
+  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+}
+
+export function fbm2D(x: number, z: number, seed: number, octaves = 4): number {
+  let sum = 0;
+  let amp = 0.5;
+  let freq = 1;
+  let norm = 0;
+  for (let i = 0; i < octaves; i++) {
+    sum += valueNoise2D(x * freq, z * freq, seed + i * 101) * amp;
+    norm += amp;
+    amp *= 0.5;
+    freq *= 2.02;
+  }
+  return sum / norm;
+}
+
+export function valueNoise3D(x: number, y: number, z: number, seed: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const iz = Math.floor(z);
+  const fx = fade(x - ix);
+  const fy = fade(y - iy);
+  const fz = fade(z - iz);
+
+  const n000 = hash3D(ix, iy, iz, seed);
+  const n100 = hash3D(ix + 1, iy, iz, seed);
+  const n010 = hash3D(ix, iy + 1, iz, seed);
+  const n110 = hash3D(ix + 1, iy + 1, iz, seed);
+  const n001 = hash3D(ix, iy, iz + 1, seed);
+  const n101 = hash3D(ix + 1, iy, iz + 1, seed);
+  const n011 = hash3D(ix, iy + 1, iz + 1, seed);
+  const n111 = hash3D(ix + 1, iy + 1, iz + 1, seed);
+
+  const nx00 = n000 + (n100 - n000) * fx;
+  const nx10 = n010 + (n110 - n010) * fx;
+  const nx01 = n001 + (n101 - n001) * fx;
+  const nx11 = n011 + (n111 - n011) * fx;
+
+  const nxy0 = nx00 + (nx10 - nx00) * fy;
+  const nxy1 = nx01 + (nx11 - nx01) * fy;
+  return nxy0 + (nxy1 - nxy0) * fz;
+}
+
+export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
+  // Keep spawn clearing walkable and welcoming
+  const distFromOrigin = Math.hypot(wx, wz);
+  const temp = fbm2D(wx * 0.0085, wz * 0.0085, seed + 19, 3);
+  const moist = fbm2D(wx * 0.009, wz * 0.009, seed + 73, 3);
+  const cont = fbm2D(wx * 0.011, wz * 0.011, seed + 5, 3);
+  const river = Math.abs(fbm2D(wx * 0.012, wz * 0.012, seed + 199, 2) - 0.5);
+
+  if (distFromOrigin < 12) return 'plains';
+  if (cont < 0.31) return 'ocean';
+  if (cont < 0.35) return 'beach';
+  if (river < 0.022 && cont > 0.35 && cont < 0.65) return 'river';
+  if (cont > 0.71) return 'mountains';
+  if (temp < 0.34) return 'snowy';
+  if (temp > 0.66 && moist < 0.48) return 'desert';
+  if (moist > 0.53) return 'forest';
+  return 'plains';
+}
+
+export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld = false): number {
+  if (flatWorld) return 24;
+  const distFromOrigin = Math.hypot(wx, wz);
+  const cont = fbm2D(wx * 0.011, wz * 0.011, seed + 5, 3);
+  const detail = fbm2D(wx * 0.045, wz * 0.045, seed + 37, 3);
+  const river = Math.abs(fbm2D(wx * 0.012, wz * 0.012, seed + 199, 2) - 0.5);
+
+  let h = 23 + (cont - 0.45) * 26 + (detail - 0.5) * 8;
+  if (cont < 0.34) {
+    h -= (0.34 - cont) * 32;
+  } else if (cont > 0.68) {
+    h += Math.pow((cont - 0.68) * 3.2, 1.55) * 18;
+  }
+  if (river < 0.028 && cont > 0.35 && cont < 0.66) {
+    const carve = (0.028 - river) / 0.028;
+    h -= carve * 6.5;
+  }
+  // Smooth gentle plateau right around spawn so player always spawns in open vista
+  if (distFromOrigin < 14) {
+    const blend = Math.max(0, 1 - distFromOrigin / 14);
+    h = h * (1 - blend) + 25 * blend;
+  }
+  return Math.max(6, Math.min(CHUNK_HEIGHT - 10, Math.floor(h)));
+}
+
+export interface ChunkGenOptions {
+  seed: number;
+  caves: boolean;
+  structures: boolean;
+  flatWorld: boolean;
+  richOres?: boolean;
+  smpEvent?: SmpEvent | null;
+}
+
+const B = (k: string) => BLOCK_BY_KEY[k].id;
+
+export function chunkIndex(lx: number, y: number, lz: number): number {
+  return (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
+}
+
+export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions): Uint8Array {
+  const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+  const baseX = cx * CHUNK_SIZE;
+  const baseZ = cz * CHUNK_SIZE;
+
+  const idBedrock = B('bedrock');
+  const idDeepslate = B('deepslate');
+  const idStone = B('stone');
+  const idGranite = B('granite');
+  const idDirt = B('dirt');
+  const idGrass = B('grass_block');
+  const idSnowGrass = B('snow_grass');
+  const idSnow = B('snow_block');
+  const idSand = B('sand');
+  const idSandstone = B('sandstone');
+  const idGravel = B('gravel');
+  const idClay = B('clay');
+  const idWater = B('water');
+  const idIce = B('ice');
+  const idCoal = B('coal_ore');
+  const idIron = B('iron_ore');
+  const idCopper = B('copper_ore');
+  const idGold = B('gold_ore');
+  const idDiamond = B('diamond_ore');
+  const idEmerald = B('emerald_ore');
+  const idRedstone = B('redstone_ore');
+  const idLapis = B('lapis_ore');
+  const idOakLog = B('oak_log');
+  const idOakLeaves = B('oak_leaves');
+  const idBirchLog = B('birch_log');
+  const idSpruceLog = B('spruce_log');
+  const idSpruceLeaves = B('spruce_leaves');
+  const idCactus = B('cactus');
+  const idTallGrass = B('tall_grass');
+  const idFlowerRed = B('flower_red');
+  const idFlowerGold = B('flower_gold');
+
+  const set = (lx: number, y: number, lz: number, id: number) => {
+    if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 0 || y >= CHUNK_HEIGHT) return;
+    data[chunkIndex(lx, y, lz)] = id;
+  };
+
+  // UnstableSMP dedicated arena generation for fast crisp faction battles
+  if (opts.smpEvent) {
+    return generateSmpArenaChunk(cx, cz, opts.smpEvent, opts.seed);
+  }
+
+  const heights = new Int16Array(CHUNK_SIZE * CHUNK_SIZE);
+  const biomes: BiomeId[] = new Array(CHUNK_SIZE * CHUNK_SIZE);
+  const oreMult = opts.richOres ? 1.4 : 1.0;
+
+  for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+    for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      const wx = baseX + lx;
+      const wz = baseZ + lz;
+      const biome = opts.flatWorld ? 'plains' : getBiomeAt(wx, wz, opts.seed);
+      const h = getTerrainHeight(wx, wz, opts.seed, opts.flatWorld);
+      heights[lz * CHUNK_SIZE + lx] = h;
+      biomes[lz * CHUNK_SIZE + lx] = biome;
+
+      for (let y = 0; y <= Math.max(h, SEA_LEVEL); y++) {
+        if (y === 0) {
+          set(lx, y, lz, idBedrock);
+          continue;
+        }
+        if (y <= h) {
+          // Caves
+          if (opts.caves && !opts.flatWorld && y > 3 && y < h - 3) {
+            const c1 = valueNoise3D(wx * 0.085, y * 0.11, wz * 0.085, opts.seed + 303);
+            const c2 = valueNoise3D(wx * 0.14, y * 0.14, wz * 0.14, opts.seed + 409);
+            if (c1 > 0.68 && c2 > 0.48) {
+              continue; // air pocket cave
+            }
+          }
+
+          if (y === h) {
+            if (h < SEA_LEVEL) {
+              set(lx, y, lz, biome === 'river' ? idClay : idGravel);
+            } else if (biome === 'desert' || biome === 'beach') {
+              set(lx, y, lz, idSand);
+            } else if (biome === 'snowy' || (biome === 'mountains' && h > 36)) {
+              set(lx, y, lz, idSnowGrass);
+            } else if (biome === 'mountains' && h > 31) {
+              set(lx, y, lz, idStone);
+            } else {
+              set(lx, y, lz, idGrass);
+            }
+          } else if (y > h - 4) {
+            if (biome === 'desert' || biome === 'beach') {
+              set(lx, y, lz, y === h - 3 ? idSandstone : idSand);
+            } else if (biome === 'mountains' && h > 32) {
+              set(lx, y, lz, idStone);
+            } else {
+              set(lx, y, lz, idDirt);
+            }
+          } else {
+            // Underground stone + granite + deepslate + ores
+            const r = hash3D(wx, y, wz, opts.seed + 887);
+            if (y < 9) {
+              if (r < 0.025 * oreMult) set(lx, y, lz, idDiamond);
+              else if (r < 0.048 * oreMult) set(lx, y, lz, idRedstone);
+              else if (r < 0.068 * oreMult) set(lx, y, lz, idGold);
+              else if (r < 0.082 * oreMult) set(lx, y, lz, idLapis);
+              else set(lx, y, lz, idDeepslate);
+            } else if (y < 18) {
+              if (r < 0.032 * oreMult) set(lx, y, lz, idIron);
+              else if (r < 0.052 * oreMult) set(lx, y, lz, idGold);
+              else if (r < 0.068 * oreMult && biome === 'mountains') set(lx, y, lz, idEmerald);
+              else if (r < 0.095 * oreMult) set(lx, y, lz, idCoal);
+              else if (r > 0.90) set(lx, y, lz, idGranite);
+              else set(lx, y, lz, idStone);
+            } else {
+              if (r < 0.038 * oreMult) set(lx, y, lz, idCoal);
+              else if (r < 0.064 * oreMult) set(lx, y, lz, idCopper);
+              else if (r < 0.085 * oreMult) set(lx, y, lz, idIron);
+              else if (r > 0.92) set(lx, y, lz, idGranite);
+              else set(lx, y, lz, idStone);
+            }
+          }
+        } else if (y <= SEA_LEVEL && !opts.flatWorld) {
+          set(lx, y, lz, biome === 'snowy' && y === SEA_LEVEL ? idIce : idWater);
+        }
+      }
+    }
+  }
+
+  // Vegetation & Trees (kept inside chunk bounds to avoid clipped seams)
+  if (!opts.flatWorld) {
+    for (let lz = 2; lz < CHUNK_SIZE - 2; lz++) {
+      for (let lx = 2; lx < CHUNK_SIZE - 2; lx++) {
+        const wx = baseX + lx;
+        const wz = baseZ + lz;
+        if (Math.hypot(wx, wz) < 8) continue; // open spawn vista
+
+        const h = heights[lz * CHUNK_SIZE + lx];
+        const biome = biomes[lz * CHUNK_SIZE + lx];
+        if (h < SEA_LEVEL || h > CHUNK_HEIGHT - 12) continue;
+        const r = hash2D(wx, wz, opts.seed + 555);
+
+        if (biome === 'desert' && r > 0.965) {
+          const ch = 2 + (Math.floor(r * 100) % 2);
+          for (let cy = 1; cy <= ch; cy++) set(lx, h + cy, lz, idCactus);
+        } else if ((biome === 'forest' && r > 0.915) || (biome === 'plains' && r > 0.985)) {
+          const isBirch = hash2D(wx, wz, opts.seed + 612) > 0.72;
+          const trunkId = isBirch ? idBirchLog : idOakLog;
+          const trunkH = 4 + (Math.floor(r * 1000) % 2);
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, trunkId);
+          for (let dy = -1; dy <= 2; dy++) {
+            const rad = dy >= 1 ? 1 : 2;
+            for (let dz = -rad; dz <= rad; dz++) {
+              for (let dx = -rad; dx <= rad; dx++) {
+                if (dx === 0 && dz === 0 && dy < 1) continue;
+                if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && hash2D(wx + dx, wz + dz, dy + 3) > 0.45) continue;
+                if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) {
+                  set(lx + dx, h + trunkH + dy, lz + dz, idOakLeaves);
+                }
+              }
+            }
+          }
+        } else if (biome === 'snowy' && r > 0.945) {
+          const trunkH = 5;
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idSpruceLog);
+          for (let dy = 0; dy <= 4; dy++) {
+            const rad = dy <= 1 ? 2 : dy <= 3 ? 1 : 0;
+            for (let dz = -rad; dz <= rad; dz++) {
+              for (let dx = -rad; dx <= rad; dx++) {
+                if (dx === 0 && dz === 0 && dy < 4) continue;
+                if (Math.abs(dx) + Math.abs(dz) > rad + 1) continue;
+                set(lx + dx, h + 2 + dy, lz + dz, idSpruceLeaves);
+              }
+            }
+          }
+          set(lx, h + trunkH + 2, lz, idSnow);
+        } else if ((biome === 'plains' || biome === 'forest') && data[chunkIndex(lx, h + 1, lz)] === 0) {
+          if (r < 0.08) set(lx, h + 1, lz, idTallGrass);
+          else if (r < 0.095) set(lx, h + 1, lz, idFlowerRed);
+          else if (r < 0.11) set(lx, h + 1, lz, idFlowerGold);
+        }
+      }
+    }
+  }
+
+  // Natural Structures (starter cabin near spawn (0, 0) + ruins in other chunks)
+  if (opts.structures) {
+    if (cx === 0 && cz === 0) {
+      buildStarterCabin(set, 25);
+    } else if (cx === 1 && cz === -1 && !opts.flatWorld) {
+      const h = getTerrainHeight(baseX + 8, baseZ + 8, opts.seed, false);
+      if (h >= SEA_LEVEL) buildWatchtower(set, 5, h, 5, B('stone_bricks'), B('mossy_cobble'), B('torch'));
+    } else if (!opts.flatWorld && Math.abs(cx) > 0 && Math.abs(cz) > 0 && hash2D(cx, cz, opts.seed + 911) > 0.86) {
+      const h = heights[8 * CHUNK_SIZE + 8];
+      const biome = biomes[8 * CHUNK_SIZE + 8];
+      if (h >= SEA_LEVEL + 1) {
+        if (biome === 'desert') {
+          buildDesertObelisk(set, 7, h, 7);
+        } else {
+          buildWatchtower(set, 5, h, 5, B('cobblestone'), B('mossy_cobble'), B('lantern'));
+        }
+      }
+    }
+  }
+
+  return data;
+}
+
+function buildStarterCabin(set: (lx: number, y: number, lz: number, id: number) => void, groundY: number) {
+  const planks = B('oak_planks');
+  const log = B('oak_log');
+  const cobble = B('cobblestone');
+  const glass = B('glass');
+  const craft = B('crafting_table');
+  const furnace = B('furnace');
+  const chest = B('chest');
+  const lantern = B('lantern');
+  const wheat = B('wheat_crop');
+  const farm = B('farmland');
+  const water = B('water');
+
+  // Cozy 7x6 frontier workshop standing beside the spawn vista
+  const x0 = 5, z0 = 2;
+  for (let z = 0; z < 6; z++) {
+    for (let x = 0; x < 7; x++) {
+      // Floor & foundation down to sloped ground
+      set(x0 + x, groundY, z0 + z, cobble);
+      for (let fy = groundY - 1; fy >= groundY - 4; fy--) {
+        set(x0 + x, fy, z0 + z, cobble);
+      }
+      // Clear interior
+      for (let y = 1; y <= 5; y++) set(x0 + x, groundY + y, z0 + z, 0);
+      const isCorner = (x === 0 || x === 6) && (z === 0 || z === 5);
+      const isWall = x === 0 || x === 6 || z === 0 || z === 5;
+      const isDoor = z === 5 && x === 3;
+      const isWindow = ((x === 0 || x === 6) && z >= 2 && z <= 3) || (z === 0 && x >= 2 && x <= 4);
+
+      if (isWall && !isDoor) {
+        for (let y = 1; y <= 3; y++) {
+          if (isCorner) set(x0 + x, groundY + y, z0 + z, log);
+          else if (y === 2 && isWindow) set(x0 + x, groundY + y, z0 + z, glass);
+          else set(x0 + x, groundY + y, z0 + z, planks);
+        }
+      }
+      // Roof
+      set(x0 + x, groundY + 4, z0 + z, B('spruce_planks'));
+      if (z >= 1 && z <= 4) set(x0 + x, groundY + 5, z0 + z, B('spruce_planks'));
+    }
+  }
+  // Functional interior stations
+  set(x0 + 1, groundY + 1, z0 + 1, craft);
+  set(x0 + 2, groundY + 1, z0 + 1, furnace);
+  set(x0 + 5, groundY + 1, z0 + 1, chest);
+  set(x0 + 3, groundY + 3, z0 + 3, lantern);
+  // Porch lantern & stone doorway landing
+  set(x0 + 2, groundY + 2, z0 + 6, B('oak_log'));
+  set(x0 + 2, groundY + 3, z0 + 6, lantern);
+  set(x0 + 3, groundY, z0 + 6, cobble);
+  set(x0 + 3, groundY, z0 + 7, cobble);
+  for (let fy = groundY - 1; fy >= groundY - 3; fy--) {
+    set(x0 + 3, fy, z0 + 6, cobble);
+    set(x0 + 3, fy, z0 + 7, cobble);
+  }
+
+  // Small starter farm plot beside cabin (with earthen base so it never floats)
+  const dirt = B('dirt');
+  for (let fx = 1; fx <= 4; fx++) {
+    for (let fy = groundY - 1; fy >= groundY - 3; fy--) {
+      set(fx, fy, 9, dirt);
+      set(fx, fy, 10, dirt);
+      set(fx, fy, 11, dirt);
+    }
+    set(fx, groundY, 9, farm);
+    set(fx, groundY + 1, 9, wheat);
+    set(fx, groundY, 10, water);
+    set(fx, groundY, 11, farm);
+    set(fx, groundY + 1, 11, wheat);
+  }
+}
+
+function buildWatchtower(
+  set: (lx: number, y: number, lz: number, id: number) => void,
+  x0: number,
+  groundY: number,
+  z0: number,
+  wallId: number,
+  accentId: number,
+  lightId: number
+) {
+  for (let y = 0; y <= 9; y++) {
+    for (let z = 0; z < 5; z++) {
+      for (let x = 0; x < 5; x++) {
+        const edge = x === 0 || x === 4 || z === 0 || z === 4;
+        if (y === 0) set(x0 + x, groundY, z0 + z, wallId);
+        else if (y === 9) {
+          if (edge && (x + z) % 2 === 0) set(x0 + x, groundY + y, z0 + z, accentId);
+        } else if (edge) {
+          if (y === 2 && z === 4 && x === 2) continue; // doorway
+          if (y === 5 && (x === 2 || z === 2)) continue; // arrow slits
+          set(x0 + x, groundY + y, z0 + z, (x + y + z) % 5 === 0 ? accentId : wallId);
+        }
+      }
+    }
+  }
+  set(x0 + 2, groundY + 8, z0 + 2, lightId);
+}
+
+function buildDesertObelisk(
+  set: (lx: number, y: number, lz: number, id: number) => void,
+  x0: number,
+  groundY: number,
+  z0: number
+) {
+  const sandS = B('sandstone');
+  const gold = B('gold_block');
+  for (let x = -1; x <= 1; x++) {
+    for (let z = -1; z <= 1; z++) {
+      set(x0 + x, groundY + 1, z0 + z, sandS);
+    }
+  }
+  for (let y = 2; y <= 7; y++) set(x0, groundY + y, z0, sandS);
+  set(x0, groundY + 8, z0, gold);
+}
+
+// ---------------------------------------------------------------------------
+// UnstableSMP Event Arena Generator (distinct visual identity per event!)
+// ---------------------------------------------------------------------------
+function generateSmpArenaChunk(cx: number, cz: number, event: SmpEvent, seed: number): Uint8Array {
+  const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+  const baseX = cx * CHUNK_SIZE;
+  const baseZ = cz * CHUNK_SIZE;
+  const set = (lx: number, y: number, lz: number, id: number) => {
+    if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 0 || y >= CHUNK_HEIGHT) return;
+    data[chunkIndex(lx, y, lz)] = id;
+  };
+
+  const style = event.mapStyle;
+  const idBedrock = B('bedrock');
+  const idStone = B('stone');
+  const idStoneBrick = B('stone_bricks');
+  const idMossy = B('mossy_cobble');
+  const idGrass = B('grass_block');
+  const idSand = B('sand');
+  const idSnow = B('snow_block');
+  const idObsidian = B('obsidian');
+  const idCinder = B('cinder_rock');
+  const idVoid = B('end_stone');
+  const idPurpur = B('void_brick');
+  const idWater = B('water');
+  const idPlanks = B('oak_planks');
+  const idLantern = B('lantern');
+  const idGlow = B('glowstone');
+  const idWoolLaw = B('wool_royal');
+  const idWoolNull = B('wool_obsidian');
+  const idWoolMafia = B('wool_emerald');
+  const idWoolRed = B('wool_crimson');
+
+  for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+    for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      const wx = baseX + lx;
+      const wz = baseZ + lz;
+      const dist = Math.hypot(wx, wz);
+      set(lx, 0, lz, idBedrock);
+
+      let floorTop = 22;
+      let topId = idGrass;
+      let fillId = idStone;
+      let subWater = false;
+
+      if (style === 'farlands_rift') {
+        topId = dist < 14 ? idVoid : idCinder;
+        fillId = idObsidian;
+        floorTop = 22 + Math.floor(Math.sin(wx * 0.14) * 2 + Math.cos(wz * 0.14) * 2);
+      } else if (style === 'shadow_citadel' || style === 'mist_gorge') {
+        topId = (Math.abs(wx) + Math.abs(wz)) % 5 === 0 ? idMossy : idStoneBrick;
+        fillId = B('deepslate');
+        floorTop = 22;
+      } else if (style === 'great_sea') {
+        const island = dist < 11 || Math.hypot(wx + 18, wz) < 8 || Math.hypot(wx - 18, wz) < 8;
+        if (island) {
+          topId = dist < 4 ? idPlanks : idSand;
+          fillId = B('sandstone');
+          floorTop = 22;
+        } else if (Math.abs(wz) <= 1 && Math.abs(wx) <= 18) {
+          topId = idPlanks;
+          floorTop = 22;
+          subWater = true;
+        } else {
+          floorTop = 18;
+          topId = idSand;
+          subWater = true;
+        }
+      } else if (style === 'frontier_town') {
+        topId = dist < 12 ? B('cobblestone') : idSnow;
+        fillId = idStone;
+        floorTop = 22 + (dist > 26 ? Math.floor((dist - 26) * 0.35) : 0);
+      } else if (style === 'royal_keep' || style === 'final_citadel' || style === 'law_courtyard') {
+        topId = dist < 10 ? idStoneBrick : (dist < 22 ? idGrass : idStoneBrick);
+        fillId = idStone;
+        floorTop = dist < 6 && style === 'royal_keep' ? 24 : 22;
+      } else {
+        topId = dist < 12 ? idStoneBrick : idGrass;
+        fillId = idStone;
+        floorTop = 22 + Math.floor(fbm2D(wx * 0.04, wz * 0.04, seed + 13, 2) * 3);
+      }
+
+      for (let y = 1; y <= floorTop; y++) {
+        set(lx, y, lz, y === floorTop ? topId : fillId);
+      }
+      if (subWater) {
+        for (let y = floorTop + 1; y <= 21; y++) {
+          if (data[chunkIndex(lx, y, lz)] === 0) set(lx, y, lz, idWater);
+        }
+      }
+
+      // Dramatic perimeter monoliths & faction banner towers at natural intervals
+      if (dist >= 24 && dist <= 26 && (Math.abs(wx) % 8 === 0 || Math.abs(wz) % 8 === 0)) {
+        const pillarH = 6 + (Math.abs(wx + wz) % 4);
+        const pillarMat = style === 'farlands_rift' ? idPurpur : style === 'prison_vault' ? idObsidian : idStoneBrick;
+        for (let py = 1; py <= pillarH; py++) {
+          set(lx, floorTop + py, lz, py === pillarH ? idGlow : pillarMat);
+        }
+      }
+
+      // Faction banner markers in arena center quadrants
+      if ((Math.abs(wx) === 12 && Math.abs(wz) === 12) || (Math.abs(wx) === 0 && Math.abs(wz) === 14)) {
+        const bannerId =
+          wx < 0 ? idWoolLaw : wz > 0 ? idWoolNull : wx > 0 ? idWoolRed : idWoolMafia;
+        for (let py = 1; py <= 4; py++) {
+          set(lx, floorTop + py, lz, py >= 3 ? bannerId : idStoneBrick);
+        }
+        set(lx, floorTop + 5, lz, idLantern);
+      }
+
+      // Tactical cover barricades inside arena
+      const isCover =
+        (Math.abs(wx) === 7 && Math.abs(wz) <= 2) ||
+        (Math.abs(wz) === 7 && Math.abs(wx) <= 2);
+      if (isCover && dist > 3) {
+        set(lx, floorTop + 1, lz, style === 'farlands_rift' ? idObsidian : idStoneBrick);
+        if (Math.abs(wx) <= 1 || Math.abs(wz) <= 1) {
+          set(lx, floorTop + 2, lz, style === 'prison_vault' ? B('iron_block') : idPlanks);
+        }
+      }
+    }
+  }
+
+  return data;
+}

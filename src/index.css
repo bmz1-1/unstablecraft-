@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  --uc-bg: #111517;
+  --uc-panel: #181d20;
+  --uc-panel-elevated: #21272b;
+  --uc-border: #2e363c;
+  --uc-border-light: #434d54;
+  --uc-text: #f0ede6;
+  --uc-muted: #9aa3a8;
+  --uc-accent: #5fa052;
+  --uc-accent-hover: #71b563;
+  --uc-amber: #d4943a;
+  --uc-danger: #c85249;
+  --uc-font-display: 'Archivo', system-ui, sans-serif;
+  --uc-font-body: 'DM Sans', system-ui, sans-serif;
+  --uc-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--uc-font-body);
+  background-color: var(--uc-bg);
+  color: var(--uc-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--uc-font-display);
+}
+
+.font-mono-num {
+  font-family: var(--uc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Crisp carved voxel button depth (no AI glow, no rounded pill bloat) */
+.uc-btn-primary {
+  background-color: #4f8f43;
+  color: #f6f8f4;
+  border: 2px solid #2b4f24;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), inset 0 -3px 0 rgba(0,0,0,0.28);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease;
+}
+.uc-btn-primary:hover:not(:disabled) {
+  background-color: #5ca34f;
+}
+.uc-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.3);
+}
+
+.uc-btn-secondary {
+  background-color: #242b30;
+  color: #e6e2da;
+  border: 1px solid #3c464d;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -2px 0 rgba(0,0,0,0.25);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, border-color 120ms ease;
+}
+.uc-btn-secondary:hover:not(:disabled) {
+  background-color: #2d353b;
+  border-color: #55626b;
+}
+.uc-btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.uc-slot {
+  background-color: rgba(20, 24, 27, 0.86);
+  border: 2px solid #343c42;
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.45), inset -1px -1px 0 rgba(255,255,255,0.06);
+}
+.uc-slot-active {
+  border-color: #e8e2d5;
+  background-color: rgba(34, 41, 46, 0.94);
+  box-shadow: inset 0 0 0 1px #111517, 0 0 0 1px rgba(232,226,213,0.4);
+}
+
+/* Custom slim scrollbar for launcher panels */
+.uc-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.uc-scroll::-webkit-scrollbar-track {
+  background: #14191c;
+}
+.uc-scroll::-webkit-scrollbar-thumb {
+  background: #364047;
+}
+.uc-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4b5861;
+}
