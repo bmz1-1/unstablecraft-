@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SoundEngine } from '../audio';
 import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock, countItemInPlayer, consumeItemFromPlayer } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
-import { getBoneMealGrowth, getMatureCropDrops } from '../crops';
+import { getBoneMealGrowth, getBoneMealSugarCaneHeight, getMatureCropDrops } from '../crops';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
@@ -1772,17 +1772,53 @@ export class VoxelEngine {
       }
     }
 
-    // Bone meal accelerates crop growth on planted crop blocks.
+    // Bone meal accelerates crops, sugar cane, and planted saplings.
     if (this.targetHit && this.getHeldItem()?.key === 'bone_meal') {
       const { x, y, z } = this.targetHit;
       const cropKey = BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key ?? '';
+      let grew = false;
+      let effectColor = '#82b84d';
+
       const nextCropKey = getBoneMealGrowth(cropKey, Math.random());
       if (nextCropKey && BLOCK_BY_KEY[nextCropKey]) {
         this.setBlockAt(x, y, z, BLOCK_BY_KEY[nextCropKey].id);
-        this.emitParticles(x + 0.5, y + 0.8, z + 0.5, '#82b84d', 9, 1.6);
-        this.sound.playBlockPlace('grass');
+        grew = true;
+      } else if (cropKey === 'sugar_cane') {
+        let baseY = y;
+        while (baseY > 1 && BLOCK_BY_ID[this.getBlockAt(x, baseY - 1, z)]?.key === 'sugar_cane') baseY--;
+        let topY = y;
+        while (topY + 1 < CHUNK_HEIGHT && BLOCK_BY_ID[this.getBlockAt(x, topY + 1, z)]?.key === 'sugar_cane') topY++;
+        const height = getBoneMealSugarCaneHeight(topY - baseY + 1);
+        if (height && this.getBlockAt(x, topY + 1, z) === 0) {
+          this.setBlockAt(x, topY + 1, z, BLOCK_BY_KEY.sugar_cane.id);
+          grew = true;
+        }
+      } else if (TREE_SAPLING_KEYS.includes(cropKey)) {
+        const saplingId = this.getBlockAt(x, y, z);
+        const plan = getTreeGrowthPlan(cropKey, x, y, z);
+        const canGrow = !!plan?.length && plan.every((block) => {
+          if (block.y <= 0 || block.y >= CHUNK_HEIGHT) return false;
+          const currentId = this.getBlockAt(block.x, block.y, block.z);
+          if (block.x === x && block.y === y && block.z === z) return currentId === saplingId;
+          if (currentId === 0) return true;
+          const current = BLOCK_BY_ID[currentId];
+          return block.part === 'leaves' && (!!current?.cutout || !!current?.key.endsWith('_leaves'));
+        });
+        if (canGrow && plan) {
+          for (const block of plan) {
+            const id = BLOCK_BY_KEY[block.key]?.id;
+            if (id !== undefined) this.setBlockAt(block.x, block.y, block.z, id);
+          }
+          grew = true;
+          effectColor = '#78a85b';
+        }
+      }
+
+      if (grew) {
+        this.emitParticles(x + 0.5, y + 0.8, z + 0.5, effectColor, 9, 1.6);
+        this.sound.playBlockPlace(cropKey.endsWith('sapling') || cropKey === 'mangrove_propagule' ? 'wood' : 'grass');
         if (this.world.settings.mode === 'survival') this.consumeHeldOne();
-        this.callbacks.onChatLog('The crop grew.', 'info');
+        this.callbacks.onChatLog('The plant grew.', 'info');
         return;
       }
     }
