@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SoundEngine } from '../audio';
-import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem } from '../inventory';
+import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import {
   EntityData,
@@ -1237,14 +1237,14 @@ export class VoxelEngine {
     this.miningBlock = null;
 
     if (this.world.settings.mode === 'survival') {
+      const held = this.getHeldItem();
       const dropKey = def.drop || def.key;
       const dropCount = def.dropCount || 1;
-      if (ITEM_BY_KEY[dropKey]) {
+      if (canHarvestBlock(def, held) && ITEM_BY_KEY[dropKey]) {
         addItemToPlayer(this.world.player, { key: dropKey, count: dropCount });
       }
-      const held = this.getHeldItem();
       const hDef = held ? ITEM_BY_KEY[held.key] : null;
-      if (held && hDef?.durability) {
+      if (held && hDef?.toolKind && hDef.durability) {
         this.world.player.hotbar[this.world.player.selectedSlot] = damageToolDurability(held);
       }
       this.callbacks.onInventoryChange();
