@@ -121,6 +121,8 @@ export const BLOCKS: BlockDef[] = [
   { id: 104, key: 'basalt', name: 'Basalt', category: 'nether', hardness: 1.25, transparent: false, solid: true, sound: 'stone', textures: { top: 'basalt', bottom: 'basalt', side: 'basalt' }, preferredTool: 'pickaxe', drop: 'basalt' },
   { id: 105, key: 'crying_obsidian', name: 'Crying Obsidian', category: 'nether', hardness: 50, transparent: false, solid: true, sound: 'stone', textures: { top: 'crying_obsidian', bottom: 'crying_obsidian', side: 'crying_obsidian' }, preferredTool: 'pickaxe', drop: 'crying_obsidian' },
   { id: 106, key: 'sugar_cane', name: 'Sugar Cane', category: 'plant', hardness: 0, transparent: true, solid: false, cutout: true, cross: true, sound: 'foliage', textures: { top: 'sugar_cane', bottom: 'sugar_cane', side: 'sugar_cane' }, drop: 'sugar_cane' },
+  { id: 107, key: 'tnt', name: 'TNT', category: 'mechanism', hardness: 0, transparent: false, solid: true, sound: 'wood', textures: { top: 'tnt_top', bottom: 'tnt_bottom', side: 'tnt_side' }, preferredTool: 'axe', drop: 'tnt' },
+  { id: 108, key: 'fire', name: 'Fire', category: 'lighting', hardness: 0, transparent: true, solid: false, cutout: true, cross: true, sound: 'wood', textures: { top: 'fire', bottom: 'fire', side: 'fire' }, emissive: 15 },
 ];
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
@@ -284,6 +286,7 @@ const nonBlockItems: ItemDef[] = [
   { key: 'eye_of_ender', name: 'Eye of Ender', category: 'end', maxStack: 64, color: '#4c9a83' },
   { key: 'ghast_tear', name: 'Ghast Tear', category: 'material', maxStack: 64, color: '#d8e6df' },
   { key: 'gold_nugget', name: 'Gold Nugget', category: 'mineral', maxStack: 64, color: '#d8ad45' },
+  { key: 'chicken_spawn_egg', name: 'Chicken Spawn Egg', category: 'spawn', maxStack: 64, color: '#f0e6c9', spawnEntity: 'chicken' },
   { key: 'enchanted_golden_apple', name: 'Enchanted Golden Apple', category: 'food', maxStack: 64, color: '#e7c95e', foodPoints: 4, saturation: 9.6, potionEffect: 'regen' },
   // Utility
   { key: 'fishing_rod', name: 'Fishing Rod', category: 'utility', maxStack: 1, color: '#7d6243', toolKind: 'fishing_rod', durability: 64 },
@@ -412,6 +415,8 @@ export const RECIPES: Recipe[] = [
   { id: 'crossbow', station: 'crafting_table', result: { key: 'crossbow', count: 1 }, ingredients: [{ key: 'stick', count: 3 }, { key: 'string', count: 2 }, { key: 'iron_ingot', count: 1 }] },
   { id: 'end_crystal', station: 'crafting_table', result: { key: 'end_crystal', count: 1 }, ingredients: [{ key: 'glass', count: 7 }, { key: 'eye_of_ender', count: 1 }, { key: 'ghast_tear', count: 1 }] },
   { id: 'firework_rocket', station: 'crafting_table', result: { key: 'firework_rocket', count: 3 }, ingredients: [{ key: 'paper', count: 1 }, { key: 'gunpowder', count: 1 }] },
+  { id: 'tnt', station: 'crafting_table', result: { key: 'tnt', count: 1 }, ingredients: [{ key: 'gunpowder', count: 5 }, { key: 'sand', count: 4 }] },
+  { id: 'flint_and_steel', station: 'crafting_table', result: { key: 'flint_and_steel', count: 1 }, ingredients: [{ key: 'iron_ingot', count: 1 }, { key: 'flint', count: 1 }] },
   { id: 'golden_carrot', station: 'crafting_table', result: { key: 'golden_carrot', count: 1 }, ingredients: [{ key: 'carrot', count: 1 }, { key: 'gold_nugget', count: 8 }] },
   // Missing stone, iron, diamond and gold tool recipes
   { id: 'stone_shovel', station: 'crafting_table', result: { key: 'stone_shovel', count: 1 }, ingredients: [{ key: 'cobblestone', count: 1 }, { key: 'stick', count: 2 }] },
