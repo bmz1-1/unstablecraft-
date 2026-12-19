@@ -89,7 +89,7 @@ export const TILE_NAMES = [
   'obsidian', 'cinder_rock', 'crimson_stone', 'end_stone', 'void_brick', 'spark_lamp', 'piston_top', 'piston_side',
   'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
   'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
-  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side'
+  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side', 'ancient_debris'
 ];
 
 function drawTile(
@@ -888,6 +888,11 @@ function drawTile(
         if(r>0.76) px(x,y,'#d68a59');
         else if(r<0.18) px(x,y,'#985337');
       }
+      break;
+    }
+    case 'ancient_debris': {
+      drawStone(['#493a35','#655047','#806253','#352a28'], 151);
+      for(let y=0;y<16;y++) for(let x=0;x<16;x++) if(h(x,y,152)>0.82) px(x,y,'#b07845');
       break;
     }
     case 'smithing_table_top': {
