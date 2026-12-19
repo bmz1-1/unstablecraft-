@@ -98,6 +98,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 81, key: 'netherrack_bricks', name: 'Nether Bricks', category: 'building', hardness: 2.0, transparent: false, solid: true, sound: 'stone', textures: { top: 'netherrack_bricks', bottom: 'netherrack_bricks', side: 'netherrack_bricks' }, preferredTool: 'pickaxe', drop: 'netherrack_bricks' },
   { id: 82, key: 'end_rod_block', name: 'Purpur Block', category: 'end', hardness: 1.5, transparent: false, solid: true, sound: 'stone', textures: { top: 'purpur_block', bottom: 'purpur_block', side: 'purpur_block' }, preferredTool: 'pickaxe', drop: 'purpur_block' },
   { id: 83, key: 'red_sand', name: 'Red Sand', category: 'soil', hardness: 0.5, transparent: false, solid: true, sound: 'sand', textures: { top: 'red_sand', bottom: 'red_sand', side: 'red_sand' }, preferredTool: 'shovel', drop: 'red_sand' },
+  { id: 84, key: 'smithing_table', name: 'Smithing Table', category: 'functional', hardness: 2.5, transparent: false, solid: true, sound: 'wood', textures: { top: 'smithing_table_top', bottom: 'oak_planks', side: 'smithing_table_side' }, preferredTool: 'axe', interactable: 'smithing_table' },
 ];
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
@@ -271,6 +272,9 @@ const nonBlockItems: ItemDef[] = [
   // Additional vanilla materials, food and equipment
   { key: 'flint', name: 'Flint', category: 'material', maxStack: 64, color: '#45484a' },
   { key: 'nether_quartz', name: 'Nether Quartz', category: 'mineral', maxStack: 64, color: '#e5ded0' },
+  { key: 'netherite_ingot', name: 'Netherite Ingot', category: 'mineral', maxStack: 64, color: '#5a4b4b' },
+  { key: 'netherite_upgrade_smithing_template', name: 'Netherite Upgrade Smithing Template', category: 'utility', maxStack: 64, color: '#b18a62' },
+  { key: 'netherite_scrap', name: 'Netherite Scrap', category: 'mineral', maxStack: 64, color: '#6a5550' },
   { key: 'bone', name: 'Bone', category: 'material', maxStack: 64, color: '#ded9c8' },
   { key: 'bone_meal', name: 'Bone Meal', category: 'material', maxStack: 64, color: '#e4dfd0' },
   { key: 'rotten_flesh', name: 'Rotten Flesh', category: 'material', maxStack: 64, color: '#805044' },
@@ -397,6 +401,18 @@ export const RECIPES: Recipe[] = [
   { id: 'cook_chicken', station: 'furnace', result: { key: 'cooked_chicken', count: 1 }, ingredients: [{ key: 'raw_chicken', count: 1 }], cookTime: 3 },
   { id: 'cook_mutton', station: 'furnace', result: { key: 'cooked_mutton', count: 1 }, ingredients: [{ key: 'raw_mutton', count: 1 }], cookTime: 3 },
   { id: 'gold_sword', station: 'crafting_table', result: { key: 'gold_sword', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 2 }, { key: 'stick', count: 1 }] },
+  { id: 'smithing_table', station: 'crafting_table', result: { key: 'smithing_table', count: 1 }, ingredients: [{ key: 'oak_planks', count: 4 }, { key: 'iron_ingot', count: 2 }] },
+  { id: 'netherite_upgrade_template', station: 'crafting_table', result: { key: 'netherite_upgrade_smithing_template', count: 2 }, ingredients: [{ key: 'netherite_upgrade_smithing_template', count: 1 }, { key: 'diamond', count: 7 }, { key: 'netherrack', count: 1 }] },
+  { id: 'netherite_ingot', station: 'crafting_table', result: { key: 'netherite_ingot', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 4 }, { key: 'netherite_scrap', count: 4 }] },
+  { id: 'netherite_pickaxe', station: 'smithing_table', result: { key: 'netherite_pickaxe', count: 1 }, ingredients: [{ key: 'diamond_pickaxe', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_axe', station: 'smithing_table', result: { key: 'netherite_axe', count: 1 }, ingredients: [{ key: 'diamond_axe', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_shovel', station: 'smithing_table', result: { key: 'netherite_shovel', count: 1 }, ingredients: [{ key: 'diamond_shovel', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_hoe', station: 'smithing_table', result: { key: 'netherite_hoe', count: 1 }, ingredients: [{ key: 'diamond_hoe', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_sword', station: 'smithing_table', result: { key: 'netherite_sword', count: 1 }, ingredients: [{ key: 'diamond_sword', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_helmet', station: 'smithing_table', result: { key: 'netherite_helmet', count: 1 }, ingredients: [{ key: 'diamond_helmet', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_chestplate', station: 'smithing_table', result: { key: 'netherite_chestplate', count: 1 }, ingredients: [{ key: 'diamond_chestplate', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_leggings', station: 'smithing_table', result: { key: 'netherite_leggings', count: 1 }, ingredients: [{ key: 'diamond_leggings', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
+  { id: 'netherite_boots', station: 'smithing_table', result: { key: 'netherite_boots', count: 1 }, ingredients: [{ key: 'diamond_boots', count: 1 }, { key: 'netherite_ingot', count: 1 }, { key: 'netherite_upgrade_smithing_template', count: 1 }] },
   // Smelting (Furnace)
   { id: 'smelt_iron', station: 'furnace', result: { key: 'iron_ingot', count: 1 }, ingredients: [{ key: 'raw_iron', count: 1 }], cookTime: 4 },
   { id: 'smelt_copper', station: 'furnace', result: { key: 'copper_ingot', count: 1 }, ingredients: [{ key: 'raw_copper', count: 1 }], cookTime: 4 },
