@@ -9,6 +9,7 @@ import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, canSpawnVillageResident, choosePassiveWildlife } from '../wildlife';
 import { getFishingBiteDelay, getFishingCatch } from '../fishing';
 import { getGrazingOutcome, getShearingYield } from '../grazing';
+import type { DimensionId, DimensionSavedState } from '../types';
 import { canSleepAtWorldTime, hasNearbyHostile } from '../sleep';
 import {
   EntityData,
@@ -196,6 +197,7 @@ export class VoxelEngine {
   private buttonPressTimers = new Map<string, number>();
   private redstonePoweredDevices = new Set<string>();
   private fishingBobber: FishingBobber | null = null;
+  private dimensionPortalCooldown = 0;
 
   private activeMode: 'title' | 'playing' | 'paused' | 'gameover' = 'title';
   private frameId = 0;
@@ -794,6 +796,134 @@ export class VoxelEngine {
       rig.materials.forEach((m) => m.dispose());
     }
     this.entities.clear();
+  }
+
+  private updateDimensionPortals(dt: number): void {
+    if (!this.world || this.dimensionPortalCooldown > 0 || this.activeMode !== 'playing') {
+      this.dimensionPortalCooldown = Math.max(0, this.dimensionPortalCooldown - Math.max(0, dt));
+      return;
+    }
+    const player = this.world.player;
+    const probes = [
+      [Math.floor(player.x), Math.floor(player.y), Math.floor(player.z)],
+      [Math.floor(player.x), Math.floor(player.y - 0.35), Math.floor(player.z)],
+      [Math.floor(player.x), Math.floor(player.y + 0.25), Math.floor(player.z)],
+    ];
+    let portalKey = '';
+    for (const [x, y, z] of probes) {
+      const key = BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key ?? '';
+      if (key === 'nether_portal' || key === 'end_portal') {
+        portalKey = key;
+        break;
+      }
+    }
+    if (!portalKey) return;
+    const current = this.world.settings.dimension ?? 'overworld';
+    const destination: DimensionId = portalKey === 'end_portal'
+      ? 'end'
+      : current === 'nether' ? 'overworld' : 'nether';
+    if (destination !== current) this.travelToDimension(destination);
+  }
+
+  private travelToDimension(destination: DimensionId): void {
+    const world = this.world;
+    if (!world || destination === (world.settings.dimension ?? 'overworld')) return;
+
+    const current = world.settings.dimension ?? 'overworld';
+    const player = world.player;
+    const runtimeEntities = Array.from(this.entities.values()).map(({ data }) => ({ ...data }));
+    const currentState: DimensionSavedState = {
+      modifications: { ...world.modifications },
+      chests: Object.fromEntries(Object.entries(world.chests).map(([key, slots]) => [
+        key,
+        slots.map((item) => item ? { ...item } : null),
+      ])),
+      furnaces: Object.fromEntries(Object.entries(world.furnaces).map(([key, furnace]) => [
+        key,
+        {
+          ...furnace,
+          input: furnace.input ? { ...furnace.input } : null,
+          fuel: furnace.fuel ? { ...furnace.fuel } : null,
+          output: furnace.output ? { ...furnace.output } : null,
+        },
+      ])),
+      campfires: Object.fromEntries(Object.entries(world.campfires ?? {}).map(([key, campfire]) => [
+        key,
+        { slots: campfire.slots.map((slot) => ({
+          ...slot,
+          input: slot.input ? { ...slot.input } : null,
+          output: slot.output ? { ...slot.output } : null,
+        })) },
+      ])),
+      entities: runtimeEntities,
+      spawnPoint: world.spawnPoint ? { ...world.spawnPoint } : undefined,
+      playerPosition: {
+        x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch,
+      },
+      worldTime: world.settings.worldTime,
+      weather: world.settings.weather,
+    };
+    world.dimensions ??= {};
+    world.dimensions[current] = currentState;
+
+    const saved = world.dimensions[destination];
+    world.settings.dimension = destination;
+    world.modifications = saved ? { ...saved.modifications } : {};
+    world.chests = saved
+      ? Object.fromEntries(Object.entries(saved.chests).map(([key, slots]) => [
+          key, slots.map((item) => item ? { ...item } : null),
+        ]))
+      : {};
+    world.furnaces = saved
+      ? Object.fromEntries(Object.entries(saved.furnaces).map(([key, furnace]) => [
+          key,
+          {
+            ...furnace,
+            input: furnace.input ? { ...furnace.input } : null,
+            fuel: furnace.fuel ? { ...furnace.fuel } : null,
+            output: furnace.output ? { ...furnace.output } : null,
+          },
+        ]))
+      : {};
+    world.campfires = saved?.campfires
+      ? Object.fromEntries(Object.entries(saved.campfires).map(([key, campfire]) => [
+          key, { slots: campfire.slots.map((slot) => ({
+            ...slot,
+            input: slot.input ? { ...slot.input } : null,
+            output: slot.output ? { ...slot.output } : null,
+          })) },
+        ]))
+      : {};
+    world.entities = saved?.entities?.map((entity) => ({ ...entity })) ?? [];
+    world.spawnPoint = saved?.spawnPoint ? { ...saved.spawnPoint } : undefined;
+    world.settings.worldTime = saved?.worldTime ?? (destination === 'end' ? 6000 : 1000);
+    world.settings.weather = saved?.weather ?? 'clear';
+
+    if (saved) {
+      player.x = saved.playerPosition.x;
+      player.y = saved.playerPosition.y;
+      player.z = saved.playerPosition.z;
+      player.yaw = saved.playerPosition.yaw;
+      player.pitch = saved.playerPosition.pitch;
+    } else if (destination === 'nether') {
+      player.x = current === 'overworld' ? player.x / 8 : 8.5;
+      player.y = 32;
+      player.z = current === 'overworld' ? player.z / 8 : 8.5;
+    } else if (destination === 'end') {
+      player.x = 8.5;
+      player.y = 32;
+      player.z = 8.5;
+    } else {
+      player.x = 8.5;
+      player.y = 70;
+      player.z = 8.5;
+    }
+    player.vx = 0;
+    player.vy = 0;
+    player.vz = 0;
+    this.dimensionPortalCooldown = 4;
+    this.loadWorldSession(world, this.smpEvent, this.smpSession);
+    this.callbacks.onChatLog(`Entered the ${destination} dimension.`, 'info');
   }
 
   private clearWorld(): void {
@@ -3555,6 +3685,7 @@ export class VoxelEngine {
           this.updateLavaFlow(dt);
           this.updateRedstoneNetworks(dt);
           this.updateFishing(dt);
+          this.updateDimensionPortals(dt);
         }
         this.updateParticles(dt);
 
