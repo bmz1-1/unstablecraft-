@@ -632,7 +632,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         'old_growth_pine_taiga', 'old_growth_spruce_taiga',
         'savanna', 'snowy', 'snowy_plains', 'meadow',
       ];
-      if (minimum >= SEA_LEVEL && maximum - minimum <= 2 && villageBiomes.includes(centerBiome)) {
+      if (minimum >= SEA_LEVEL && maximum - minimum <= 5 && villageBiomes.includes(centerBiome)) {
         const average = Math.round(heightsInSite.reduce((total, height) => total + height, 0) / heightsInSite.length);
         const groundY = Math.max(SEA_LEVEL, average);
         // Level a compact settlement footprint before placing its buildings.
@@ -844,7 +844,6 @@ function buildVillageHamlet(
         const edge = x === 0 || x === 5 || z === 0 || z === 5;
         const corner = (x === 0 || x === 5) && (z === 0 || z === 5);
         set(x0 + x, groundY, z0 + z, cobble);
-        if (!edge) set(x0 + x, groundY + 1, z0 + z, oakPlanks);
         for (let y = 1; y <= 3; y++) {
           if (!edge) {
             set(x0 + x, groundY + y, z0 + z, 0);
