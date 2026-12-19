@@ -10,7 +10,7 @@ import { BLOCKS } from './registry';
 
 export const TILE_SIZE = 16;
 export const ATLAS_COLS = 16;
-export const ATLAS_ROWS = 48; // atlas capacity for expanded block catalogue
+export const ATLAS_ROWS = 96; // capacity for the full vanilla block catalogue
 export const ATLAS_WIDTH = TILE_SIZE * ATLAS_COLS;
 export const ATLAS_HEIGHT = TILE_SIZE * ATLAS_ROWS;
 
