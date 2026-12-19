@@ -680,6 +680,7 @@ export const ITEM_CHECKLIST_SUMMARY = {
     'Tools & weapons: Wood/Stone/Iron/Diamond Pickaxes, Axes, Swords, Shovel, Hoe, Ash Bow, Fishing Rod',
     'Armor: Iron & Diamond Helmets, Cuirasses, Greaves, Boots + Oak Shield',
     'Food, Potions & Spawn Eggs: Bread, Apple, Seared Steak, Gilded Apple, River Carp, 3 vials, 5 spawn eggs',
+    'World generation: 12 overworld biomes, rare ruined portals, stone circles, watchtowers, desert obelisks, and starter cabin',
   ],
   partial: [
     'Redstone-inspired circuits: Spark Lamp & Gear Piston blocks exist visually; full wire signal propagation is not yet implemented.',
@@ -687,7 +688,7 @@ export const ITEM_CHECKLIST_SUMMARY = {
     'Fishing & Farming: Tilled soil and wheat crops can be harvested/placed and fishing rods are craftable; bobber line physics are simplified.',
   ],
   missing: [
-    'Separate Nether and End dimensions (Nether/End-inspired blocks are available for building in Overworld/Creative).',
+    'Separate Nether and End dimensions, dimension travel, and dimension-specific world generation.',
     'Boats, minecarts, rails, elytra, shields active block parry animations, and multiplayer online backend sync.',
   ],
 };
