@@ -90,7 +90,7 @@ export const TILE_NAMES = [
   'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
   'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
   'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side', 'ancient_debris',
-  'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite', 'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone', 'polished_blackstone', 'basalt', 'crying_obsidian', 'sugar_cane'
+  'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite', 'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone', 'polished_blackstone', 'basalt', 'crying_obsidian', 'sugar_cane', 'tnt_top', 'tnt_bottom', 'tnt_side', 'fire', 'budding_amethyst', 'amethyst_cluster'
 ];
 
 function drawTile(
@@ -934,6 +934,12 @@ function drawTile(
     case 'tnt_bottom': { fillAll('#6d5540'); for(let x=1;x<16;x+=4){px(x,2,'#8d7154');px(x,13,'#4c3a2d');} break; }
     case 'tnt_side': { fillAll('#b6b1a4'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(y<3||y>12)px(x,y,'#78604a'); ctx.fillStyle='#b83c32'; ctx.fillRect(ox+1,oy+5,14,6); ctx.fillStyle='#f2e8d2'; ctx.font='bold 5px monospace'; ctx.textAlign='center'; ctx.fillText('TNT',ox+8,oy+10); break; }
     case 'fire': { fillAll('rgba(0,0,0,0)'); for(let y=3;y<16;y++){const w=Math.max(1,Math.floor((y-2)*0.55));for(let x=8-w;x<=8+w;x++){if(x>=0&&x<16)px(x,y,y<8?'#fff0a0':y<12?'#ff9b28':'#d94b18');}} [[7,7],[8,5],[9,8],[6,11],[10,12]].forEach(([x,y])=>px(x,y,'#fff4c4')); break; }
+    case 'tnt_top': { fillAll('#b9b5a8'); ctx.fillStyle='#ded9c9'; ctx.fillRect(ox+2,oy+2,12,12); ctx.fillStyle='#b33b32'; ctx.fillRect(ox+4,oy+5,8,6); ctx.fillStyle='#f1e8d0'; ctx.fillRect(ox+5,oy+6,6,3); break; }
+    case 'tnt_bottom': { fillAll('#6d5540'); for(let x=1;x<16;x+=4){px(x,2,'#8d7154');px(x,13,'#4c3a2d');} break; }
+    case 'tnt_side': { fillAll('#b6b1a4'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(y<3||y>12)px(x,y,'#78604a'); ctx.fillStyle='#b83c32'; ctx.fillRect(ox+1,oy+5,14,6); ctx.fillStyle='#f2e8d2'; ctx.font='bold 5px monospace'; ctx.textAlign='center'; ctx.fillText('TNT',ox+8,oy+10); break; }
+    case 'fire': { fillAll('rgba(0,0,0,0)'); for(let y=3;y<16;y++){const w=Math.max(1,Math.floor((y-2)*0.55));for(let x=8-w;x<=8+w;x++){if(x>=0&&x<16)px(x,y,y<8?'#fff0a0':y<12?'#ff9b28':'#d94b18');}} [[7,7],[8,5],[9,8],[6,11],[10,12]].forEach(([x,y])=>px(x,y,'#fff4c4')); break; }
+    case 'budding_amethyst': { fillAll('#554078'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(h(x,y,181)>0.68)px(x,y,'#8765ad'); [[3,4],[4,4],[4,5],[10,9],[11,9],[11,10]].forEach(([x,y])=>px(x,y,'#c69be8')); break; }
+    case 'amethyst_cluster': { fillAll('rgba(0,0,0,0)'); [[7,2],[8,2],[6,4],[7,4],[8,4],[9,4],[6,5],[7,5],[8,5],[9,5],[7,6],[8,6],[7,7],[8,7],[7,8],[8,8],[7,9],[8,9],[7,10],[8,10],[7,11],[8,11],[7,12],[8,12]].forEach(([x,y])=>px(x,y,'#a879d5')); [[7,4],[8,5],[7,7],[8,9],[7,11]].forEach(([x,y])=>px(x,y,'#e3c5ff')); break; }
     case 'sugar_cane': {
       fillAll('rgba(0,0,0,0)');
       for (let x of [5, 6, 7, 8, 9, 10]) {
