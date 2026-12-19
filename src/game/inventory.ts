@@ -1,4 +1,6 @@
 import { ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
+
+const RECIPE_BY_ID = new Map(RECIPES.map((recipe) => [recipe.id, recipe] as const));
 import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from './types';
 
 export function findQuickSwapSlot(hotbar: (ItemStack | null)[], selectedSlot: number): number {
@@ -95,7 +97,7 @@ export function consumeItemFromPlayer(player: PlayerState, key: string, count: n
 }
 
 export function canCraftRecipe(player: PlayerState, recipeId: string, hasTable: boolean, hasSmithingTable = false): boolean {
-  const recipe = RECIPES.find((r) => r.id === recipeId);
+  const recipe = RECIPE_BY_ID.get(recipeId);
   if (!recipe || recipe.station === 'furnace') return false;
   if (recipe.station === 'crafting_table' && !hasTable) return false;
   if (recipe.station === 'smithing_table' && !hasSmithingTable) return false;
@@ -103,7 +105,7 @@ export function canCraftRecipe(player: PlayerState, recipeId: string, hasTable: 
 }
 
 export function craftRecipe(player: PlayerState, recipeId: string, hasTable: boolean, hasSmithingTable = false): boolean {
-  const recipe = RECIPES.find((r) => r.id === recipeId);
+  const recipe = RECIPE_BY_ID.get(recipeId);
   if (!recipe || !canCraftRecipe(player, recipeId, hasTable, hasSmithingTable)) return false;
 
   // Work on copies so a full inventory never consumes ingredients and loses the output.
