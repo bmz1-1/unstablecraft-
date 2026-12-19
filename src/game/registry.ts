@@ -1229,6 +1229,18 @@ export const BLOCKS: BlockDef[] = [
   { id: 1204, key: 'beetroots_stage_4', name: 'Beetroot Crop Stage 5', category: 'plant', hardness: 0.1, transparent: true, solid: false, cutout: true, cross: true, sound: 'foliage', textures: { top: 'beetroots_stage_4', bottom: 'beetroots_stage_4', side: 'beetroots_stage_4' }, drop: 'beetroot', dropCount: 2 },
 ];
 
+// Open-state variants for ordinary interactive building pieces.
+const openableBlockDefs = BLOCKS.filter((block) =>
+  block.key.endsWith('_door') || block.key.endsWith('_trapdoor') || block.key.endsWith('_fence_gate')
+);
+BLOCKS.push(...openableBlockDefs.map((block, index) => ({
+  ...block,
+  id: 1205 + index,
+  key: `${block.key}_open`,
+  name: `${block.name} (Open)`,
+  drop: block.key,
+})));
+
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
 export const BLOCK_BY_KEY: Record<string, BlockDef> = {};
 for (const b of BLOCKS) {
