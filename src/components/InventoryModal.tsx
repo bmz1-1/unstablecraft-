@@ -600,7 +600,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <>
                     <div className="flex items-center justify-between text-xs text-[#e8e3d9] font-medium">
                       <span className="flex items-center gap-1.5"><Hammer className="w-3.5 h-3.5 text-[#75b568]" /> Crafting Recipes <span className="text-[10px] text-[#849098]">({availableRecipes.length})</span></span>
-                      {!hasTable && <span className="text-[11px] text-[#8d989f]">Use Workbench for more</span>}
+                      {mode === 'inventory' && <span className="text-[11px] text-[#8d989f]">Use Workbench for more</span>}
                     </div>
                     <input
                       type="search"
