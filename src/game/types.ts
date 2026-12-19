@@ -58,7 +58,7 @@ export interface BlockDef {
   drop?: string; // item key
   dropCount?: number;
   flammable?: boolean;
-  interactable?: 'crafting_table' | 'furnace' | 'chest' | 'bed' | 'lever' | 'anvil' | 'smithing_table';
+  interactable?: 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'chest' | 'bed' | 'lever' | 'anvil' | 'smithing_table';
 }
 
 export interface ItemDef {
@@ -149,6 +149,7 @@ export interface FurnaceState {
   progress: number;
   fuelLeft: number;
   fuelMax: number;
+  station?: 'furnace' | 'smoker' | 'blast_furnace';
 }
 
 export interface SavedWorldData {
