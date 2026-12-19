@@ -7,6 +7,7 @@ import {
   Recipe,
   SkinPreset,
 } from './types';
+import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 
 // ---------------------------------------------------------------------------
 // BLOCK REGISTRY (IDs 0..56 — Air is 0)
@@ -1974,6 +1975,7 @@ export const RECIPES: Recipe[] = [
   { id: 'smelt_raw_copper_block', station: 'furnace', result: { key: 'copper_ingot', count: 9 }, ingredients: [{ key: 'raw_copper_block', count: 1 }], cookTime: 8 },
   { id: 'smelt_raw_gold_block', station: 'furnace', result: { key: 'gold_ingot', count: 9 }, ingredients: [{ key: 'raw_gold_block', count: 1 }], cookTime: 8 },
   { id: 'cracked_stone_bricks', station: 'furnace', result: { key: 'cracked_stone_bricks', count: 1 }, ingredients: [{ key: 'stone_bricks', count: 1 }], cookTime: 3 },
+  ...VANILLA_SAFE_RECIPES,
 ];
 
 export const SMELT_FUELS: Record<string, number> = {
