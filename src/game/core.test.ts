@@ -33,7 +33,7 @@ import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
 import { getBoneMealGrowth, getBoneMealSugarCaneHeight, getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
-import { canSpawnAquaticWildlife, choosePassiveWildlife } from './wildlife';
+import { canSpawnAquaticWildlife, canSpawnVillageResident, choosePassiveWildlife } from './wildlife';
 import { getFishingBiteDelay, getFishingCatch } from './fishing';
 import { getGrazingOutcome, getShearingYield } from './grazing';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
@@ -1525,4 +1525,13 @@ test('village sites are deterministic and generate usable houses, a farm, a well
   assert.ok(count('water') >= 1);
   assert.ok(count('composter') >= 1);
   assert.ok(count('barrel') >= 1);
+});
+
+
+test('village residents remain non-hostile and respect their small population cap', () => {
+  assert.equal(canSpawnVillageResident(true, 0), true);
+  assert.equal(canSpawnVillageResident(true, 1), true);
+  assert.equal(canSpawnVillageResident(true, 2), false);
+  assert.equal(canSpawnVillageResident(false, 0), false);
+  assert.equal(canSpawnVillageResident(true, -1), false);
 });
