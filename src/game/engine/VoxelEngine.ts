@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SoundEngine } from '../audio';
 import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock, countItemInPlayer, consumeItemFromPlayer } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
+import { getMatureCropDrops } from '../crops';
 import {
   EntityData,
   EntityKind,
@@ -1369,9 +1370,16 @@ export class VoxelEngine {
       const dropKey = def.drop || def.key;
       const dropCount = def.dropCount || 1;
       if (canHarvestBlock(def, held) && ITEM_BY_KEY[dropKey]) {
-        // Survival block drops appear in the world and are collected through the
-        // normal dropped-item update, rather than teleporting into the inventory.
-        this.spawnDroppedItem(dropKey, dropCount, x + 0.5, y + 0.55, z + 0.5);
+        // Mature crops yield their produce and seed items as separate world drops.
+        const matureCropDrops = getMatureCropDrops(def.key);
+        if (matureCropDrops.length > 0) {
+          matureCropDrops.forEach((drop, index) => {
+            this.spawnDroppedItem(drop.key, drop.count, x + 0.35 + index * 0.3, y + 0.55, z + 0.5);
+          });
+        } else {
+          // Survival block drops are collectible world entities, not direct inventory grants.
+          this.spawnDroppedItem(dropKey, dropCount, x + 0.5, y + 0.55, z + 0.5);
+        }
       }
       const hDef = held ? ITEM_BY_KEY[held.key] : null;
       if (held && hDef?.toolKind && hDef.durability) {
