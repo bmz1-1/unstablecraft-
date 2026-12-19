@@ -21,7 +21,7 @@ import {
   canHarvestBlock,
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
-import { getBlockRenderHeight } from './engine/ChunkMesher';
+import { buildChunkGeometry, getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
 import { getMatureCropDrops } from './crops';
@@ -963,4 +963,35 @@ test('starvation timing preserves partial intervals and resets when food returns
   const fed = tickStarvation(19, 5, 'normal', 1, 3);
   assert.equal(fed.health, 19);
   assert.equal(fed.elapsed, 0);
+});
+
+
+test('partial building blocks emit non-cube geometry', () => {
+  const keys = ['oak_pressure_plate', 'white_carpet', 'glass_pane', 'oak_button', 'rail', 'chain', 'oak_ladder', 'scaffolding'];
+  for (const key of keys) {
+    const block = BLOCK_BY_KEY[key];
+    assert.ok(block, `missing block definition: ${key}`);
+    const data = new Uint16Array(CHUNK_SIZE * 64 * CHUNK_SIZE);
+    data[chunkIndex(1, 1, 1)] = block.id;
+    const uv = { stone: [0, 0, 1, 1] as [number, number, number, number], [block.textures.side]: [0, 0, 1, 1] as [number, number, number, number] };
+    const geometry = buildChunkGeometry(0, 0, data, uv, () => 0);
+    const mesh = geometry.opaque ?? geometry.cutout;
+    assert.ok(mesh, `expected geometry for ${key}`);
+    assert.ok(mesh.getAttribute('position').count > 0);
+    mesh.dispose();
+    geometry.opaque?.dispose();
+    geometry.cutout?.dispose();
+    geometry.water?.dispose();
+    geometry.lava?.dispose();
+  }
+
+  const plate = BLOCK_BY_KEY.oak_pressure_plate;
+  const data = new Uint16Array(CHUNK_SIZE * 64 * CHUNK_SIZE);
+  data[chunkIndex(1, 1, 1)] = plate.id;
+  const geometry = buildChunkGeometry(0, 0, data, { stone: [0, 0, 1, 1], [plate.textures.side]: [0, 0, 1, 1] }, () => 0);
+  const position = geometry.opaque!.getAttribute('position');
+  let maxY = -Infinity;
+  for (let index = 0; index < position.count; index++) maxY = Math.max(maxY, position.getY(index));
+  assert.ok(maxY <= 1.063, `pressure plate height was ${maxY}`);
+  geometry.opaque?.dispose();
 });
