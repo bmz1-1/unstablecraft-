@@ -274,7 +274,6 @@ const nonBlockItems: ItemDef[] = [
   { key: 'bone', name: 'Bone', category: 'material', maxStack: 64, color: '#ded9c8' },
   { key: 'bone_meal', name: 'Bone Meal', category: 'material', maxStack: 64, color: '#e4dfd0' },
   { key: 'rotten_flesh', name: 'Rotten Flesh', category: 'material', maxStack: 64, color: '#805044' },
-  { key: 'leather', name: 'Leather', category: 'material', maxStack: 64, color: '#8f5838' },
   { key: 'raw_porkchop', name: 'Raw Porkchop', category: 'food', maxStack: 64, color: '#d78c82', foodPoints: 3, saturation: 1.8 },
   { key: 'cooked_porkchop', name: 'Cooked Porkchop', category: 'food', maxStack: 64, color: '#98634d', foodPoints: 8, saturation: 12.8 },
   { key: 'raw_chicken', name: 'Raw Chicken', category: 'food', maxStack: 64, color: '#d7a18b', foodPoints: 2, saturation: 1.2 },
