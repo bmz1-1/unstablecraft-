@@ -81,7 +81,7 @@ export interface AtlasData {
 
 const TILE_NAMES = [
   'grass_top', 'grass_side', 'dirt', 'stone', 'cobblestone', 'bedrock', 'sand', 'sandstone_top',
-  'sandstone_side', 'gravel', 'water', 'oak_log_side', 'oak_log_top', 'oak_planks', 'oak_leaves', 'birch_log_side',
+  'sandstone_side', 'gravel', 'water', 'oak_log_side', 'oak_log_top', 'oak_planks', 'oak_leaves', 'birch_leaves', 'birch_log_side',
   'birch_log_top', 'birch_planks', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'spruce_planks', 'glass', 'coal_ore',
   'iron_ore', 'copper_ore', 'gold_ore', 'diamond_ore', 'emerald_ore', 'redstone_ore', 'lapis_ore', 'snow',
   'snow_side', 'ice', 'deepslate', 'granite', 'stone_bricks', 'bricks', 'bookshelf', 'crafting_top',
@@ -372,6 +372,16 @@ function drawTile(
           const r = h(x, y, 13);
           if (r < 0.14 && (x + y) % 2 === 0) continue; // crisp leaf perforation
           px(x, y, r < 0.36 ? pal.leaves[2] : r < 0.74 ? pal.leaves[0] : pal.leaves[1]);
+        }
+      }
+      break;
+    }
+    case 'birch_leaves': {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const r = h(x, y, 131);
+          if (r < 0.12 && (x + y) % 2 === 0) continue;
+          px(x, y, r < 0.34 ? '#718d3e' : r < 0.72 ? '#91aa50' : '#afc46a');
         }
       }
       break;
