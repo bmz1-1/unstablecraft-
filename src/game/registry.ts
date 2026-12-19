@@ -281,6 +281,9 @@ const nonBlockItems: ItemDef[] = [
   { key: 'firework_rocket', name: 'Firework Rocket', category: 'utility', maxStack: 64, color: '#c75b48' },
   { key: 'spectral_arrow', name: 'Spectral Arrow', category: 'material', maxStack: 64, color: '#e2d49b' },
   { key: 'golden_carrot', name: 'Golden Carrot', category: 'food', maxStack: 64, color: '#e1a83d', foodPoints: 6, saturation: 14.4 },
+  { key: 'eye_of_ender', name: 'Eye of Ender', category: 'end', maxStack: 64, color: '#4c9a83' },
+  { key: 'ghast_tear', name: 'Ghast Tear', category: 'material', maxStack: 64, color: '#d8e6df' },
+  { key: 'gold_nugget', name: 'Gold Nugget', category: 'mineral', maxStack: 64, color: '#d8ad45' },
   { key: 'enchanted_golden_apple', name: 'Enchanted Golden Apple', category: 'food', maxStack: 64, color: '#e7c95e', foodPoints: 4, saturation: 9.6, potionEffect: 'regen' },
   // Utility
   { key: 'fishing_rod', name: 'Fishing Rod', category: 'utility', maxStack: 1, color: '#7d6243', toolKind: 'fishing_rod', durability: 64 },
