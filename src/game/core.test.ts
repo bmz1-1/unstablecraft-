@@ -12,6 +12,9 @@ import {
 } from './worldgen';
 import {
   addItemToPlayer,
+  createCampfireState,
+  tickCampfire,
+  canCookOnCampfire,
   canCraftRecipe,
   computeArmorPoints,
   countItemInPlayer,
@@ -1301,4 +1304,40 @@ test('shearing produces one to three wool and prevents repeat shearing until reg
   assert.equal(getShearingYield(false, 0.5), 0);
   assert.equal(ITEM_BY_KEY.shears?.durability !== undefined, true);
   assert.ok(ITEM_BY_KEY.white_wool);
+});
+
+
+test('campfires expose four independent slots and cook food without fuel in 30 seconds', () => {
+  const empty = createCampfireState();
+  assert.equal(empty.slots.length, 4);
+  assert.ok(empty.slots.every((slot) => !slot.input && !slot.output && slot.progress === 0));
+
+  empty.slots[0].input = { key: 'raw_beef', count: 1 };
+  empty.slots[1].input = { key: 'raw_porkchop', count: 2 };
+  assert.equal(canCookOnCampfire('raw_beef'), true);
+  assert.equal(canCookOnCampfire('raw_iron'), false);
+
+  const half = tickCampfire(empty, 15);
+  assert.equal(half.slots[0].progress, 0.5);
+  assert.equal(half.slots[0].output, null);
+  assert.equal(half.slots[1].progress, 0.5);
+
+  const done = tickCampfire(half, 15);
+  assert.deepEqual(done.slots[0].output, { key: 'cooked_beef', count: 1 });
+  assert.equal(done.slots[0].input, null);
+  assert.deepEqual(done.slots[1].output, { key: 'cooked_porkchop', count: 1 });
+  assert.deepEqual(done.slots[1].input, { key: 'raw_porkchop', count: 1 });
+  assert.equal(done.slots[1].progress, 0);
+});
+
+test('campfires reject non-food inputs and preserve full or incompatible output slots', () => {
+  const state = createCampfireState();
+  state.slots[0].input = { key: 'raw_iron', count: 1 };
+  state.slots[1].input = { key: 'raw_beef', count: 1 };
+  state.slots[1].output = { key: 'cooked_porkchop', count: 64 };
+  const next = tickCampfire(state, 30);
+  assert.equal(next.slots[0].progress, 0);
+  assert.equal(next.slots[0].input?.key, 'raw_iron');
+  assert.equal(next.slots[1].progress, 0);
+  assert.deepEqual(next.slots[1].output, { key: 'cooked_porkchop', count: 64 });
 });
