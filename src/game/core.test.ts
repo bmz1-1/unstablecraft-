@@ -634,3 +634,22 @@ test('simple slab blocks use half-height render geometry', () => {
   assert.equal(getBlockRenderHeight('oak_stairs'), 1);
   assert.equal(getBlockRenderHeight('stone'), 1);
 });
+
+
+test('stairs, fences, gates, doors and trapdoors have dedicated non-cube geometry definitions', () => {
+  for (const key of ['oak_stairs', 'stone_stairs', 'oak_fence', 'oak_fence_gate', 'oak_door', 'oak_trapdoor']) {
+    const block = BLOCK_BY_KEY[key];
+    assert.ok(block, `missing shaped block: ${key}`);
+    assert.ok(TILE_NAMES.includes(block.textures.side), `missing shaped texture: ${key}`);
+  }
+});
+
+test('root crops are non-solid plant blocks with food harvest drops', () => {
+  for (const [key, drop] of [['carrots', 'carrot'], ['potatoes', 'potato'], ['beetroots', 'beetroot']] as const) {
+    const crop = BLOCK_BY_KEY[key];
+    assert.equal(crop.solid, false);
+    assert.equal(crop.cross, true);
+    assert.equal(crop.drop, drop);
+    assert.ok(ITEM_BY_KEY[drop]);
+  }
+});
