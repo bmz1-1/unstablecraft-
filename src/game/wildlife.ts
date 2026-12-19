@@ -48,6 +48,13 @@ const AQUATIC_BIOMES = new Set<BiomeId>([
   'ocean', 'deep_ocean', 'frozen_ocean', 'river', 'swamp', 'mangrove_swamp',
 ]);
 
+export function canSpawnVillageResident(hasVillageStructures: boolean, nearbyResidents: number, populationCap = 2): boolean {
+  return hasVillageStructures &&
+    Number.isFinite(nearbyResidents) &&
+    nearbyResidents >= 0 &&
+    nearbyResidents < Math.max(0, populationCap);
+}
+
 export function canSpawnAquaticWildlife(biome: BiomeId): boolean {
   return AQUATIC_BIOMES.has(biome);
 }
