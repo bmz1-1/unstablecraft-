@@ -3,6 +3,7 @@ import { SoundEngine } from '../audio';
 import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock, countItemInPlayer, consumeItemFromPlayer } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import { getBoneMealGrowth, getBoneMealSugarCaneHeight, getMatureCropDrops } from '../crops';
+import { addCompost } from '../composting';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
@@ -1768,6 +1769,49 @@ export class VoxelEngine {
         this.buttonPressTimers.set(redstonePositionKey(x, y, z), 1);
         this.sound.playBlockPlace('stone');
         this.updateRedstoneNetworks(0, true);
+        return;
+      }
+    }
+
+    // Composters collect suitable plant and food items into bone meal.
+    if (this.targetHit) {
+      const { x, y, z } = this.targetHit;
+      const targetKey = BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key ?? '';
+      if (targetKey === 'composter' || targetKey === 'composter_ready' || /^composter_level_\\d$/.test(targetKey)) {
+        const ready = targetKey === 'composter_ready';
+        const level = ready ? 8 : Number(targetKey.match(/\\d$/)?.[0] ?? 0);
+        const held = this.getHeldItem();
+
+        if (ready) {
+          if (held) {
+            this.callbacks.onChatLog('The composter is ready. Switch to an empty hand to collect bone meal.', 'info');
+            return;
+          }
+          this.spawnDroppedItem('bone_meal', 1, x + 0.5, y + 0.55, z + 0.5);
+          this.setBlockAt(x, y, z, BLOCK_BY_KEY.composter.id);
+          this.sound.playChime();
+          this.callbacks.onChatLog('Collected bone meal from the composter.', 'info');
+          return;
+        }
+
+        if (!held || !addCompost(level, held.key, 0)) {
+          this.callbacks.onChatLog('Use a plant or food item to add compost.', 'info');
+          return;
+        }
+        const result = addCompost(level, held.key, Math.random());
+        if (!result) return;
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+        if (result.becameReady) {
+          this.setBlockAt(x, y, z, BLOCK_BY_KEY.composter_ready.id);
+          this.callbacks.onChatLog('The composter is full. Collect the bone meal with an empty hand.', 'info');
+        } else if (result.nextLevel > level) {
+          this.setBlockAt(x, y, z, BLOCK_BY_KEY[`composter_level_${result.nextLevel}`].id);
+          this.callbacks.onChatLog('Added compost.', 'info');
+        } else {
+          this.callbacks.onChatLog('The item broke down without raising the compost level.', 'info');
+        }
+        this.emitParticles(x + 0.5, y + 0.6, z + 0.5, '#748b4b', 5, 0.8);
+        this.sound.playBlockPlace('grass');
         return;
       }
     }
