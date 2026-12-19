@@ -45,7 +45,6 @@ import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEMS, ITEM_BY_KEY, RECIPES, SMELT_
 import { calculateRedstoneNetwork, redstonePositionKey } from './redstone';
 import { addCompost, getCompostChance } from './composting';
 import { canSleepAtWorldTime, hasNearbyHostile } from './sleep';
-import { generateChunkData } from './worldgen';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
