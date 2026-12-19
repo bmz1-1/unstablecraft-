@@ -212,6 +212,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idGravel = B('gravel');
   const idClay = B('clay');
   const idWater = B('water');
+  const idLava = B('lava');
   const idIce = B('ice');
   const idCoal = B('coal_ore');
   const idIron = B('iron_ore');
@@ -258,6 +259,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idFlowerRed = B('flower_red');
   const idFlowerGold = B('flower_gold');
   const idSugarCane = B('sugar_cane');
+  const idPointedDripstone = B('pointed_dripstone');
   const idTuff = B('tuff');
   const idCalcite = B('calcite');
   const idAmethyst = B('amethyst_block');
@@ -298,6 +300,10 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             const c1 = valueNoise3D(wx * 0.085, y * 0.11, wz * 0.085, opts.seed + 303);
             const c2 = valueNoise3D(wx * 0.14, y * 0.14, wz * 0.14, opts.seed + 409);
             if (c1 > 0.68 && c2 > 0.48) {
+              // Deep cave pockets occasionally open onto small lava pools.
+              if (y <= 8 && hash3D(wx, y, wz, opts.seed + 2211) > 0.94) {
+                set(lx, y, lz, idLava);
+              }
               continue; // air pocket cave
             }
           }
@@ -385,6 +391,26 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
       set(gx + dx, gy + dy, gz + dz, idBuddingAmethyst);
       const ix = gx + Math.sign(dx) * 2, iy = gy + Math.sign(dy) * 2, iz = gz + Math.sign(dz) * 2;
       if (hash2D(gx + dx, gz + dz, opts.seed + 2031) > 0.35) set(ix, iy, iz, idAmethystCluster);
+    }
+  }
+
+  // Pointed dripstone grows from the floors of generated cave cavities.
+  if (opts.caves && !opts.flatWorld) {
+    for (let lz = 2; lz < CHUNK_SIZE - 2; lz++) {
+      for (let lx = 2; lx < CHUNK_SIZE - 2; lx++) {
+        const wx = baseX + lx, wz = baseZ + lz;
+        for (let y = 5; y < Math.min(38, CHUNK_HEIGHT - 2); y++) {
+          const at = data[chunkIndex(lx, y, lz)];
+          const below = data[chunkIndex(lx, y - 1, lz)];
+          const above = data[chunkIndex(lx, y + 1, lz)];
+          const belowDef = BLOCK_BY_KEY.pointed_dripstone; // force registry access at generation start
+          void belowDef;
+          if (at !== 0 || above !== 0 || below === 0 || BLOCK_BY_KEY[BLOCK_BY_KEY.stone.key]?.id === below) continue;
+          const belowBlock = Object.values(BLOCK_BY_KEY).find((block) => block.id === below);
+          if (!belowBlock || belowBlock.liquid || belowBlock.cutout || hash2D(wx, wz, opts.seed + y * 17 + 2309) < 0.988) continue;
+          set(lx, y, lz, idPointedDripstone);
+        }
+      }
     }
   }
 
