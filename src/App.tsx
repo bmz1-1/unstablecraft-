@@ -227,6 +227,41 @@ export default function App() {
     engineRef.current?.updateSettings(next);
   }, []);
 
+  // Autosave singleplayer worlds periodically and when the tab is backgrounded.
+  // The engine mutates the active world object, so save the current object directly.
+  useEffect(() => {
+    if (screen !== 'playing' || !activeWorld || selectedEvent) return;
+
+    let saving = false;
+    const saveCurrentWorld = async () => {
+      if (saving) return;
+      saving = true;
+      try {
+        await saveWorld(activeWorld);
+      } finally {
+        saving = false;
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void saveCurrentWorld();
+    }, 30_000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') void saveCurrentWorld();
+    };
+    const handlePageHide = () => {
+      void saveCurrentWorld();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [screen, activeWorld, selectedEvent]);
+
   // Furnace live smelting ticker
   useEffect(() => {
     if (screen !== 'playing' || !activeWorld || paused) return;
@@ -705,7 +740,6 @@ export default function App() {
       {/* Active Gameplay HUD */}
       {screen === 'playing' && activeWorld && !dead && (
         <GameHud
-          key={invTick}
           hud={hud}
           hotbar={activeWorld.player.hotbar}
           tileUrls={tileUrls}
