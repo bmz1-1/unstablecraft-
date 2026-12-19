@@ -20,6 +20,12 @@ export function getBoneMealGrowth(blockKey: string, randomValue = 0.5): string |
   return nextStage === 0 ? match[1] : `${match[1]}_stage_${nextStage}`;
 }
 
+/** Sugar cane tops out at three vertical blocks; bone meal adds one block. */
+export function getBoneMealSugarCaneHeight(currentHeight: number): number | null {
+  if (!Number.isInteger(currentHeight) || currentHeight < 1 || currentHeight >= 3) return null;
+  return currentHeight + 1;
+}
+
 export function getMatureCropDrops(blockKey: string, randomValue = Math.random()): ItemStack[] {
   const roll = Math.min(0.999999, Math.max(0, Number.isFinite(randomValue) ? randomValue : 0));
   const mature = /^(wheat_crop|carrots|potatoes|beetroots)_stage_4$/.exec(blockKey);
