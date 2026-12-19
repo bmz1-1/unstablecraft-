@@ -281,7 +281,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 250, key: 'candle', name: 'Candle', category: 'decorative', solid: true, transparent: false, sound: 'grass', hardness: 1.2, textures: { top: 'candle', bottom: 'candle', side: 'candle' }, drop: 'candle' },
   { id: 251, key: 'candle_cake', name: 'Candle Cake', category: 'decorative', solid: true, transparent: false, sound: 'grass', hardness: 1.2, textures: { top: 'candle_cake', bottom: 'candle_cake', side: 'candle_cake' }, drop: 'candle_cake' },
   { id: 252, key: 'carrots', name: 'Carrots', category: 'plant', solid: false, transparent: true, cutout: true, cross: true, sound: 'foliage', hardness: 0.15, textures: { top: 'carrots', bottom: 'carrots', side: 'carrots' }, drop: 'carrot', dropCount: 2 },
-  { id: 253, key: 'cartography_table', name: 'Cartography Table', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'cartography_table', bottom: 'cartography_table', side: 'cartography_table' }, drop: 'cartography_table' },
+  { id: 253, key: 'cartography_table', name: 'Cartography Table', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'cartography_table', bottom: 'cartography_table', side: 'cartography_table' }, drop: 'cartography_table', interactable: 'cartography_table' },
   { id: 254, key: 'carved_pumpkin', name: 'Carved Pumpkin', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'carved_pumpkin', bottom: 'carved_pumpkin', side: 'carved_pumpkin' }, drop: 'carved_pumpkin' },
   { id: 255, key: 'cauldron', name: 'Cauldron', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'cauldron', bottom: 'cauldron', side: 'cauldron' }, drop: 'cauldron' },
   { id: 256, key: 'cave_vines', name: 'Cave Vines', category: 'plant', solid: false, transparent: true, cutout: true, cross: true, sound: 'foliage', hardness: 0.15, textures: { top: 'cave_vines', bottom: 'cave_vines', side: 'cave_vines' }, drop: 'cave_vines' },
@@ -636,7 +636,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 605, key: 'lime_wall_banner', name: 'Lime Wall Banner', category: 'decorative', solid: true, transparent: false, sound: 'grass', hardness: 1.2, textures: { top: 'lime_wall_banner', bottom: 'lime_wall_banner', side: 'lime_wall_banner' }, drop: 'lime_wall_banner' },
   { id: 606, key: 'lime_wool', name: 'Lime Wool', category: 'decorative', solid: true, transparent: false, sound: 'grass', hardness: 1.2, textures: { top: 'lime_wool', bottom: 'lime_wool', side: 'lime_wool' }, drop: 'lime_wool' },
   { id: 607, key: 'lodestone', name: 'Lodestone', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'lodestone', bottom: 'lodestone', side: 'lodestone' }, drop: 'lodestone' },
-  { id: 608, key: 'loom', name: 'Loom', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'loom', bottom: 'loom', side: 'loom' }, drop: 'loom' },
+  { id: 608, key: 'loom', name: 'Loom', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'loom', bottom: 'loom', side: 'loom' }, drop: 'loom', interactable: 'loom' },
   { id: 609, key: 'magenta_banner', name: 'Magenta Banner', category: 'decorative', solid: true, transparent: false, sound: 'grass', hardness: 1.2, textures: { top: 'magenta_banner', bottom: 'magenta_banner', side: 'magenta_banner' }, drop: 'magenta_banner' },
   { id: 610, key: 'magenta_bed', name: 'Magenta Bed', category: 'decorative', solid: true, transparent: false, sound: 'grass', hardness: 1.2, textures: { top: 'magenta_bed', bottom: 'magenta_bed', side: 'magenta_bed' }, drop: 'magenta_bed' },
 
@@ -1016,7 +1016,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 983, key: 'stone_pressure_plate', name: 'Stone Pressure Plate', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 0.2, textures: { top: 'stone_pressure_plate', bottom: 'stone_pressure_plate', side: 'stone_pressure_plate' }, drop: 'stone_pressure_plate' },
   { id: 984, key: 'stone_slab', name: 'Stone Slab', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'stone_slab', bottom: 'stone_slab', side: 'stone_slab' }, drop: 'stone_slab' },
   { id: 985, key: 'stone_stairs', name: 'Stone Stairs', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'stone_stairs', bottom: 'stone_stairs', side: 'stone_stairs' }, drop: 'stone_stairs' },
-  { id: 986, key: 'stonecutter', name: 'Stonecutter', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'stonecutter', bottom: 'stonecutter', side: 'stonecutter' }, drop: 'stonecutter' },
+  { id: 986, key: 'stonecutter', name: 'Stonecutter', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'stonecutter', bottom: 'stonecutter', side: 'stonecutter' }, drop: 'stonecutter', interactable: 'stonecutter' },
   { id: 987, key: 'stripped_acacia_log', name: 'Stripped Acacia Log', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.8, textures: { top: 'stripped_acacia_log', bottom: 'stripped_acacia_log', side: 'stripped_acacia_log' }, drop: 'stripped_acacia_log' },
   { id: 988, key: 'stripped_acacia_wood', name: 'Stripped Acacia Wood', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.8, textures: { top: 'stripped_acacia_wood', bottom: 'stripped_acacia_wood', side: 'stripped_acacia_wood' }, drop: 'stripped_acacia_wood' },
   { id: 989, key: 'stripped_bamboo_block', name: 'Stripped Bamboo Block', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'stripped_bamboo_block', bottom: 'stripped_bamboo_block', side: 'stripped_bamboo_block' }, drop: 'stripped_bamboo_block' },
@@ -2103,6 +2103,20 @@ export const RECIPES: Recipe[] = [
   { id: 'smelt_potato', station: 'furnace', result: { key: 'baked_potato', count: 1 }, ingredients: [{ key: 'potato', count: 1 }], cookTime: 3 },
   { id: 'smelt_netherrack', station: 'furnace', result: { key: 'nether_brick', count: 1 }, ingredients: [{ key: 'netherrack', count: 1 }], cookTime: 3 },
   { id: 'smelt_kelp', station: 'furnace', result: { key: 'dried_kelp', count: 1 }, ingredients: [{ key: 'kelp', count: 1 }], cookTime: 3 },
+  // Stonecutter transformations
+  { id: 'stonecutter_stone_to_bricks', station: 'stonecutter', result: { key: 'stone_bricks', count: 1 }, ingredients: [{ key: 'stone', count: 1 }] },
+  { id: 'stonecutter_stone_brick_slab', station: 'stonecutter', result: { key: 'stone_brick_slab', count: 2 }, ingredients: [{ key: 'stone_bricks', count: 1 }] },
+  { id: 'stonecutter_stone_brick_stairs', station: 'stonecutter', result: { key: 'stone_brick_stairs', count: 1 }, ingredients: [{ key: 'stone_bricks', count: 1 }] },
+  { id: 'stonecutter_stone_brick_wall', station: 'stonecutter', result: { key: 'stone_brick_wall', count: 1 }, ingredients: [{ key: 'stone_bricks', count: 1 }] },
+  { id: 'stonecutter_cobblestone_slab', station: 'stonecutter', result: { key: 'cobblestone_slab', count: 2 }, ingredients: [{ key: 'cobblestone', count: 1 }] },
+  { id: 'stonecutter_cobblestone_stairs', station: 'stonecutter', result: { key: 'cobblestone_stairs', count: 1 }, ingredients: [{ key: 'cobblestone', count: 1 }] },
+  { id: 'stonecutter_smooth_stone_slab', station: 'stonecutter', result: { key: 'smooth_stone_slab', count: 2 }, ingredients: [{ key: 'smooth_stone', count: 1 }] },
+  // Loom banner-colour recipes
+  { id: 'loom_blue_banner', station: 'loom', result: { key: 'blue_banner', count: 1 }, ingredients: [{ key: 'white_banner', count: 1 }, { key: 'blue_dye', count: 1 }] },
+  { id: 'loom_red_banner', station: 'loom', result: { key: 'red_banner', count: 1 }, ingredients: [{ key: 'white_banner', count: 1 }, { key: 'red_dye', count: 1 }] },
+  { id: 'loom_black_banner', station: 'loom', result: { key: 'black_banner', count: 1 }, ingredients: [{ key: 'white_banner', count: 1 }, { key: 'black_dye', count: 1 }] },
+  // Cartography table map creation
+  { id: 'cartography_empty_map', station: 'cartography_table', result: { key: 'map', count: 1 }, ingredients: [{ key: 'paper', count: 8 }, { key: 'compass', count: 1 }] },
   ...VANILLA_SAFE_RECIPES,
 ];
 
