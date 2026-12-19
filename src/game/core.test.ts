@@ -673,3 +673,12 @@ test('fluid and crop growth states use unique registered block IDs', () => {
     }
   }
 });
+
+
+test('openable building blocks have internal open states but no duplicate inventory entries', () => {
+  for (const key of ['oak_door', 'oak_trapdoor', 'oak_fence_gate']) {
+    assert.ok(BLOCK_BY_KEY[key]);
+    assert.ok(BLOCK_BY_KEY[`${key}_open`]);
+    assert.equal(ITEM_BY_KEY[`${key}_open`], undefined);
+  }
+});
