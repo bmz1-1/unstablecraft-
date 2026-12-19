@@ -209,6 +209,7 @@ export class VoxelEngine {
   private autosaveAccum = 0;
   private weatherDropTimer = 0;
   private sugarCaneGrowthTimer = 0;
+  private cropGrowthTimer = 0;
   private heldKeyCached = '';
 
   private handTexMat!: THREE.MeshLambertMaterial;
@@ -1896,6 +1897,41 @@ export class VoxelEngine {
     }
   }
 
+  private updateCropGrowth(dt: number): void {
+    if (!this.world) return;
+    this.cropGrowthTimer += dt;
+    if (this.cropGrowthTimer < 15) return;
+    this.cropGrowthTimer = 0;
+    const p = this.world.player;
+    const minX = Math.floor(p.x) - 18, maxX = Math.floor(p.x) + 18;
+    const minZ = Math.floor(p.z) - 18, maxZ = Math.floor(p.z) + 18;
+    const candidates: { x: number; y: number; z: number; nextId: number }[] = [];
+    for (const chunk of this.chunks.values()) {
+      const bx = chunk.cx * CHUNK_SIZE, bz = chunk.cz * CHUNK_SIZE;
+      if (bx > maxX || bx + CHUNK_SIZE - 1 < minX || bz > maxZ || bz + CHUNK_SIZE - 1 < minZ) continue;
+      for (let y = 2; y < CHUNK_HEIGHT - 1; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        const def = BLOCK_BY_ID[chunk.data[chunkIndex(lx, y, lz)]];
+        if (!def) continue;
+        const match = /^(wheat_crop|carrots|potatoes|beetroots)(?:_stage_(\d))?$/.exec(def.key);
+        if (!match || BLOCK_BY_ID[chunk.data[chunkIndex(lx, y - 1, lz)]]?.key !== 'farmland') continue;
+        const stage = Number(match[2] ?? 0);
+        if (stage >= 4) continue;
+        const wx = bx + lx, wz = bz + lz;
+        let hydrated = false;
+        for (let dz = -4; dz <= 4 && !hydrated; dz++) for (let dx = -4; dx <= 4; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) > 4) continue;
+          const water = BLOCK_BY_ID[this.getBlockAt(wx + dx, y - 1, wz + dz)];
+          if (water?.key === 'water' || water?.key.startsWith('water_flow_')) { hydrated = true; break; }
+        }
+        if (Math.random() < (hydrated ? 0.28 : 0.035)) {
+          const next = BLOCK_BY_KEY[`${match[1]}_stage_${stage + 1}`];
+          if (next) candidates.push({ x: wx, y, z: wz, nextId: next.id });
+        }
+      }
+    }
+    for (const crop of candidates.slice(0, 10)) this.setBlockAt(crop.x, crop.y, crop.z, crop.nextId);
+  }
+
   private updateSugarCaneGrowth(dt: number): void {
     if (!this.world || this.world.settings.mode === 'creative') return;
     this.sugarCaneGrowthTimer += dt;
@@ -2536,6 +2572,7 @@ export class VoxelEngine {
           this.updateDroppedItems(dt);
           this.updateDayNightAndWeather(dt);
           this.updateSugarCaneGrowth(dt);
+          this.updateCropGrowth(dt);
           this.updateFallingBlocks(dt);
           this.updateWaterFlow(dt);
         }
