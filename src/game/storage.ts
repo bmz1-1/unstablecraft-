@@ -6,6 +6,8 @@ const DB_VERSION = 1;
 const STORE_WORLDS = 'worlds';
 const STORE_KITS = 'kits';
 const LS_SETTINGS_KEY = 'unstablecraft_settings_v1';
+const LS_WORLDS_KEY = 'unstablecraft_worlds_fallback_v1';
+const LS_KITS_KEY = 'unstablecraft_kits_fallback_v1';
 
 export function createInitialPlayer(mode: GameMode, x = 5.5, y = 26.5, z = 13.5): PlayerState {
   const isCreative = mode === 'creative';
@@ -152,22 +154,60 @@ function openDb(): Promise<IDBDatabase | null> {
   });
 }
 
+function readLocalArray<T>(key: string): T[] {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed as T[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalArray<T>(key: string, values: T[]): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(values));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function removeLocalEntry(key: string, id: string, getId: (value: any) => string | undefined): void {
+  const values = readLocalArray<any>(key).filter((value) => getId(value) !== id);
+  writeLocalArray(key, values);
+}
+
+function mergeKits(saved: CustomKit[]): CustomKit[] {
+  const merged = [...DEFAULT_KITS];
+  for (const kit of saved) {
+    const index = merged.findIndex((entry) => entry.id === kit.id);
+    if (index >= 0) merged[index] = kit;
+    else merged.push(kit);
+  }
+  return merged;
+}
+
 export async function listWorlds(): Promise<SavedWorldData[]> {
+  const fallback = readLocalArray<SavedWorldData>(LS_WORLDS_KEY);
   const db = await openDb();
-  if (!db) return [];
+  if (!db) return fallback.sort((a, b) => b.settings.lastPlayed - a.settings.lastPlayed);
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_WORLDS, 'readonly');
-      const store = tx.objectStore(STORE_WORLDS);
-      const req = store.getAll();
+      const req = tx.objectStore(STORE_WORLDS).getAll();
       req.onsuccess = () => {
-        const list = (req.result || []) as SavedWorldData[];
-        list.sort((a, b) => b.settings.lastPlayed - a.settings.lastPlayed);
+        const byId = new Map<string, SavedWorldData>();
+        for (const world of fallback) byId.set(world.settings.id, world);
+        for (const world of (req.result || []) as SavedWorldData[]) byId.set(world.settings.id, world);
+        const list = [...byId.values()].sort((a, b) => b.settings.lastPlayed - a.settings.lastPlayed);
         resolve(list);
       };
-      req.onerror = () => resolve([]);
+      req.onerror = () => resolve(fallback.sort((a, b) => b.settings.lastPlayed - a.settings.lastPlayed));
+      tx.onabort = () => resolve(fallback.sort((a, b) => b.settings.lastPlayed - a.settings.lastPlayed));
     } catch {
-      resolve([]);
+      resolve(fallback.sort((a, b) => b.settings.lastPlayed - a.settings.lastPlayed));
     }
   });
 }
@@ -175,20 +215,43 @@ export async function listWorlds(): Promise<SavedWorldData[]> {
 export async function saveWorld(world: SavedWorldData): Promise<void> {
   world.settings.lastPlayed = Date.now();
   const db = await openDb();
-  if (!db) return;
+  if (!db) {
+    const worlds = readLocalArray<SavedWorldData>(LS_WORLDS_KEY).filter((entry) => entry.settings.id !== world.settings.id);
+    worlds.push(world);
+    writeLocalArray(LS_WORLDS_KEY, worlds);
+    return;
+  }
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_WORLDS, 'readwrite');
       tx.objectStore(STORE_WORLDS).put(world);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = () => {
+        removeLocalEntry(LS_WORLDS_KEY, world.settings.id, (entry) => entry?.settings?.id);
+        resolve();
+      };
+      tx.onerror = () => {
+        const worlds = readLocalArray<SavedWorldData>(LS_WORLDS_KEY).filter((entry) => entry.settings.id !== world.settings.id);
+        worlds.push(world);
+        writeLocalArray(LS_WORLDS_KEY, worlds);
+        resolve();
+      };
+      tx.onabort = () => {
+        const worlds = readLocalArray<SavedWorldData>(LS_WORLDS_KEY).filter((entry) => entry.settings.id !== world.settings.id);
+        worlds.push(world);
+        writeLocalArray(LS_WORLDS_KEY, worlds);
+        resolve();
+      };
     } catch {
+      const worlds = readLocalArray<SavedWorldData>(LS_WORLDS_KEY).filter((entry) => entry.settings.id !== world.settings.id);
+      worlds.push(world);
+      writeLocalArray(LS_WORLDS_KEY, worlds);
       resolve();
     }
   });
 }
 
 export async function deleteWorld(worldId: string): Promise<void> {
+  removeLocalEntry(LS_WORLDS_KEY, worldId, (entry) => entry?.settings?.id);
   const db = await openDb();
   if (!db) return;
   return new Promise((resolve) => {
@@ -197,6 +260,7 @@ export async function deleteWorld(worldId: string): Promise<void> {
       tx.objectStore(STORE_WORLDS).delete(worldId);
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
     } catch {
       resolve();
     }
@@ -204,45 +268,57 @@ export async function deleteWorld(worldId: string): Promise<void> {
 }
 
 export async function loadKits(): Promise<CustomKit[]> {
+  const fallback = readLocalArray<CustomKit>(LS_KITS_KEY);
   const db = await openDb();
-  if (!db) return [...DEFAULT_KITS];
+  if (!db) return mergeKits(fallback);
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_KITS, 'readonly');
       const req = tx.objectStore(STORE_KITS).getAll();
-      req.onsuccess = () => {
-        const saved = (req.result || []) as CustomKit[];
-        const merged = [...DEFAULT_KITS];
-        for (const k of saved) {
-          const idx = merged.findIndex((m) => m.id === k.id);
-          if (idx >= 0) merged[idx] = k;
-          else merged.push(k);
-        }
-        resolve(merged);
-      };
-      req.onerror = () => resolve([...DEFAULT_KITS]);
+      req.onsuccess = () => resolve(mergeKits([...fallback, ...((req.result || []) as CustomKit[])]));
+      req.onerror = () => resolve(mergeKits(fallback));
+      tx.onabort = () => resolve(mergeKits(fallback));
     } catch {
-      resolve([...DEFAULT_KITS]);
+      resolve(mergeKits(fallback));
     }
   });
 }
 
 export async function saveKit(kit: CustomKit): Promise<void> {
   const db = await openDb();
-  if (!db) return;
+  if (!db) {
+    const kits = readLocalArray<CustomKit>(LS_KITS_KEY).filter((entry) => entry.id !== kit.id);
+    kits.push(kit);
+    writeLocalArray(LS_KITS_KEY, kits);
+    return;
+  }
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_KITS, 'readwrite');
       tx.objectStore(STORE_KITS).put(kit);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = () => {
+        removeLocalEntry(LS_KITS_KEY, kit.id, (entry) => entry?.id);
+        resolve();
+      };
+      const fallback = () => {
+        const kits = readLocalArray<CustomKit>(LS_KITS_KEY).filter((entry) => entry.id !== kit.id);
+        kits.push(kit);
+        writeLocalArray(LS_KITS_KEY, kits);
+        resolve();
+      };
+      tx.onerror = fallback;
+      tx.onabort = fallback;
     } catch {
+      const kits = readLocalArray<CustomKit>(LS_KITS_KEY).filter((entry) => entry.id !== kit.id);
+      kits.push(kit);
+      writeLocalArray(LS_KITS_KEY, kits);
       resolve();
     }
   });
 }
 
 export async function deleteKit(kitId: string): Promise<void> {
+  removeLocalEntry(LS_KITS_KEY, kitId, (entry) => entry?.id);
   const db = await openDb();
   if (!db) return;
   return new Promise((resolve) => {
@@ -251,6 +327,7 @@ export async function deleteKit(kitId: string): Promise<void> {
       tx.objectStore(STORE_KITS).delete(kitId);
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
+      tx.onabort = () => resolve();
     } catch {
       resolve();
     }
