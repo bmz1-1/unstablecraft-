@@ -18,7 +18,7 @@ import {
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
-import { createInitialPlayer, importBackupJson } from './storage';
+import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
 import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
 import { findQuickSwapSlot } from './inventory';
@@ -39,6 +39,38 @@ test('backup restore rejects malformed JSON and unsupported backup versions', as
     worlds: [],
     kits: [],
   })));
+});
+
+test('world and kit saves fall back to local storage when IndexedDB is unavailable', async () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const values = new Map<string, string>();
+  const fakeStorage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, String(value)); },
+    removeItem: (key: string) => { values.delete(key); },
+    clear: () => values.clear(),
+    key: (index: number) => [...values.keys()][index] ?? null,
+    get length() { return values.size; },
+  };
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: fakeStorage });
+
+  try {
+    const world = createSeededWorld('Fallback Test', 'fallback-seed', 'survival', 'normal');
+    await saveWorld(world);
+    const worlds = await listWorlds();
+    assert.ok(worlds.some((entry) => entry.settings.id === world.settings.id));
+    await deleteWorld(world.settings.id);
+    assert.equal((await listWorlds()).some((entry) => entry.settings.id === world.settings.id), false);
+
+    const kit = { ...DEFAULT_KITS[0], id: 'fallback_test_kit', name: 'Fallback Test Kit' };
+    await saveKit(kit);
+    assert.ok((await loadKits()).some((entry) => entry.id === kit.id));
+    await deleteKit(kit.id);
+    assert.equal((await loadKits()).some((entry) => entry.id === kit.id), false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete (globalThis as { localStorage?: Storage }).localStorage;
+  }
 });
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
