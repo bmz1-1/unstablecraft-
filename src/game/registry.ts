@@ -582,7 +582,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 552, key: 'lapis_block', name: 'Lapis Block', category: 'mineral', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'lapis_block', bottom: 'lapis_block', side: 'lapis_block' }, drop: 'lapis_block' },
   { id: 553, key: 'large_amethyst_bud', name: 'Large Amethyst Bud', category: 'mineral', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'large_amethyst_bud', bottom: 'large_amethyst_bud', side: 'large_amethyst_bud' }, drop: 'large_amethyst_bud' },
   { id: 554, key: 'large_fern', name: 'Large Fern', category: 'plant', solid: false, transparent: true, cutout: true, cross: true, sound: 'foliage', hardness: 1.2, textures: { top: 'large_fern', bottom: 'large_fern', side: 'large_fern' }, drop: 'large_fern' },
-  { id: 555, key: 'lava', name: 'Lava', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'lava', bottom: 'lava', side: 'lava' }, drop: 'lava' },
+  { id: 555, key: 'lava', name: 'Lava', category: 'natural', hardness: -1, transparent: true, solid: false, liquid: true, emissive: 15, sound: 'water', textures: { top: 'lava', bottom: 'lava', side: 'lava' } },
   { id: 556, key: 'lava_cauldron', name: 'Lava Cauldron', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'lava_cauldron', bottom: 'lava_cauldron', side: 'lava_cauldron' }, drop: 'lava_cauldron' },
   { id: 557, key: 'leaf_litter', name: 'Leaf Litter', category: 'plant', solid: false, transparent: true, cutout: true, cross: true, sound: 'foliage', hardness: 1.2, textures: { top: 'leaf_litter', bottom: 'leaf_litter', side: 'leaf_litter' }, drop: 'leaf_litter' },
   { id: 558, key: 'lectern', name: 'Lectern', category: 'wood', solid: true, transparent: false, sound: 'wood', preferredTool: 'axe', flammable: true, hardness: 1.2, textures: { top: 'lectern', bottom: 'lectern', side: 'lectern' }, drop: 'lectern' },
@@ -1240,6 +1240,20 @@ BLOCKS.push(...openableBlockDefs.map((block, index) => ({
   name: `${block.name} (Open)`,
   drop: block.key,
 })));
+const nextInternalBlockId = Math.max(...BLOCKS.map((block) => block.id)) + 1;
+BLOCKS.push(...Array.from({ length: 7 }, (_, index) => ({
+  id: nextInternalBlockId + index,
+  key: `lava_flow_${index + 1}`,
+  name: `Flowing Lava ${index + 1}`,
+  category: 'natural' as const,
+  hardness: -1,
+  transparent: true,
+  solid: false,
+  liquid: true,
+  emissive: 15,
+  sound: 'water' as const,
+  textures: { top: 'lava', bottom: 'lava', side: 'lava' },
+})));
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
 export const BLOCK_BY_KEY: Record<string, BlockDef> = {};
@@ -1798,7 +1812,7 @@ const nonBlockItems: ItemDef[] = [
 ];
 
 export const ITEMS: ItemDef[] = [
-  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && !b.key.startsWith('water_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open')).map((b): ItemDef => ({
+  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open')).map((b): ItemDef => ({
     key: b.key,
     name: b.name,
     category: b.category,
