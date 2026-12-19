@@ -4,8 +4,8 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 
 ## Current project foundation
 
-- 3D voxel world engine with procedural chunk generation and original 16×16 pixel-art texture atlas.
-- Singleplayer worlds with IndexedDB persistence, 30-second autosaves, survival/creative/spectator modes, and world settings.
+- 3D voxel world engine with procedural chunk generation, 12 overworld biomes, rare ruined portals and stone-circle ruins, and an original 16×16 pixel-art texture atlas.
+- Singleplayer worlds with IndexedDB persistence plus localStorage fallback, 30-second autosaves, survival/creative/spectator modes, and world settings.
 - Inventory, transactional crafting, furnaces, chests, tools, equipment, and HUD.
 - Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
 - UnstableSMP event lobby, named factions, local AI opponents, custom kits, and slash commands.
@@ -29,7 +29,7 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 ## Current limitations
 
 - UnstableSMP is currently **Local Test Mode**. NPCs are local simulations; other real players cannot join the same world yet.
-- This is not yet full Minecraft Java 1.21.11 parity. The current registry is a partial, original implementation and still needs a systematic block, item, mob, mechanic, and recipe expansion.
+- This is not yet full Minecraft Java 1.21.11 parity. Nether and End dimensions, a complete vanilla-inspired registry, many item/block behaviours, and additional world systems remain unfinished.
 - It uses original code and textures; it does not contain Mojang's proprietary source code or game assets.
 - No public hosting or multiplayer backend is configured in this repository.
 
