@@ -123,6 +123,8 @@ export const BLOCKS: BlockDef[] = [
   { id: 106, key: 'sugar_cane', name: 'Sugar Cane', category: 'plant', hardness: 0, transparent: true, solid: false, cutout: true, cross: true, sound: 'foliage', textures: { top: 'sugar_cane', bottom: 'sugar_cane', side: 'sugar_cane' }, drop: 'sugar_cane' },
   { id: 107, key: 'tnt', name: 'TNT', category: 'mechanism', hardness: 0, transparent: false, solid: true, sound: 'wood', textures: { top: 'tnt_top', bottom: 'tnt_bottom', side: 'tnt_side' }, preferredTool: 'axe', drop: 'tnt' },
   { id: 108, key: 'fire', name: 'Fire', category: 'lighting', hardness: 0, transparent: true, solid: false, cutout: true, cross: true, sound: 'wood', textures: { top: 'fire', bottom: 'fire', side: 'fire' }, emissive: 15 },
+  { id: 109, key: 'budding_amethyst', name: 'Budding Amethyst', category: 'mineral', hardness: 1.5, transparent: false, solid: true, sound: 'stone', textures: { top: 'budding_amethyst', bottom: 'budding_amethyst', side: 'budding_amethyst' } },
+  { id: 110, key: 'amethyst_cluster', name: 'Amethyst Cluster', category: 'mineral', hardness: 1.5, transparent: true, solid: false, cutout: true, cross: true, sound: 'glass', textures: { top: 'amethyst_cluster', bottom: 'amethyst_cluster', side: 'amethyst_cluster' }, drop: 'amethyst_shard', dropCount: 4 },
 ];
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
@@ -325,6 +327,7 @@ const nonBlockItems: ItemDef[] = [
   { key: 'raw_porkchop', name: 'Raw Porkchop', category: 'food', maxStack: 64, color: '#d78c82', foodPoints: 3, saturation: 1.8 },
   { key: 'cooked_porkchop', name: 'Cooked Porkchop', category: 'food', maxStack: 64, color: '#98634d', foodPoints: 8, saturation: 12.8 },
   { key: 'raw_chicken', name: 'Raw Chicken', category: 'food', maxStack: 64, color: '#d7a18b', foodPoints: 2, saturation: 1.2 },
+  { key: 'raw_beef', name: 'Raw Beef', category: 'food', maxStack: 64, color: '#b96b64', foodPoints: 3, saturation: 1.8 },
   { key: 'cooked_chicken', name: 'Cooked Chicken', category: 'food', maxStack: 64, color: '#b98a52', foodPoints: 6, saturation: 7.2 },
   { key: 'raw_mutton', name: 'Raw Mutton', category: 'food', maxStack: 64, color: '#b96b64', foodPoints: 2, saturation: 1.2 },
   { key: 'cooked_mutton', name: 'Cooked Mutton', category: 'food', maxStack: 64, color: '#92523e', foodPoints: 6, saturation: 9.6 },
