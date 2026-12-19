@@ -10,6 +10,7 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 - Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
 - UnstableSMP event lobby, named factions, local AI opponents, custom kits, and slash commands.
 - Mobile controls and desktop keyboard/mouse support.
+- Installable web-app metadata and an offline app shell cache for previously loaded game files.
 - Sword/mace hotbar quick-swap on **F** when both weapons are present.
 
 ## Controls
