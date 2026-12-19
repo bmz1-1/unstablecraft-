@@ -120,6 +120,13 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key === 'pointed_dripstone') {
+    emitCuboid(b,x,y,z,0.22,0,0.22,0.78,0.28,0.78,uv);
+    emitCuboid(b,x,y,z,0.31,0.28,0.31,0.69,0.54,0.69,uv);
+    emitCuboid(b,x,y,z,0.40,0.54,0.40,0.60,0.78,0.60,uv);
+    emitCuboid(b,x,y,z,0.47,0.78,0.47,0.53,1,0.53,uv);
+    return true;
+  }
   if (key.endsWith('_door_open')) { emitCuboid(b,x,y,z,0.4375,0,0,0.5625,1,1,uv); return true; }
   if (key.endsWith('_trapdoor_open')) { emitCuboid(b,x,y,z,0,0,0.40625,1,1,0.59375,uv); return true; }
   if (key.endsWith('_fence_gate_open')) {
