@@ -152,12 +152,23 @@ export interface FurnaceState {
   station?: 'furnace' | 'smoker' | 'blast_furnace';
 }
 
+export interface CampfireSlot {
+  input: ItemStack | null;
+  output: ItemStack | null;
+  progress: number;
+}
+
+export interface CampfireState {
+  slots: CampfireSlot[];
+}
+
 export interface SavedWorldData {
   settings: WorldSettings;
   player: PlayerState;
   modifications: Record<string, number>; // "x,y,z" -> blockId
   chests: Record<string, (ItemStack | null)[]>;
   furnaces: Record<string, FurnaceState>;
+  campfires?: Record<string, CampfireState>;
   droppedItems?: { x: number; y: number; z: number; key: string; count: number }[];
   entities?: EntityData[];
 }
