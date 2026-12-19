@@ -4,12 +4,12 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 
 ## Current project foundation
 
-- 3D voxel world engine with procedural chunk generation, 12 overworld biomes, rare ruined portals and stone-circle ruins, and an original 16×16 pixel-art texture atlas.
+- 3D voxel world engine with procedural chunk generation across 19 biome types, including Cherry Grove, Meadow, Badlands, Mangrove Swamp, Mushroom Fields, Dark Forest, and Pale Garden; includes ruins, geodes, cave lava pockets, and pointed dripstone.
 - Singleplayer worlds with IndexedDB persistence plus localStorage fallback, 30-second autosaves, survival/creative/spectator modes, and world settings.
-- Inventory, transactional crafting, furnaces, chests, tools, equipment, and HUD.
+- Inventory, transactional crafting, a searchable catalogue with 1,313 additional safe Java 1.21.11 recipe definitions, expanded furnace smelting/fuels, chests, equipment, and HUD.
 - Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
 - UnstableSMP event lobby, named factions, local AI opponents, custom kits, and slash commands.
-- Mobile controls and desktop keyboard/mouse support.
+- Nearby torch, lantern, glow-block and lava lighting using a bounded local-light pool; mobile controls and desktop keyboard/mouse support.
 - Installable web-app metadata and an offline app shell cache for previously loaded game files.
 - Sword/mace hotbar quick-swap on **F** when both weapons are present.
 
@@ -29,8 +29,9 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 ## Current limitations
 
 - UnstableSMP is currently **Local Test Mode**. NPCs are local simulations; other real players cannot join the same world yet.
-- This is not yet full Minecraft Java 1.21.11 parity. Nether and End dimensions, a complete vanilla-inspired registry, many item/block behaviours, and additional world systems remain unfinished.
-- It uses original code and textures; it does not contain Mojang's proprietary source code or game assets.
+- This is not full Minecraft Java 1.21.11 parity. The registry has broad name coverage, but exact Java block states, all block/item behaviours, loot tables, dimensions, redstone systems, advanced world generation and other world systems remain unfinished.
+- It uses original code and original 16×16 pixel textures; it does not contain Mojang's proprietary source code or game assets.
+- Fluid flow and local block lighting are bounded approximations, not the full Java simulation. Many block states, partial shapes, loot tables and entity behaviours remain simplified. Chunk height is currently 64 blocks.
 - A free GitHub Pages deployment workflow is included; the repository owner must enable GitHub Pages with **GitHub Actions** as the source before the first deployment.
 - No multiplayer backend is configured in this repository.
 
