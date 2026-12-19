@@ -1982,6 +1982,26 @@ export class VoxelEngine {
       const idx = parseInt(e.code.slice(5), 10) - 1;
       if (idx >= 0 && idx < 9) this.selectHotbarSlot(idx);
     }
+
+    // Quick-swap between a sword and mace in the hotbar (F key).
+    if (e.code === 'KeyF' && this.world) {
+      const hotbar = this.world.player.hotbar;
+      const held = hotbar[this.world.player.selectedSlot];
+      const heldKind = held ? ITEM_BY_KEY[held.key]?.toolKind : undefined;
+      const wantedKind = heldKind === 'mace' ? 'sword' : 'mace';
+      let target = hotbar.findIndex((stack, index) =>
+        index !== this.world!.player.selectedSlot && !!stack && ITEM_BY_KEY[stack.key]?.toolKind === wantedKind
+      );
+      if (target < 0 && heldKind !== 'sword' && heldKind !== 'mace') {
+        target = hotbar.findIndex((stack, index) =>
+          index !== this.world!.player.selectedSlot && !!stack && ITEM_BY_KEY[stack.key]?.toolKind === 'sword'
+        );
+      }
+      if (target >= 0) {
+        e.preventDefault();
+        this.selectHotbarSlot(target);
+      }
+    }
   };
 
   private onKeyUp = (e: KeyboardEvent) => {
