@@ -213,7 +213,7 @@ test('expanded vanilla content has unique block ids, valid items, and complete r
     'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice',
     'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block',
     'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block',
-    'netherrack_bricks', 'end_rod_block', 'red_sand',
+    'netherrack_bricks', 'end_rod_block', 'red_sand', 'smithing_table',
   ];
   const addedItems = [
     'flint', 'nether_quartz', 'bone', 'bone_meal', 'rotten_flesh',
@@ -221,11 +221,11 @@ test('expanded vanilla content has unique block ids, valid items, and complete r
     'raw_mutton', 'cooked_mutton', 'potato', 'baked_potato', 'carrot',
     'gold_sword', 'netherite_pickaxe', 'netherite_axe', 'netherite_shovel',
     'netherite_hoe', 'netherite_sword', 'netherite_helmet',
-    'netherite_chestplate', 'netherite_leggings', 'netherite_boots',
+    'netherite_chestplate', 'netherite_leggings', 'netherite_boots', 'netherite_ingot', 'netherite_upgrade_smithing_template', 'netherite_scrap',
   ];
   for (const key of addedBlocks) assert.ok(BLOCK_BY_KEY[key], `missing block: ${key}`);
   for (const key of addedItems) assert.ok(ITEM_BY_KEY[key], `missing item: ${key}`);
-  const recipeRequired = ['bone_meal', 'baked_potato', 'cook_porkchop', 'cook_chicken', 'cook_mutton', 'gold_sword'];
+  const recipeRequired = ['bone_meal', 'baked_potato', 'cook_porkchop', 'cook_chicken', 'cook_mutton', 'gold_sword', 'smithing_table', 'netherite_ingot'];
   for (const key of recipeRequired) {
     assert.ok(RECIPES.some((recipe) => recipe.id === key), `missing recipe: ${key}`);
   }
@@ -257,6 +257,31 @@ test('expanded blocks use dedicated atlas textures and valid drops', () => {
     assert.ok(TILE_NAMES.includes(block.textures.side), `missing side texture for ${key}: ${block.textures.side}`);
     assert.ok(block.drop && ITEM_BY_KEY[block.drop], `invalid drop for ${key}`);
   }
+});
+
+
+test('netherite upgrades require the smithing table and consume the template', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null);
+  p.inventory = new Array(27).fill(null);
+  addItemToPlayer(p, { key: 'diamond_sword', count: 1 });
+  addItemToPlayer(p, { key: 'netherite_ingot', count: 1 });
+  addItemToPlayer(p, { key: 'netherite_upgrade_smithing_template', count: 1 });
+  assert.equal(canCraftRecipe(p, 'netherite_sword', false), false);
+  assert.equal(canCraftRecipe(p, 'netherite_sword', false, true), true);
+  assert.equal(craftRecipe(p, 'netherite_sword', false, true), true);
+  assert.equal(countItemInPlayer(p, 'netherite_sword'), 1);
+  assert.equal(countItemInPlayer(p, 'diamond_sword'), 0);
+  assert.equal(countItemInPlayer(p, 'netherite_ingot'), 0);
+  assert.equal(countItemInPlayer(p, 'netherite_upgrade_smithing_template'), 0);
+});
+
+test('smithing table block uses its own atlas textures', () => {
+  const block = BLOCK_BY_KEY.smithing_table;
+  assert.ok(block);
+  assert.equal(block.interactable, 'smithing_table');
+  assert.ok(TILE_NAMES.includes(block.textures.top));
+  assert.ok(TILE_NAMES.includes(block.textures.side));
 });
 
 test('UnstableSMP commands enforce admin checks and handle team/kit/pause actions', () => {
