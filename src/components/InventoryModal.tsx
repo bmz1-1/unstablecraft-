@@ -8,12 +8,13 @@ import {
   craftRecipe,
   sortContainer,
   canCookOnCampfire,
+  repairAtGrindstone,
 } from '../game/inventory';
 import { ITEMS, ITEM_BY_KEY, RECIPES, VILLAGER_TRADES } from '../game/registry';
 import { ArmorSlot, CampfireState, FurnaceState, ItemStack, PlayerState, Recipe } from '../game/types';
 import { ItemIcon } from './ItemIcon';
 
-export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'stonecutter' | 'loom' | 'cartography_table' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
+export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'stonecutter' | 'loom' | 'cartography_table' | 'grindstone' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
 
 interface InventoryModalProps {
   mode: StationMode;
@@ -48,6 +49,30 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const [creativeSearch, setCreativeSearch] = useState('');
   const [recipeSearch, setRecipeSearch] = useState('');
   const [tab, setTab] = useState<'main' | 'creative'>(isCreative && mode === 'inventory' ? 'creative' : 'main');
+  const [grindstoneSlots, setGrindstoneSlots] = useState<[ItemStack | null, ItemStack | null]>([null, null]);
+  const [grindstoneNotice, setGrindstoneNotice] = useState('');
+
+  const handleClose = () => {
+    const pending = grindstoneSlots.filter((item): item is ItemStack => !!item);
+    if (mode === 'grindstone' && pending.length) {
+      const draft = {
+        ...player,
+        hotbar: player.hotbar.map((item) => item ? { ...item } : null),
+        inventory: player.inventory.map((item) => item ? { ...item } : null),
+      };
+      for (const item of pending) {
+        if (addItemToPlayer(draft, item) > 0) {
+          setGrindstoneNotice('Make room in your inventory before closing the grindstone.');
+          return;
+        }
+      }
+      player.hotbar = draft.hotbar;
+      player.inventory = draft.inventory;
+      setGrindstoneSlots([null, null]);
+      onUpdatePlayer();
+    }
+    onClose();
+  };
 
   const getSlot = (area: 'hotbar' | 'inv' | 'chest', idx: number): ItemStack | null => {
     if (area === 'hotbar') return player.hotbar[idx];
@@ -170,6 +195,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     stonecutter: 'Stonecutter',
     loom: 'Loom Patterns',
     cartography_table: 'Cartography Table',
+    grindstone: 'Grindstone Repair',
     chest: 'Storage Chest',
     anvil: 'Forging Anvil',
     smithing_table: 'Smithing Table',
@@ -205,7 +231,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
           <button
             type="button"
             aria-label="Close inventory"
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 flex items-center justify-center bg-[#232a2f] border border-[#3c464e] hover:bg-[#2f383f] text-[#e6e2da]"
           >
             <X className="w-4 h-4" />
@@ -464,6 +490,72 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         Fuel remaining: <span className="font-mono-num text-[#e6e1d7]">{Math.round(furnace.fuelLeft)}s</span>
                       </div>
                     </div>
+                  </div>
+                ) : mode === 'grindstone' ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-xs text-[#e6e1d7] font-medium">
+                      <Hammer className="w-4 h-4 text-[#c2c6c9]" /> Tool Repair
+                    </div>
+                    <p className="text-[11px] text-[#9aa5ac]">
+                      Combine two matching durable non-combat tools. The result restores their remaining durability plus a small bonus.
+                    </p>
+                    <div className="flex items-center justify-center gap-3 py-3">
+                      {grindstoneSlots.map((item, index) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => {
+                            if (selectedSlot) {
+                              const picked = getSlot(selectedSlot.area, selectedSlot.index);
+                              if (!picked || picked.count !== 1 || !repairAtGrindstone(picked, picked) || grindstoneSlots[index]) return;
+                              setGrindstoneSlots((slots) => slots.map((entry, slotIndex) =>
+                                slotIndex === index ? { ...picked } : entry
+                              ) as [ItemStack | null, ItemStack | null]);
+                              setSlot(selectedSlot.area, selectedSlot.index, null);
+                              setSelectedSlot(null);
+                              onUpdatePlayer();
+                            } else if (item) {
+                              const remaining = addItemToPlayer(player, item);
+                              if (remaining <= 0) {
+                                setGrindstoneSlots((slots) => slots.map((entry, slotIndex) =>
+                                  slotIndex === index ? null : entry
+                                ) as [ItemStack | null, ItemStack | null]);
+                                setGrindstoneNotice('');
+                                onUpdatePlayer();
+                              }
+                            }
+                          }}
+                          className="uc-slot w-14 h-14 flex items-center justify-center"
+                          title={item ? 'Return tool to inventory' : 'Place a tool here'}
+                        >
+                          {item ? <ItemIcon itemKey={item.key} tileUrls={tileUrls} size={28} /> : <span className="text-[9px] text-[#77828a]">Tool</span>}
+                        </button>
+                      ))}
+                      <span className="text-[#77828a]">→</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const result = repairAtGrindstone(grindstoneSlots[0], grindstoneSlots[1]);
+                          if (!result) return;
+                          if (addItemToPlayer(player, result) > 0) {
+                            setGrindstoneNotice('Make room in your inventory before collecting the repaired tool.');
+                            return;
+                          }
+                          setGrindstoneSlots([null, null]);
+                          setGrindstoneNotice('');
+                          setSelectedSlot(null);
+                          onUpdatePlayer();
+                        }}
+                        className="uc-slot w-14 h-14 flex items-center justify-center"
+                        title="Collect repaired tool"
+                      >
+                        {repairAtGrindstone(grindstoneSlots[0], grindstoneSlots[1])
+                          ? <ItemIcon itemKey={repairAtGrindstone(grindstoneSlots[0], grindstoneSlots[1])!.key} tileUrls={tileUrls} size={28} />
+                          : <span className="text-[9px] text-[#77828a]">Output</span>}
+                      </button>
+                    </div>
+                    {grindstoneNotice && <p className="text-[11px] text-[#e0a35a]">{grindstoneNotice}</p>}
+                    <p className="text-[10px] text-[#6f7b82]">Select a pickaxe, shovel, hoe, shears, fishing rod, or flint and steel in your inventory, then tap an input slot.</p>
                   </div>
                 ) : mode === 'campfire' && campfire && onUpdateCampfire ? (
                   <div className="space-y-3">
