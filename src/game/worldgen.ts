@@ -1,5 +1,5 @@
 import { BLOCK_BY_ID, BLOCK_BY_KEY } from './registry';
-import { SmpEvent } from './types';
+import { SmpEvent, DimensionId } from './types';
 
 export const CHUNK_SIZE = 16;
 export const CHUNK_HEIGHT = 64;
@@ -228,6 +228,7 @@ export interface ChunkGenOptions {
   flatWorld: boolean;
   richOres?: boolean;
   smpEvent?: SmpEvent | null;
+  dimension?: DimensionId;
 }
 
 const B = (k: string) => BLOCK_BY_KEY[k].id;
@@ -242,7 +243,130 @@ export function chunkIndex(lx: number, y: number, lz: number): number {
   return (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
 }
 
+function generateNetherChunkData(cx: number, cz: number, opts: ChunkGenOptions): Uint16Array {
+  const data = new Uint16Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+  const id = (key: string, fallback = 'netherrack') => BLOCK_BY_KEY[key]?.id ?? BLOCK_BY_KEY[fallback]?.id ?? 0;
+  const bedrock = id('bedrock');
+  const netherrack = id('netherrack');
+  const lava = id('lava');
+  const soulSand = id('soul_sand');
+  const soulSoil = id('soul_soil', 'soul_sand');
+  const basalt = id('basalt');
+  const blackstone = id('blackstone');
+  const glowstone = id('glowstone');
+  const quartz = id('nether_quartz_ore', 'netherrack');
+  const debris = id('ancient_debris');
+  const crimsonNylium = id('crimson_nylium');
+  const warpedNylium = id('warped_nylium', 'netherrack');
+  const crimsonStem = id('crimson_stem');
+  const warpedStem = id('warped_stem', 'netherrack');
+  const set = (x: number, y: number, z: number, value: number) => {
+    if (x >= 0 && x < CHUNK_SIZE && z >= 0 && z < CHUNK_SIZE && y >= 0 && y < CHUNK_HEIGHT) {
+      data[chunkIndex(x, y, z)] = value;
+    }
+  };
+
+  for (let z = 0; z < CHUNK_SIZE; z++) {
+    for (let x = 0; x < CHUNK_SIZE; x++) {
+      const wx = cx * CHUNK_SIZE + x;
+      const wz = cz * CHUNK_SIZE + z;
+      const surfaceNoise = fbm2D(wx * 0.018, wz * 0.018, opts.seed + 4401, 3);
+      const region = fbm2D(wx * 0.0018, wz * 0.0018, opts.seed + 4441, 2);
+      const surface = Math.max(25, Math.min(37, 30 + Math.floor(surfaceNoise * 8)));
+      const style = region < -0.22 ? 'soul' : region > 0.28 ? 'basalt' :
+        region > 0.15 ? 'crimson' : region > 0.02 ? 'warped' : 'wastes';
+
+      for (let y = 0; y < CHUNK_HEIGHT; y++) {
+        if (y === 0 || y === CHUNK_HEIGHT - 1 || ((y === 1 || y === CHUNK_HEIGHT - 2) &&
+            hash2D(wx, wz, opts.seed + y * 19) > 0.34)) {
+          set(x, y, z, bedrock);
+          continue;
+        }
+        if (y > surface) continue;
+
+        const caveNoise = fbm2D(wx * 0.045 + y * 0.013, wz * 0.045 - y * 0.017, opts.seed + 4423, 3);
+        const cave = opts.caves && y > 7 && y < surface - 2 && caveNoise > 0.34;
+        if (cave) {
+          if (y <= 18) set(x, y, z, lava);
+          continue;
+        }
+
+        let value = netherrack;
+        if (y >= surface - 1) {
+          if (style === 'soul') value = hash2D(wx, wz, opts.seed + 4481) > 0.5 ? soulSand : soulSoil;
+          else if (style === 'basalt') value = hash2D(wx, wz, opts.seed + 4483) > 0.45 ? basalt : blackstone;
+          else if (style === 'crimson') value = crimsonNylium;
+          else if (style === 'warped') value = warpedNylium;
+        } else if (y >= 12 && hash2D(wx + y * 5, wz + y * 13, opts.seed + 4507) > 0.989) {
+          value = quartz;
+        } else if (y >= 5 && y <= 18 && hash2D(wx + y * 7, wz - y * 11, opts.seed + 4499) > 0.996) {
+          value = debris;
+        }
+        set(x, y, z, value);
+      }
+
+      if (hash2D(wx, wz, opts.seed + 4523) > 0.992) {
+        const gy = 40 + Math.floor(hash2D(wx, wz, opts.seed + 4529) * 16);
+        set(x, gy, z, glowstone);
+      }
+      if (style === 'crimson' && hash2D(wx, wz, opts.seed + 4543) > 0.986) {
+        for (let h = 1; h <= 3; h++) set(x, surface + h, z, crimsonStem);
+      } else if (style === 'warped' && hash2D(wx, wz, opts.seed + 4547) > 0.986) {
+        for (let h = 1; h <= 3; h++) set(x, surface + h, z, warpedStem);
+      }
+    }
+  }
+  return data;
+}
+
+function generateEndChunkData(cx: number, cz: number, seed: number): Uint16Array {
+  const data = new Uint16Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+  const endStone = BLOCK_BY_KEY.end_stone?.id ?? 0;
+  const obsidian = BLOCK_BY_KEY.obsidian?.id ?? 0;
+  const bedrock = BLOCK_BY_KEY.bedrock?.id ?? 0;
+  const set = (x: number, y: number, z: number, value: number) => {
+    if (x >= 0 && x < CHUNK_SIZE && z >= 0 && z < CHUNK_SIZE && y >= 0 && y < CHUNK_HEIGHT) {
+      data[chunkIndex(x, y, z)] = value;
+    }
+  };
+
+  for (let z = 0; z < CHUNK_SIZE; z++) {
+    for (let x = 0; x < CHUNK_SIZE; x++) {
+      const wx = cx * CHUNK_SIZE + x;
+      const wz = cz * CHUNK_SIZE + z;
+      const distance = Math.hypot(wx, wz);
+      const islandNoise = fbm2D(wx * 0.035, wz * 0.035, seed + 4601, 3);
+      const edgeNoise = fbm2D(wx * 0.09, wz * 0.09, seed + 4603, 2);
+      const outerField = fbm2D(wx * 0.0022, wz * 0.0022, seed + 4607, 3);
+      const central = distance < 37 + islandNoise * 7;
+      const outer = distance > 190 && distance < 1800 && outerField > 0.56 && edgeNoise > -0.32;
+      if (!central && !outer) continue;
+      const top = central ? 30 + Math.floor(islandNoise * 4) : 24 + Math.floor(edgeNoise * 5);
+      const thickness = central ? 7 : 4;
+      for (let y = Math.max(2, top - thickness); y <= top; y++) set(x, y, z, endStone);
+    }
+  }
+
+  const pillars = [[0, -15], [13, -8], [15, 8], [0, 15], [-15, 8], [-13, -8], [8, 0], [-8, 0]] as const;
+  for (const [px, pz] of pillars) {
+    const lx = px - cx * CHUNK_SIZE;
+    const lz = pz - cz * CHUNK_SIZE;
+    if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE) continue;
+    const height = 8 + Math.floor(hash2D(px, pz, seed + 4621) * 12);
+    for (let y = 30; y < 30 + height; y++) set(lx, y, lz, obsidian);
+  }
+  if (cx === 0 && cz === 0) {
+    for (let z = 5; z <= 10; z++) {
+      for (let x = 5; x <= 10; x++) set(x, 30, z, endStone);
+      }
+    set(8, 31, 8, bedrock);
+  }
+  return data;
+}
+
 export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions): Uint16Array {
+  if (opts.dimension === 'nether') return generateNetherChunkData(cx, cz, opts);
+  if (opts.dimension === 'end') return generateEndChunkData(cx, cz, opts.seed);
   const data = new Uint16Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
   const baseX = cx * CHUNK_SIZE;
   const baseZ = cz * CHUNK_SIZE;
