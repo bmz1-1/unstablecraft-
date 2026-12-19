@@ -615,7 +615,7 @@ export default function App() {
                 </div>
               </div>
               <div className="text-[11px] text-[#ebe6dc] bg-[#0f1315]/74 self-start px-3 py-1 pointer-events-auto">
-                WASD Move · Space Jump · Left-Click Break/Attack · Right-Click Place/Interact · E Inventory · T Commands
+                WASD Move · Space Jump · F Sword/Mace Quick Swap · Left-Click Break/Attack · Right-Click Place/Interact · E Inventory · T Commands
               </div>
             </main>
           ) : (
