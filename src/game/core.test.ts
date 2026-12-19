@@ -23,6 +23,7 @@ import {
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
+import { tickStarvation } from './survival';
 import { getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
@@ -933,4 +934,33 @@ test('plantable saplings produce deterministic species-specific growth plans', (
   assert.equal(getTreeGrowthPlan('potted_oak_sapling', 0, 20, 0), null);
   assert.ok(getTreeGrowthPlan('mangrove_propagule', 0, 20, 0)?.some((block) => block.key === 'mangrove_roots'));
   assert.ok(getTreeGrowthPlan('pale_oak_sapling', 0, 20, 0)?.some((block) => block.key === 'creaking_heart'));
+});
+
+
+test('starvation damage follows difficulty limits and only advances while hunger is empty', () => {
+  assert.equal(tickStarvation(20, 0, 'easy', 4).health, 19);
+  assert.equal(tickStarvation(20, 0, 'normal', 4).health, 19);
+  assert.equal(tickStarvation(20, 0, 'hard', 4).health, 19);
+  assert.equal(tickStarvation(20, 0, 'expert', 4).health, 19);
+  assert.equal(tickStarvation(20, 5, 'hard', 20, 2).health, 20);
+  assert.equal(tickStarvation(20, 0, 'peaceful', 20, 2).health, 20);
+});
+
+test('starvation respects easy and normal health floors and can be lethal on hard', () => {
+  assert.equal(tickStarvation(11, 0, 'easy', 8).health, 10);
+  assert.equal(tickStarvation(2, 0, 'normal', 8).health, 1);
+  assert.equal(tickStarvation(1, 0, 'hard', 4).health, 0);
+  assert.equal(tickStarvation(1, 0, 'expert', 4).health, 0);
+});
+
+test('starvation timing preserves partial intervals and resets when food returns', () => {
+  const first = tickStarvation(20, 0, 'normal', 2.5);
+  assert.equal(first.health, 20);
+  assert.equal(first.elapsed, 2.5);
+  const second = tickStarvation(20, 0, 'normal', 1.5, first.elapsed);
+  assert.equal(second.health, 19);
+  assert.equal(second.elapsed, 0);
+  const fed = tickStarvation(19, 5, 'normal', 1, 3);
+  assert.equal(fed.health, 19);
+  assert.equal(fed.elapsed, 0);
 });
