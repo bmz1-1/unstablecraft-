@@ -844,6 +844,27 @@ test('inventory item registry has unique keys and keeps wheat as an item', () =>
   assert.ok(ITEM_BY_KEY.wheat);
   assert.ok(ITEM_BY_KEY.oak_sapling);
   assert.equal(BLOCK_BY_KEY.wheat, undefined);
+  for (const color of ['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black']) {
+    assert.ok(ITEM_BY_KEY[`${color}_harness`], `missing harness: ${color}`);
+  }
+  for (const key of [
+    'turtle_helmet', 'wolf_armor', 'bowl', 'prismarine_crystals', 'armor_stand',
+    'leather_horse_armor', 'iron_horse_armor', 'golden_horse_armor', 'diamond_horse_armor',
+    'netherite_horse_armor', 'copper_horse_armor', 'copper_nautilus_armor',
+    'iron_nautilus_armor', 'golden_nautilus_armor', 'diamond_nautilus_armor',
+    'netherite_nautilus_armor',
+    'sentry_armor_trim_smithing_template', 'dune_armor_trim_smithing_template',
+    'coast_armor_trim_smithing_template', 'wild_armor_trim_smithing_template',
+    'ward_armor_trim_smithing_template', 'eye_armor_trim_smithing_template',
+    'vex_armor_trim_smithing_template', 'tide_armor_trim_smithing_template',
+    'snout_armor_trim_smithing_template', 'rib_armor_trim_smithing_template',
+    'spire_armor_trim_smithing_template', 'wayfinder_armor_trim_smithing_template',
+    'shaper_armor_trim_smithing_template', 'silence_armor_trim_smithing_template',
+    'raiser_armor_trim_smithing_template', 'host_armor_trim_smithing_template',
+    'flow_armor_trim_smithing_template', 'bolt_armor_trim_smithing_template',
+  ]) assert.ok(ITEM_BY_KEY[key], `missing safe vanilla item: ${key}`);
+  assert.equal(ITEM_BY_KEY.turtle_helmet.armorSlot, 'helmet');
+
 });
 
 
