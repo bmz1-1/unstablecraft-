@@ -1161,5 +1161,48 @@ function generateSmpArenaChunk(cx: number, cz: number, event: SmpEvent, seed: nu
     }
   }
 
+  // Deterministic travel portals are generated in separate, discoverable chunks.
+  if (!opts.flatWorld && cx === 2 && cz === 0) {
+    const groundY = heights[8 * CHUNK_SIZE + 8];
+    const obsidian = B('obsidian');
+    const portal = B('nether_portal');
+    if (groundY > 4 && groundY + 5 < CHUNK_HEIGHT) {
+      // Four-wide vertical obsidian frame with a two-by-three portal opening.
+      for (let y = 1; y <= 4; y++) {
+        set(6, groundY + y, 8, obsidian);
+        set(9, groundY + y, 8, obsidian);
+      }
+      for (let x = 6; x <= 9; x++) {
+        set(x, groundY + 1, 8, obsidian);
+        set(x, groundY + 4, 8, obsidian);
+      }
+      for (let y = 2; y <= 3; y++) {
+        for (let x = 7; x <= 8; x++) set(x, groundY + y, 8, portal);
+      }
+    }
+  }
+
+  if (!opts.flatWorld && cx === 6 && cz === 6) {
+    const groundY = heights[8 * CHUNK_SIZE + 8];
+    const frame = B('end_portal_frame');
+    const portal = B('end_portal');
+    if (groundY > 4 && groundY + 2 < CHUNK_HEIGHT) {
+      // A compact, already-awakened portal ring so the End is reachable.
+      for (let z = 5; z <= 11; z++) {
+        for (let x = 5; x <= 11; x++) {
+          const edge = x === 5 || x === 11 || z === 5 || z === 11;
+          if (edge) set(x, groundY + 1, z, frame);
+          else if (x >= 7 && x <= 9 && z >= 7 && z <= 9) set(x, groundY + 1, z, portal);
+        }
+      }
+      // Stable stone approach around the portal ring.
+      for (let z = 4; z <= 12; z++) {
+        for (let x = 4; x <= 12; x++) {
+          if (data[chunkIndex(x, groundY, z)] === 0) set(x, groundY, z, B('stone_bricks'));
+        }
+      }
+    }
+  }
+
   return data;
 }
