@@ -4,6 +4,7 @@ import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwa
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import { getMatureCropDrops } from '../crops';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
+import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import {
   EntityData,
   EntityKind,
@@ -218,6 +219,7 @@ export class VoxelEngine {
   private weatherDropTimer = 0;
   private sugarCaneGrowthTimer = 0;
   private cropGrowthTimer = 0;
+  private saplingGrowthTimer = 0;
   private heldKeyCached = '';
 
   private handTexMat!: THREE.MeshLambertMaterial;
@@ -2145,6 +2147,63 @@ export class VoxelEngine {
     for (const crop of candidates.slice(0, 10)) this.setBlockAt(crop.x, crop.y, crop.z, crop.nextId);
   }
 
+  private updateSaplingGrowth(dt: number): void {
+    if (!this.world) return;
+    this.saplingGrowthTimer += dt;
+    if (this.saplingGrowthTimer < 22) return;
+    this.saplingGrowthTimer = 0;
+
+    const player = this.world.player;
+    const minX = Math.floor(player.x) - 18, maxX = Math.floor(player.x) + 18;
+    const minZ = Math.floor(player.z) - 18, maxZ = Math.floor(player.z) + 18;
+    const saplings = new Set(TREE_SAPLING_KEYS);
+    const validSoil = new Set(['grass_block', 'dirt', 'coarse_dirt', 'podzol', 'moss_block', 'mud', 'rooted_dirt']);
+    const candidates: { x: number; y: number; z: number; key: string; id: number }[] = [];
+
+    for (const chunk of this.chunks.values()) {
+      const baseX = chunk.cx * CHUNK_SIZE, baseZ = chunk.cz * CHUNK_SIZE;
+      if (baseX > maxX || baseX + CHUNK_SIZE - 1 < minX || baseZ > maxZ || baseZ + CHUNK_SIZE - 1 < minZ) continue;
+      const fromX = Math.max(0, minX - baseX), toX = Math.min(CHUNK_SIZE - 1, maxX - baseX);
+      const fromZ = Math.max(0, minZ - baseZ), toZ = Math.min(CHUNK_SIZE - 1, maxZ - baseZ);
+
+      for (let y = 1; y < CHUNK_HEIGHT - 10; y++) {
+        for (let z = fromZ; z <= toZ; z++) {
+          for (let x = fromX; x <= toX; x++) {
+            const id = chunk.data[chunkIndex(x, y, z)];
+            const def = BLOCK_BY_ID[id];
+            if (!def || !saplings.has(def.key)) continue;
+            if (!validSoil.has(BLOCK_BY_ID[chunk.data[chunkIndex(x, y - 1, z)]]?.key ?? '')) continue;
+            if (this.getBlockAt(baseX + x, y + 1, baseZ + z) !== 0) continue;
+            if (Math.random() < 0.12) candidates.push({ x: baseX + x, y, z: baseZ + z, key: def.key, id });
+          }
+        }
+      }
+    }
+    if (candidates.length === 0) return;
+
+    // Cap simultaneous growth to keep frame-time cost predictable.
+    for (const candidate of candidates.slice(0, 2)) {
+      const plan = getTreeGrowthPlan(candidate.key, candidate.x, candidate.y, candidate.z);
+      if (!plan?.length) continue;
+      const canGrow = plan.every((block) => {
+        if (block.y <= 0 || block.y >= CHUNK_HEIGHT) return false;
+        const currentId = this.getBlockAt(block.x, block.y, block.z);
+        if (block.x === candidate.x && block.y === candidate.y && block.z === candidate.z) return currentId === candidate.id;
+        if (currentId === 0) return true;
+        const current = BLOCK_BY_ID[currentId];
+        return block.part === 'leaves' && (!!current?.cutout || !!current?.key.endsWith('_leaves'));
+      });
+      if (!canGrow) continue;
+
+      for (const block of plan) {
+        const id = BLOCK_BY_KEY[block.key]?.id;
+        if (id !== undefined) this.setBlockAt(block.x, block.y, block.z, id);
+      }
+      this.emitParticles(candidate.x + 0.5, candidate.y + 0.8, candidate.z + 0.5, '#78a85b', 10, 1.6);
+      this.sound.playBlockPlace('wood');
+    }
+  }
+
   private updateSugarCaneGrowth(dt: number): void {
     if (!this.world || this.world.settings.mode === 'creative') return;
     this.sugarCaneGrowthTimer += dt;
@@ -2860,6 +2919,7 @@ export class VoxelEngine {
           this.updateDroppedItems(dt);
           this.updateDayNightAndWeather(dt);
           this.updateSugarCaneGrowth(dt);
+          this.updateSaplingGrowth(dt);
           this.updateCropGrowth(dt);
           this.updateFallingBlocks(dt);
           this.updateWaterFlow(dt);
