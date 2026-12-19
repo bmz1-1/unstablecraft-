@@ -1019,7 +1019,7 @@ export class VoxelEngine {
     }
   }
 
-  private rebuildToolMesh(kind: 'pickaxe' | 'axe' | 'sword' | 'shovel' | 'torch' | 'bread' | 'generic', colorHex: string): void {
+  private rebuildToolMesh(kind: 'pickaxe' | 'axe' | 'sword' | 'mace' | 'shovel' | 'torch' | 'bread' | 'generic', colorHex: string): void {
     while (this.handToolGroup.children.length > 0) {
       const child = this.handToolGroup.children[0] as THREE.Mesh;
       child.geometry?.dispose();
