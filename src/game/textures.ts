@@ -1,5 +1,5 @@
 import { ResourcePackId } from './types';
-import { BLOCKS } from './registry';
+import { BLOCKS, ITEMS } from './registry';
 
 // ---------------------------------------------------------------------------
 // Deterministic 16x16 Pixel-Art Texture Atlas Generator
@@ -10,7 +10,7 @@ import { BLOCKS } from './registry';
 
 export const TILE_SIZE = 16;
 export const ATLAS_COLS = 16;
-export const ATLAS_ROWS = 96; // capacity for the full vanilla block catalogue
+export const ATLAS_ROWS = 128; // block and item icon atlas capacity
 export const ATLAS_WIDTH = TILE_SIZE * ATLAS_COLS;
 export const ATLAS_HEIGHT = TILE_SIZE * ATLAS_ROWS;
 
@@ -95,7 +95,7 @@ const BASE_TILE_NAMES = [
 ];
 
 // Dedicated atlas slot for every expanded block texture.
-export const TILE_NAMES = Array.from(new Set([...BASE_TILE_NAMES, ...BLOCKS.filter((block) => block.id > 110).map((block) => block.key)]));
+export const TILE_NAMES = Array.from(new Set([...BASE_TILE_NAMES, ...BLOCKS.map((block) => block.key), ...ITEMS.filter((item) => !item.blockId).map((item) => `item_${item.key}`)]));
 
 function drawTile(
   ctx: CanvasRenderingContext2D,
@@ -954,20 +954,64 @@ function drawTile(
       break;
     }
     default: {
-      // Stable, per-block pixel pattern for added vanilla blocks.
+      // Material-aware fallback: related blocks share the correct Minecraft-like
+      // material palette and pixel structure instead of arbitrary per-name hues.
+      const itemKey = name.startsWith('item_') ? name.slice(5) : name;
+      const item = name.startsWith('item_') ? ITEMS.find((entry) => entry.key === itemKey) : undefined;
       let seed = 0;
-      for (let i = 0; i < name.length; i++) seed = (seed * 31 + name.charCodeAt(i)) | 0;
-      const hue = (seed >>> 0) % 360;
-      const base = `hsl(${hue}, 22%, 43%)`;
-      const light = `hsl(${hue}, 25%, 57%)`;
-      const dark = `hsl(${hue}, 20%, 29%)`;
-      fillAll(base);
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        const r = h(x, y, seed);
-        if (r > 0.82) px(x, y, light);
-        else if (r < 0.13) px(x, y, dark);
-        if ((name.includes('brick') || name.includes('tile') || name.includes('slab')) && (y % 4 === 0 || (x + (Math.floor(y / 4) % 2) * 4) % 8 === 0)) px(x, y, dark);
-        if ((name.includes('log') || name.includes('wood')) && x % 4 === 0) px(x, y, dark);
+      for (let i = 0; i < itemKey.length; i++) seed = (seed * 31 + itemKey.charCodeAt(i)) | 0;
+      const has = (...parts: string[]) => parts.some((part) => itemKey.includes(part));
+      let palette: [string, string, string, string] = ['#777b7d', '#898d8f', '#a1a4a4', '#565b5e'];
+      let style: 'stone' | 'soil' | 'wood' | 'brick' | 'ore' | 'crystal' | 'plant' | 'metal' = 'stone';
+
+      if (has('tuff')) { palette = ['#696d68', '#858981', '#a0a294', '#4e534f']; style = 'stone'; }
+      else if (has('calcite')) { palette = ['#c8c4b7', '#e0dccf', '#f0ede2', '#aaa697']; style = 'stone'; }
+      else if (has('dripstone', 'pointed_dripstone')) { palette = ['#76513d', '#966d52', '#b28a6b', '#51392e']; style = 'stone'; }
+      else if (has('deepslate', 'sculk')) { palette = ['#30343a', '#454a51', '#5d626a', '#20242a']; style = 'stone'; }
+      else if (has('blackstone', 'basalt', 'black_')) { palette = ['#282a2d', '#3c3f43', '#55595d', '#191b1e']; style = 'stone'; }
+      else if (has('sandstone', 'sand', 'terracotta', 'mud', 'clay')) { palette = ['#a88d5e', '#c3a875', '#ddc48f', '#806b4b']; style = 'soil'; }
+      else if (has('dirt', 'podzol', 'mycelium', 'farmland', 'rooted')) { palette = ['#553c2c', '#76543a', '#92704d', '#3b2a20']; style = 'soil'; }
+      else if (has('log', 'wood', 'planks', 'bamboo', 'bookshelf', 'barrel', 'chest', 'sign', 'shelf')) { palette = ['#60452e', '#8a6540', '#b18a5b', '#3e2c20']; style = 'wood'; }
+      else if (has('brick', 'tile', 'mosaic', 'polished', 'cut_')) { palette = ['#666a6d', '#85898b', '#a2a5a4', '#4b5053']; style = 'brick'; }
+      else if (has('ore', 'raw_', 'coal', 'diamond', 'emerald', 'lapis', 'redstone', 'copper', 'gold', 'iron')) { palette = ['#62676a', '#858b8e', '#a4a9aa', '#454a4d']; style = 'ore'; }
+      else if (has('amethyst', 'crystal', 'prismarine', 'sea_lantern')) { palette = ['#4d7180', '#6795a4', '#91c2c9', '#34515f']; style = 'crystal'; }
+      else if (has('leaves', 'sapling', 'flower', 'tulip', 'fern', 'grass', 'vine', 'moss', 'lily', 'azalea', 'petals')) { palette = ['#315c2b', '#4d8138', '#76a84b', '#244321']; style = 'plant'; }
+      else if (has('copper', 'iron', 'gold', 'netherite', 'chain', 'anvil', 'lantern')) { palette = ['#55595c', '#888b87', '#b7a16e', '#34383b']; style = 'metal'; }
+      else if (item) {
+        const c = item.color || '#888888';
+        palette = [shiftHex(c, -34), c, shiftHex(c, 34), shiftHex(c, -58)];
+        style = 'crystal';
+      }
+
+      if (style === 'stone') drawStone(palette, seed || 31);
+      else if (style === 'soil') drawDirt(seed || 41);
+      else if (style === 'wood') drawPlanks([palette[1], palette[2], palette[3]], seed || 51);
+      else if (style === 'brick') {
+        fillAll(palette[3]);
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+          const row = Math.floor(y / 4);
+          const seam = y % 4 === 0 || (x + (row % 2) * 4) % 8 === 0;
+          px(x, y, seam ? palette[3] : h(x, y, seed) > 0.82 ? palette[2] : palette[1]);
+        }
+      } else if (style === 'ore') drawOre(palette[1], palette[2], palette[0], seed || 61);
+      else if (style === 'plant') {
+        fillAll('rgba(0,0,0,0)');
+        for (let y = 3; y < 16; y++) for (let x = 2; x < 14; x++) {
+          if (h(x, y, seed) > 0.34 && Math.abs(x - 8) < 3 + (y >> 2)) px(x, y, h(x, y, seed + 1) > 0.5 ? palette[1] : palette[2]);
+        }
+      } else if (style === 'metal') {
+        fillAll(palette[1]);
+        for (let y = 1; y < 15; y++) for (let x = 1; x < 15; x++) {
+          if (x === 1 || y === 1 || x === 14 || y === 14) px(x, y, palette[3]);
+          else if ((x + y) % 7 === 0) px(x, y, palette[2]);
+        }
+      } else {
+        fillAll(palette[1]);
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+          const r = h(x, y, seed);
+          if (r > 0.78) px(x, y, palette[2]);
+          else if (r < 0.16) px(x, y, palette[0]);
+        }
       }
       break;
     }
