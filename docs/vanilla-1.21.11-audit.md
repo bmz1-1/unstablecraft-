@@ -19,7 +19,7 @@ This is a **name-level parity audit**. A matching registry name does not prove t
 
 | Area | Vanilla data | Unstablecraft | Matching vanilla names | Missing |
 |---|---:|---:|---:|---:|
-| Block definitions | 1166 | 1205 | 1166 | 0 |
+| Block definitions | 1166 | 1204 | 1166 | 0 |
 | Item definitions (excluding air) | 1504 | 1623 | 1423 | 81 |
 | Recipe definitions | 1679 | 1460 | Not directly comparable by ID | See output coverage |
 | Unique craftable output names | 886 | 847 | 805 | 81 |
