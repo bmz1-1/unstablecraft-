@@ -27,7 +27,7 @@ import {
 } from './components/LauncherPanels';
 import { KitEditorPanel, MultiplayerPanel, SmpEventLobby } from './components/MultiplayerPanels';
 import { executeCommand } from './game/commands';
-import { VoxelEngine } from './game/engine/VoxelEngine';
+import type { VoxelEngine } from './game/engine/VoxelEngine';
 import { createCampfireState, tickCampfire, tickFurnace } from './game/inventory';
 import { DEFAULT_KITS, LAUNCHER_NEWS, SKIN_PRESETS } from './game/registry';
 import { getSmpEvent } from './game/smpData';
@@ -116,6 +116,9 @@ const UnstablecraftLogo: React.FC = () => (
 export default function App() {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<VoxelEngine | null>(null);
+  const enginePromiseRef = useRef<Promise<VoxelEngine> | null>(null);
+  const [engineReady, setEngineReady] = useState(false);
+  const [engineLoadFailed, setEngineLoadFailed] = useState(false);
 
   const [screen, setScreen] = useState<AppScreen>('launcher');
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
@@ -193,30 +196,41 @@ export default function App() {
     });
   }, []);
 
-  // Mount Three.js VoxelEngine exactly once
+  // Load the Three.js engine as a separate chunk so the launcher can render first.
   useEffect(() => {
-    if (!mountRef.current) return;
-    const engine = new VoxelEngine(mountRef.current, settings, {
-      onHudUpdate: (snap) => setHud(snap),
-      onInventoryChange: () => setInvTick((t) => t + 1),
-      onInteractBlock: (kind, x, y, z) => {
-        setActiveStationKey(`${x},${y},${z}`);
-        setStationMode(kind);
-        engine.setMode('paused');
-      },
-      onOpenTrade: () => {
-        setStationMode('trade');
-        engine.setMode('paused');
-      },
-      onPlayerDeath: () => setDead(true),
-      onChatLog: (msg, tone) => pushChat(msg, tone),
-      onAtlasReady: (urls) => setTileUrls(urls),
-      onRequestPause: () => openPause(),
+    let disposed = false;
+    const promise = import('./game/engine/VoxelEngine').then(({ VoxelEngine: Engine }) => {
+      if (disposed || !mountRef.current) throw new Error('The game viewport is no longer available.');
+      const engine = new Engine(mountRef.current, settings, {
+        onHudUpdate: (snap) => setHud(snap),
+        onInventoryChange: () => setInvTick((t) => t + 1),
+        onInteractBlock: (kind, x, y, z) => {
+          setActiveStationKey(`${x},${y},${z}`);
+          setStationMode(kind);
+          engine.setMode('paused');
+        },
+        onOpenTrade: () => {
+          setStationMode('trade');
+          engine.setMode('paused');
+        },
+        onPlayerDeath: () => setDead(true),
+        onChatLog: (msg, tone) => pushChat(msg, tone),
+        onAtlasReady: (urls) => setTileUrls(urls),
+        onRequestPause: () => openPause(),
+      });
+      engineRef.current = engine;
+      setEngineReady(true);
+      return engine;
     });
-    engineRef.current = engine;
+    enginePromiseRef.current = promise;
+    void promise.catch(() => {
+      if (!disposed) setEngineLoadFailed(true);
+    });
     return () => {
-      engine.dispose();
+      disposed = true;
+      engineRef.current?.dispose();
       engineRef.current = null;
+      enginePromiseRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -300,9 +314,19 @@ export default function App() {
       setSmpSession(smpCfg);
 
       window.setTimeout(() => {
-        setActiveWorld(world);
-        engineRef.current?.loadWorldSession(world, smpEv, smpCfg);
-        setScreen('playing');
+        const startWorld = async () => {
+          try {
+            const engine = engineRef.current ?? await enginePromiseRef.current;
+            if (!engine) throw new Error('The game engine did not load.');
+            setActiveWorld(world);
+            engine.loadWorldSession(world, smpEv, smpCfg);
+            setScreen('playing');
+          } catch {
+            setLoadingMsg('The 3D engine could not load. Reload the page and try again.');
+            setScreen('launcher');
+          }
+        };
+        void startWorld();
       }, 120);
     },
     []
@@ -321,11 +345,11 @@ export default function App() {
   // ?autostart=1 support & Enter/Space start shortcut on launcher home
   const autostartDone = useRef(false);
   useEffect(() => {
-    if (!autostartDone.current && window.location.search.includes('autostart=1') && engineRef.current) {
+    if (!autostartDone.current && window.location.search.includes('autostart=1') && engineReady) {
       autostartDone.current = true;
       handleQuickPlay();
     }
-  }, [handleQuickPlay]);
+  }, [handleQuickPlay, engineReady]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
