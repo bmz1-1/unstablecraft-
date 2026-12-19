@@ -13,7 +13,7 @@ const BLAST_FURNACE_INPUTS = new Set([
   'ancient_debris',
   'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block',
 ]);
-import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from './types';
+import { ArmorSlot, CampfireSlot, CampfireState, FurnaceState, ItemStack, PlayerState } from './types';
 
 export function findQuickSwapSlot(hotbar: (ItemStack | null)[], selectedSlot: number): number {
   const held = hotbar[selectedSlot];
@@ -224,6 +224,62 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
   }
 
   return next;
+}
+
+const CAMPFIRE_INPUTS = new Set(SMOKER_INPUTS);
+
+export function createCampfireState(): CampfireState {
+  return {
+    slots: Array.from({ length: 4 }, (): CampfireSlot => ({
+      input: null,
+      output: null,
+      progress: 0,
+    })),
+  };
+}
+
+/** Campfires cook food in four independent slots without consuming fuel. */
+export function tickCampfire(state: CampfireState, dt: number): CampfireState {
+  const slots = Array.from({ length: 4 }, (_, index): CampfireSlot => {
+    const source = state.slots?.[index];
+    return source
+      ? { input: cloneStack(source.input), output: cloneStack(source.output), progress: source.progress }
+      : { input: null, output: null, progress: 0 };
+  });
+  const delta = Math.max(0, Number.isFinite(dt) ? dt : 0);
+
+  for (const slot of slots) {
+    if (!slot.input) {
+      slot.progress = 0;
+      continue;
+    }
+    if (!CAMPFIRE_INPUTS.has(slot.input.key)) {
+      slot.progress = 0;
+      continue;
+    }
+    const recipe = FURNACE_RECIPE_BY_INPUT.get(slot.input.key);
+    if (!recipe) {
+      slot.progress = 0;
+      continue;
+    }
+
+    const maxOut = getItemMaxStack(recipe.result.key);
+    if (slot.output &&
+      (slot.output.key !== recipe.result.key || slot.output.count + recipe.result.count > maxOut)) {
+      continue;
+    }
+
+    slot.progress += delta / 30;
+    while (slot.progress >= 1 && slot.input) {
+      slot.progress -= 1;
+      if (slot.input.count <= 1) slot.input = null;
+      else slot.input = { ...slot.input, count: slot.input.count - 1 };
+      if (!slot.output) slot.output = { key: recipe.result.key, count: recipe.result.count };
+      else slot.output = { ...slot.output, count: slot.output.count + recipe.result.count };
+    }
+  }
+
+  return { slots };
 }
 
 export function sortContainer(slots: (ItemStack | null)[]): (ItemStack | null)[] {
