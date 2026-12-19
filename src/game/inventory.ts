@@ -2,6 +2,17 @@ import { ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 
 const RECIPE_BY_ID = new Map(RECIPES.map((recipe) => [recipe.id, recipe] as const));
 const FURNACE_RECIPE_BY_INPUT = new Map(RECIPES.filter((recipe) => recipe.station === 'furnace').map((recipe) => [recipe.ingredients[0]?.key, recipe] as const));
+const SMOKER_INPUTS = new Set([
+  'raw_beef', 'raw_porkchop', 'raw_chicken', 'raw_mutton', 'potato',
+]);
+const BLAST_FURNACE_INPUTS = new Set([
+  'raw_iron', 'raw_copper', 'raw_gold',
+  'iron_ore', 'deepslate_iron_ore',
+  'copper_ore', 'deepslate_copper_ore',
+  'gold_ore', 'deepslate_gold_ore', 'nether_gold_ore',
+  'ancient_debris',
+  'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block',
+]);
 import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from './types';
 
 export function findQuickSwapSlot(hotbar: (ItemStack | null)[], selectedSlot: number): number {
@@ -149,6 +160,7 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
     progress: furnace.progress,
     fuelLeft: furnace.fuelLeft,
     fuelMax: furnace.fuelMax,
+    station: furnace.station ?? 'furnace',
   };
 
   if (!next.input) {
@@ -159,6 +171,15 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
 
   const recipe = FURNACE_RECIPE_BY_INPUT.get(next.input.key);
   if (!recipe) {
+    next.progress = 0;
+    return next;
+  }
+
+  if (next.station === 'smoker' && !SMOKER_INPUTS.has(next.input.key)) {
+    next.progress = 0;
+    return next;
+  }
+  if (next.station === 'blast_furnace' && !BLAST_FURNACE_INPUTS.has(next.input.key)) {
     next.progress = 0;
     return next;
   }
@@ -185,7 +206,8 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
   const burnTime = Math.min(dt, Math.max(0, next.fuelLeft));
   if (burnTime > 0) {
     next.fuelLeft = Math.max(0, next.fuelLeft - burnTime);
-    next.progress += burnTime / (recipe.cookTime ?? 3);
+    const cookDuration = (recipe.cookTime ?? 3) / (next.station === 'furnace' ? 1 : 2);
+    next.progress += burnTime / Math.max(0.05, cookDuration);
     if (next.progress >= 1) {
       next.progress = 0;
       if (next.input.count <= 1) next.input = null;
