@@ -316,6 +316,24 @@ function generateNetherChunkData(cx: number, cz: number, opts: ChunkGenOptions):
       }
     }
   }
+
+  if (cx === 0 && cz === 0) {
+    // A return gate sits on a stable netherrack platform at the Nether arrival point.
+    for (let z = 5; z <= 10; z++) {
+      for (let x = 5; x <= 10; x++) set(x, 29, z, netherrack);
+    }
+    for (let y = 30; y <= 34; y++) {
+      set(6, y, 8, id('obsidian'));
+      set(9, y, 8, id('obsidian'));
+    }
+    for (let x = 6; x <= 9; x++) {
+      set(x, 30, 8, id('obsidian'));
+      set(x, 34, 8, id('obsidian'));
+    }
+    for (let y = 31; y <= 33; y++) {
+      for (let x = 7; x <= 8; x++) set(x, y, 8, id('nether_portal'));
+    }
+  }
   return data;
 }
 
@@ -358,8 +376,15 @@ function generateEndChunkData(cx: number, cz: number, seed: number): Uint16Array
   if (cx === 0 && cz === 0) {
     for (let z = 5; z <= 10; z++) {
       for (let x = 5; x <= 10; x++) set(x, 30, z, endStone);
-      }
+    }
     set(8, 31, 8, bedrock);
+    // The central return portal is directly below the arrival pad.
+    for (let z = 7; z <= 9; z++) {
+      for (let x = 7; x <= 9; x++) set(x, 29, z, obsidian);
+    }
+    for (let z = 7; z <= 9; z++) {
+      for (let x = 7; x <= 9; x++) set(x, 30, z, BLOCK_BY_KEY.end_portal?.id ?? 0);
+    }
   }
   return data;
 }
