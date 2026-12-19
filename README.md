@@ -1,0 +1,56 @@
+# Unstablecraft
+
+A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
+
+## Current project foundation
+
+- 3D voxel world engine with procedural chunk generation and original 16×16 pixel-art texture atlas.
+- Singleplayer worlds with local persistence, survival/creative/spectator modes, and world settings.
+- Inventory, crafting, furnaces, chests, tools, weapons, armor, and HUD.
+- Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
+- UnstableSMP event lobby, named factions, local AI opponents, custom kits, and slash commands.
+- Mobile controls and desktop keyboard/mouse support.
+- Sword/mace hotbar quick-swap on **F** when both weapons are present.
+
+## Controls
+
+- **W A S D** — move
+- **Mouse** — look
+- **Space** — jump
+- **Left click** — break blocks / attack
+- **Right click** — place blocks / interact
+- **E** — inventory
+- **T** — commands
+- **F** — quick-swap between sword and mace
+- **1–9 / mouse wheel** — select hotbar slot
+- **Esc** — pause
+
+## Current limitations
+
+- UnstableSMP is currently **Local Test Mode**. NPCs are local simulations; other real players cannot join the same world yet.
+- This is not yet full Minecraft Java 1.21.11 parity. The current registry is a partial, original implementation and still needs a systematic block, item, mob, mechanic, and recipe expansion.
+- It uses original code and textures; it does not contain Mojang's proprietary source code or game assets.
+- No public hosting or multiplayer backend is configured in this repository.
+
+## Development milestones
+
+1. Stabilise and test the existing voxel engine, movement, collisions, block interactions, and mobile controls.
+2. Expand vanilla-inspired 1.21.11 content and mechanics in verified batches, including correct item behaviour and recipes.
+3. Complete PvP combat mechanics, including sword/mace switching and timing.
+4. Connect UnstableSMP to a real authoritative multiplayer backend with player identity, team state, server-side match rules, and persistence.
+5. Finish launcher/mod/resource-pack workflows and performance optimisation.
+6. Deploy a browser build on a free static host; separately verify the limits and cost of any multiplayer hosting tier.
+
+## Tests
+
+Run the core test suite with:
+
+```sh
+npm test
+```
+
+Run the production build with:
+
+```sh
+npm run build
+```
