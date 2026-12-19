@@ -1167,6 +1167,18 @@ export class VoxelEngine {
 
   private handleInstantActionBreak(): void {
     if (!this.world) return;
+    if (this.crystals.length) {
+      this.camera.getWorldDirection(_v1);
+      for (const crystal of [...this.crystals]) {
+        const dx=crystal.x-this.camera.position.x,dy=crystal.y-this.camera.position.y,dz=crystal.z-this.camera.position.z;
+        const projection=dx*_v1.x+dy*_v1.y+dz*_v1.z;
+        const perp=Math.hypot(dx-_v1.x*projection,dy-_v1.y*projection,dz-_v1.z*projection);
+        if(projection>0&&projection<5.5&&perp<0.72){
+          this.scene.remove(crystal.mesh);this.crystals=this.crystals.filter(c=>c!==crystal);
+          this.explodeAt(crystal.x,crystal.y,crystal.z,6,28,true);return;
+        }
+      }
+    }
     if (this.targetEntityId) {
       this.attackEntity(this.targetEntityId);
       return;
