@@ -960,6 +960,33 @@ function drawTile(
       const item = name.startsWith('item_') ? ITEMS.find((entry) => entry.key === itemKey) : undefined;
       let seed = 0;
       for (let i = 0; i < itemKey.length; i++) seed = (seed * 31 + itemKey.charCodeAt(i)) | 0;
+      const cropMatch = !name.startsWith('item_') ? /^(wheat_crop|carrots|potatoes|beetroots)(?:_stage_(\\d))?$/.exec(name) : null;
+      if (cropMatch) {
+        const stage = Number(cropMatch[2] ?? 0);
+        const crop = cropMatch[1];
+        fillAll('rgba(0,0,0,0)');
+        const leaf = crop === 'wheat_crop' ? '#8d9d42' : crop === 'beetroots' ? '#4c873d' : '#4b8b36';
+        const light = crop === 'wheat_crop' ? '#c6b65b' : '#80ad4b';
+        const stemTop = 15 - stage * 2;
+        for (let y = stemTop; y < 16; y++) { px(7,y,leaf); px(8,y,light); }
+        const leafRows = Math.max(1, stage + 1);
+        for (let row = 0; row < leafRows; row++) {
+          const y = Math.max(3, 13 - row * 2);
+          for (let x = 4 - Math.min(2,row); x <= 6; x++) px(x,y + (6-x > 2 ? 1 : 0), row % 2 ? leaf : light);
+          for (let x = 9; x <= 12 + Math.min(2,row); x++) px(x,y + (x-9 > 2 ? 1 : 0), row % 2 ? light : leaf);
+        }
+        if (crop === 'wheat_crop') {
+          for (let x = 6; x <= 9; x++) for (let y = Math.max(1, 6-stage); y <= 8; y++) if ((x+y)%2===0) px(x,y,'#d8bd62');
+          if (stage === 4) { px(5,3,'#e3cb72'); px(10,2,'#e3cb72'); px(7,1,'#c7a84f'); }
+        } else if (crop === 'carrots' && stage >= 2) {
+          for (const [x,y] of [[6,11],[10,12],[8,13]]) { px(x,y,'#dc7b2d'); px(x,y+1,'#b95d25'); }
+        } else if (crop === 'potatoes' && stage >= 2) {
+          for (const [x,y] of [[6,12],[10,11],[8,14]]) { px(x,y,'#b79a62'); px(x+1,y,'#8f7449'); }
+        } else if (crop === 'beetroots' && stage >= 2) {
+          for (const [x,y] of [[6,12],[10,13]]) { px(x,y,'#a9434b'); px(x+1,y,'#7f3039'); }
+        }
+        break;
+      }
       const has = (...parts: string[]) => parts.some((part) => itemKey.includes(part));
       let palette: [string, string, string, string] = ['#777b7d', '#898d8f', '#a1a4a4', '#565b5e'];
       let style: 'stone' | 'soil' | 'wood' | 'brick' | 'ore' | 'crystal' | 'plant' | 'metal' = 'stone';
