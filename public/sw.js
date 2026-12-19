@@ -1,10 +1,16 @@
-const CACHE_NAME = 'unstablecraft-shell-v1';
-const APP_SHELL = ['/', '/manifest.webmanifest'];
+const CACHE_NAME = 'unstablecraft-shell-v2';
+const APP_BASE = new URL(self.registration.scope);
+const APP_SHELL_URL = new URL('./', APP_BASE).toString();
+const MANIFEST_URL = new URL('manifest.webmanifest', APP_BASE).toString();
+const STATIC_PREFIXES = [
+  new URL('assets/', APP_BASE).pathname,
+  new URL('src/assets/', APP_BASE).pathname,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll([APP_SHELL_URL, MANIFEST_URL]))
       .then(() => self.skipWaiting())
   );
 });
@@ -30,16 +36,17 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(APP_SHELL_URL, copy));
           }
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match('/')))
+        .catch(async () => (await caches.match(request)) || (await caches.match(APP_SHELL_URL))
+      )
     );
     return;
   }
 
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/src/assets/') || url.pathname === '/manifest.webmanifest') {
+  if (STATIC_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) || url.href === MANIFEST_URL) {
     event.respondWith(
       caches.match(request).then(async (cached) => {
         if (cached) return cached;
