@@ -258,6 +258,31 @@ test('expanded vanilla content has unique block ids, valid items, and complete r
 });
 
 
+test('entire block registry has valid atlas references, IDs, and drops', () => {
+  assert.equal(new Set(BLOCKS.map((block) => block.id)).size, BLOCKS.length);
+  assert.equal(new Set(BLOCKS.map((block) => block.key)).size, BLOCKS.length);
+  for (const block of BLOCKS) {
+    assert.ok(Number.isInteger(block.id) && block.id >= 0 && block.id <= 255, `invalid block ID: ${block.key}`);
+    for (const face of ['top', 'bottom', 'side'] as const) {
+      const tile = block.textures[face];
+      if (tile !== 'air') assert.ok(TILE_NAMES.includes(tile), `missing ${face} atlas tile ${tile} for ${block.key}`);
+    }
+    if (block.drop) assert.ok(ITEM_BY_KEY[block.drop], `unknown drop ${block.drop} for ${block.key}`);
+  }
+});
+
+test('all recipes have positive quantities and valid station types', () => {
+  const stations = new Set(['hand', 'crafting_table', 'furnace', 'smithing_table']);
+  for (const recipe of RECIPES) {
+    assert.ok(recipe.result.count > 0, `invalid output count for ${recipe.id}`);
+    assert.ok(stations.has(recipe.station), `invalid station for ${recipe.id}`);
+    assert.ok(recipe.ingredients.length > 0, `recipe has no ingredients: ${recipe.id}`);
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(Number.isInteger(ingredient.count) && ingredient.count > 0, `invalid ingredient count in ${recipe.id}`);
+    }
+  }
+});
+
 test('expanded blocks use dedicated atlas textures and valid drops', () => {
   const keys = [
     'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice',
