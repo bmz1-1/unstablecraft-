@@ -239,6 +239,9 @@ export interface EntityData {
   wanderTimer: number;
   wanderYaw: number;
   breedCooldown?: number;
+  loveTimer?: number;
+  isBaby?: boolean;
+  babyGrowTimer?: number;
   eggTimer?: number;
   customName?: string;
   tamed?: boolean;
