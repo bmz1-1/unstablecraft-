@@ -69,6 +69,7 @@ interface ChunkRecord {
   opaqueMesh: THREE.Mesh | null;
   cutoutMesh: THREE.Mesh | null;
   waterMesh: THREE.Mesh | null;
+  lavaMesh: THREE.Mesh | null;
 }
 
 interface Particle {
@@ -146,6 +147,7 @@ export class VoxelEngine {
   private opaqueMat!: THREE.MeshLambertMaterial;
   private cutoutMat!: THREE.MeshLambertMaterial;
   private waterMat!: THREE.MeshLambertMaterial;
+  private lavaMat!: THREE.MeshLambertMaterial;
 
   private cloudsGroup = new THREE.Group();
   private selectionBox: THREE.LineSegments;
@@ -453,6 +455,14 @@ export class VoxelEngine {
         depthWrite: false,
         side: THREE.DoubleSide,
       });
+      this.lavaMat = new THREE.MeshLambertMaterial({
+        map: tex,
+        color: '#f4a044',
+        emissive: '#c74712',
+        emissiveIntensity: 0.48,
+        vertexColors: true,
+        side: THREE.DoubleSide,
+      });
     } else {
       this.opaqueMat.map = tex;
       this.opaqueMat.needsUpdate = true;
@@ -460,6 +470,8 @@ export class VoxelEngine {
       this.cutoutMat.needsUpdate = true;
       this.waterMat.map = tex;
       this.waterMat.needsUpdate = true;
+      this.lavaMat.map = tex;
+      this.lavaMat.needsUpdate = true;
     }
 
     this.callbacks.onAtlasReady(this.atlas.tileDataUrls);
@@ -746,6 +758,10 @@ export class VoxelEngine {
         this.scene.remove(ch.waterMesh);
         ch.waterMesh.geometry.dispose();
       }
+      if (ch.lavaMesh) {
+        this.scene.remove(ch.lavaMesh);
+        ch.lavaMesh.geometry.dispose();
+      }
     }
     this.chunks.clear();
     this.dirtyChunks.clear();
@@ -793,7 +809,7 @@ export class VoxelEngine {
       }
     }
 
-    const rec: ChunkRecord = { cx, cz, data, opaqueMesh: null, cutoutMesh: null, waterMesh: null };
+    const rec: ChunkRecord = { cx, cz, data, opaqueMesh: null, cutoutMesh: null, waterMesh: null, lavaMesh: null };
     this.chunks.set(key, rec);
     this.dirtyChunks.add(key);
     if (markNeighbors) {
@@ -887,6 +903,18 @@ export class VoxelEngine {
         m.renderOrder = 2;
         this.scene.add(m);
         ch.waterMesh = m;
+      }
+
+      if (ch.lavaMesh) {
+        this.scene.remove(ch.lavaMesh);
+        ch.lavaMesh.geometry.dispose();
+        ch.lavaMesh = null;
+      }
+      if (geos.lava) {
+        const m = new THREE.Mesh(geos.lava, this.lavaMat);
+        m.renderOrder = 1;
+        this.scene.add(m);
+        ch.lavaMesh = m;
       }
 
       built++;
@@ -2367,6 +2395,7 @@ export class VoxelEngine {
         if (ch.opaqueMesh) { this.scene.remove(ch.opaqueMesh); ch.opaqueMesh.geometry.dispose(); }
         if (ch.cutoutMesh) { this.scene.remove(ch.cutoutMesh); ch.cutoutMesh.geometry.dispose(); }
         if (ch.waterMesh) { this.scene.remove(ch.waterMesh); ch.waterMesh.geometry.dispose(); }
+        if (ch.lavaMesh) { this.scene.remove(ch.lavaMesh); ch.lavaMesh.geometry.dispose(); }
         this.chunks.delete(k);
       }
     }
@@ -2795,6 +2824,7 @@ export class VoxelEngine {
     this.opaqueMat?.dispose();
     this.cutoutMat?.dispose();
     this.waterMat?.dispose();
+    this.lavaMat?.dispose();
     this.handSolidMat?.dispose();
     this.handTexMat?.dispose();
     this.renderer.dispose();
