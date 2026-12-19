@@ -28,7 +28,7 @@ import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
-import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
+import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
@@ -783,4 +783,50 @@ test('lower caves generate lava pockets and pointed dripstone deterministically'
   }
   assert.ok(foundLava, 'expected lower cave lava pockets');
   assert.ok(foundDripstone, 'expected pointed dripstone in caves');
+});
+
+
+test('expanded furnace progression smelts ores, food, and building materials', () => {
+  const expected: Record<string, string> = {
+    iron_ore: 'iron_ingot',
+    deepslate_iron_ore: 'iron_ingot',
+    copper_ore: 'copper_ingot',
+    deepslate_copper_ore: 'copper_ingot',
+    gold_ore: 'gold_ingot',
+    deepslate_gold_ore: 'gold_ingot',
+    nether_gold_ore: 'gold_ingot',
+    raw_beef: 'cooked_beef',
+    red_sand: 'glass',
+    clay_ball: 'brick',
+    clay: 'terracotta',
+    wet_sponge: 'sponge',
+    cactus: 'green_dye',
+    chorus_fruit: 'popped_chorus_fruit',
+    nether_quartz_ore: 'nether_quartz',
+    spruce_log: 'charcoal',
+    pale_oak_log: 'charcoal',
+  };
+  for (const [input, output] of Object.entries(expected)) {
+    const recipe = RECIPES.find((entry) => entry.station === 'furnace' && entry.ingredients[0]?.key === input);
+    assert.ok(recipe, `missing furnace recipe for ${input}`);
+    assert.equal(recipe.result.key, output);
+    assert.ok(ITEM_BY_KEY[output]);
+  }
+  assert.equal(RECIPES.find((recipe) => recipe.id === 'smelt_charcoal')?.result.key, 'charcoal');
+  assert.equal(SMELT_FUELS.charcoal, 16);
+  assert.equal(SMELT_FUELS.coal_block, 160);
+  assert.equal(SMELT_FUELS.pale_oak_log, 6);
+
+  let furnace: import('./types').FurnaceState = {
+    input: { key: 'iron_ore', count: 1 },
+    fuel: { key: 'oak_planks', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 0,
+  };
+  for (let index = 0; index < 20; index++) furnace = tickFurnace(furnace, 0.25);
+  assert.equal(furnace.input, null);
+  assert.equal(furnace.output?.key, 'iron_ingot');
+  assert.equal(furnace.output?.count, 1);
 });
