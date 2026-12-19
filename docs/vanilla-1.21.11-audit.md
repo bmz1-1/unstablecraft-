@@ -13,34 +13,34 @@ Compared the current `src/game/registry.ts`, `src/game/worldgen.ts`, `src/game/t
 - Recipes: https://github.com/PrismarineJS/minecraft-data/blob/master/data/pc/1.21.11/recipes.json
 - Official 1.21.11 release notes: https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11
 
-This is a **name-level parity audit**. A matching registry name does not prove the block/item has the correct model, texture, state variants, recipe shape, loot table, world-generation rules, or interaction behaviour. The expanded blocks have dedicated atlas slots and deterministic generated pixel textures; most use simplified full-cube geometry and do not yet implement every vanilla block state, partial shape, redstone behaviour, or interaction.
+This is a **name-level parity audit**. A matching registry name does not prove the block/item has the correct model, texture, state variants, recipe shape, loot table, world-generation rules, or interaction behaviour. Blocks have dedicated atlas slots; selected block families have custom geometry and textures, while many still use simplified geometry and do not implement every vanilla block state, redstone behaviour, or interaction. Fluid flow and block lighting are bounded approximations.
 
 ## Coverage summary
 
 | Area | Vanilla data | Unstablecraft | Matching vanilla names | Missing |
 |---|---:|---:|---:|---:|
-| Block definitions | 1166 | 1182 | 1166 | 0 |
-| Item definitions (excluding air) | 1504 | 1624 | 1229 | 275 |
-| Recipe definitions | 1679 | 136 | Not directly comparable by ID | See output coverage |
-| Unique craftable output names | 885 | 119 | 85 | 800 |
+| Block definitions | 1166 | 1205 | 1166 | 0 |
+| Item definitions (excluding air) | 1504 | 1623 | 1423 | 81 |
+| Recipe definitions | 1679 | 1460 | Not directly comparable by ID | See output coverage |
+| Unique craftable output names | 886 | 847 | 805 | 81 |
 
 Current Unstablecraft registry counts include custom content. Vanilla-name matches are therefore lower than the total local registry counts.
 
 ## Immediate findings
 
-1. The block registry now includes all 1166 vanilla block names represented by the audit's baseline list plus the previously matched entries, with 1182 total block definitions including custom blocks. Technical identifiers such as command/debug blocks and portal blocks are registered with simplified placeholder visuals; their special vanilla behaviours are not implemented.
-2. The item registry now exposes 1624 unique item keys, including 1229 matches from the audit's non-restricted vanilla item baseline. Added families include food, materials, spawn eggs, boats, records, maps, and utility items. Weapon, combat, armour, potion, and explosive-related gaps remain intentionally unimplemented.
-3. The local recipe registry has 136 entries and 119 unique output keys. The vanilla data contains 1679 recipe definitions and 885 unique craftable output names; 800 vanilla output names are not produced by the local recipes.
-4. Weapon/explosive-related missing item and recipe names are included in the aggregate counts above but intentionally not itemized in this report.
-5. No duplicate block keys, item keys, or recipe IDs were found in the current registry snapshot.
+1. The block registry includes all 1166 vanilla block names and has 1205 distinct block definitions, including internal fluid/crop/open-state entries and custom content. Name matches do not imply exact vanilla state, geometry, collision, or interaction parity.
+2. The item registry exposes 1623 distinct keys, including 1423 name matches from the 1504-item vanilla baseline. The remaining 81 names include unsupported or intentionally omitted categories and are not itemized here.
+3. The local recipe registry has 1460 definitions: 147 hand-authored entries plus 1313 additional safe Java 1.21.11 crafting recipes generated from the dataset. There are 847 distinct local output keys; 805 vanilla recipe output names are represented, while 81 vanilla output names remain missing.
+4. The generated recipe subset is restricted to safe building, decoration, food, material, and utility categories. It does not attempt to implement every recipe type, special station condition, smithing transformation, or cooking device.
+5. Weapon/explosive-related missing item and recipe names are included in the aggregate counts above but intentionally not itemized in this report. No duplicate block keys or recipe IDs were found by the current test suite.
 
 ## Acquisition and world-generation audit
 
-- World-generation source references 64 distinct block keys. This is not equivalent to complete vanilla world generation: the current generator still lacks most vanilla biomes, structures, dimensions, feature placement, ore distributions, and block-state variants.
+- World generation currently selects from 19 procedural biome types, with caves, geodes, ruined structures, cave lava pockets, pointed dripstone, and biome-specific vegetation. This is not complete vanilla world generation: many vanilla biomes, structures, dimensions, ore distributions, and feature-placement rules remain absent or simplified.
 - The engine contains 15 explicit item keys in mob-drop calls. Restricted combat/ammunition entries are not itemized here; the remaining drops include food, materials, and creature resources.
 - Most mob drops currently go straight into the player's inventory rather than becoming collectible world entities. Chicken eggs have now been changed to physical dropped world items; their position and stack count are saved in the world data and they can be collected when the player approaches.
 - Block breaking uses the block's configured drop, or the block's own item key when no special drop is configured. This is not a replacement for vanilla loot tables, silk-touch/fortune rules, tool-specific drop conditions, or structure/container loot.
-- The current recipe list is not a full recipe-book implementation. The missing-output list below identifies vanilla outputs that have no local recipe result; it does not cover all recipe variants, shaped patterns, furnace/blast-furnace/smoker/campfire recipes, smithing templates, or special crafting conditions.
+- The current recipe list is not a full recipe-book implementation. Most generated crafting recipes retain ingredient counts and a pattern hint, but exact ingredient-slot semantics and recipe conditions are simplified. Furnace coverage has been expanded, but blast-furnace, smoker, campfire, smithing-template and special crafting conditions are not fully implemented.
 
 ## 1.21.11-specific content gaps
 
