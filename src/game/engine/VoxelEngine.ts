@@ -1351,6 +1351,20 @@ export class VoxelEngine {
       }
     }
     for (const c of this.crystals) { c.phase += dt; c.mesh.position.y = c.y + Math.sin(c.phase * 2.2) * 0.12; c.mesh.rotation.y += dt * 0.8; }
+    this.fireTickTimer += dt;
+    if (this.fireTickTimer > 0.7) {
+      this.fireTickTimer = 0;
+      for (const ch of this.chunks.values()) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) for (let y = 1; y < CHUNK_HEIGHT - 1; y++) {
+        if (ch.data[chunkIndex(lx, y, lz)] !== BLOCK_BY_KEY.fire.id) continue;
+        const wx = ch.cx * CHUNK_SIZE + lx, wz = ch.cz * CHUNK_SIZE + lz;
+        if (!BLOCK_BY_ID[this.getBlockAt(wx, y - 1, wz)]?.flammable) { if (Math.random() < 0.16) this.setBlockAt(wx, y, wz, 0); continue; }
+        for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nx = wx + dx, nz = wz + dz, id = this.getBlockAt(nx, y, nz), nearby = BLOCK_BY_ID[id];
+          if (nearby?.key === 'tnt') this.primeTnt(nx, y, nz);
+          else if (nearby?.flammable && Math.random() < 0.08) this.setBlockAt(nx, y, nz, BLOCK_BY_KEY.fire.id);
+        }
+      }
+    }
   }
 
   private handleRightClickAction(): void {
@@ -1746,6 +1760,15 @@ export class VoxelEngine {
       }
 
       data.attackCooldown = Math.max(0, data.attackCooldown - dt);
+      if (data.kind === 'chicken') {
+        data.eggTimer = (data.eggTimer ?? 30) - dt;
+        if (data.eggTimer <= 0) {
+          addItemToPlayer(p, { key: 'egg', count: 1 });
+          data.eggTimer = 28 + Math.random() * 35;
+          this.callbacks.onInventoryChange();
+          this.emitParticles(data.x, data.y + 0.2, data.z, '#eee6d2', 4, 1.2);
+        }
+      }
 
       if (data.kind === 'hawk') {
         data.yaw += dt * 0.35;
@@ -1846,7 +1869,7 @@ export class VoxelEngine {
                 }
               }
             } else if (this.world.settings.mode === 'survival' && !this.smpSession?.spectator) {
-              this.damagePlayer(data.isMainCharacter ? 3 : 2);
+              this.damagePlayer(data.isMainCharacter ? 3 : 2, data.x, data.z);
             }
           }
         }
@@ -1887,8 +1910,15 @@ export class VoxelEngine {
     }
   }
 
-  private damagePlayer(rawDmg: number): void {
+  private damagePlayer(rawDmg: number, sourceX?: number, sourceZ?: number): void {
     if (!this.world || this.world.settings.mode !== 'survival') return;
+    const player = this.world.player, held = this.getHeldItem();
+    const dx = (sourceX ?? player.x) - player.x, dz = (sourceZ ?? player.z) - player.z;
+    if (this.mouseRight && held?.key === 'shield' && dx * Math.sin(player.yaw) + dz * Math.cos(player.yaw) > 0.35) {
+      player.hotbar[player.selectedSlot] = damageToolDurability(held);
+      this.callbacks.onInventoryChange(); this.sound.playChime();
+      this.emitParticles(player.x, player.y + 1, player.z, '#b7a17b', 5, 1.2); return;
+    }
     const armor = computeArmorPoints(this.world.player.armor);
     const mitigation = 1 - armor * 0.025;
     const dmg = Math.max(0.5, rawDmg * mitigation);
