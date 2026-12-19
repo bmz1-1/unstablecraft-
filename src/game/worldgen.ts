@@ -241,6 +241,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idRedMushroom = B('red_mushroom');
   const idPinkPetals = B('pink_petals');
   const idMangroveRoots = B('mangrove_roots');
+  const idVine = B('vine');
   const idCactus = B('cactus');
   const idTallGrass = B('tall_grass');
   const idFlowerRed = B('flower_red');
@@ -388,7 +389,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         const r = hash2D(wx, wz, opts.seed + 555);
 
         // Sugar cane naturally grows in short clusters beside water on sand or grass.
-        if (r > 0.95 && (biome === 'swamp' || biome === 'jungle' || biome === 'beach' || biome === 'plains' || biome === 'river')) {
+        if (r > 0.95 && (biome === 'swamp' || biome === 'mangrove_swamp' || biome === 'jungle' || biome === 'beach' || biome === 'plains' || biome === 'river')) {
           const adjacentWater = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => {
             const nx=lx+dx, nz=lz+dz;
             return nx>=0 && nx<CHUNK_SIZE && nz>=0 && nz<CHUNK_SIZE && data[chunkIndex(nx, h, nz)]===idWater;
@@ -399,10 +400,66 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             for(let cy=1;cy<=height;cy++) set(lx,h+cy,lz,idSugarCane);
           }
         }
-        if (biome === 'desert' && r > 0.965) {
+        if ((biome === 'desert' || biome === 'badlands') && r > 0.965) {
           const ch = 2 + (Math.floor(r * 100) % 2);
           for (let cy = 1; cy <= ch; cy++) set(lx, h + cy, lz, idCactus);
-        } else if ((biome === 'forest' && r > 0.915) || (biome === 'jungle' && r > 0.84) || (biome === 'swamp' && r > 0.965) || (biome === 'savanna' && r > 0.98) || (biome === 'plains' && r > 0.985)) {
+        } else if (biome === 'jungle' && r > 0.84) {
+          const trunkH = 7 + Math.floor(hash2D(wx, wz, opts.seed + 701) * 3);
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idJungleLog);
+          for (let dy = -1; dy <= 2; dy++) {
+            const rad = dy < 1 ? 2 : dy === 1 ? 2 : 1;
+            for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) === rad && Math.abs(dz) === rad && hash2D(wx + dx, wz + dz, opts.seed + dy + 702) > 0.42) continue;
+              if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) set(lx + dx, h + trunkH + dy, lz + dz, idJungleLeaves);
+            }
+          }
+          for (const [dx,dz] of [[-2,0],[2,0],[0,-2],[0,2]]) {
+            if (hash2D(wx + dx, wz + dz, opts.seed + 703) > 0.55) for (let vy = 1; vy <= 3; vy++) set(lx + dx, h + trunkH - vy, lz + dz, idVine);
+          }
+        } else if (biome === 'mangrove_swamp' && r > 0.88) {
+          const trunkH = 5 + Math.floor(hash2D(wx, wz, opts.seed + 704) * 2);
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idMangroveLog);
+          for (const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+            set(lx + dx, h + 1, lz + dz, idMangroveRoots);
+            if (hash2D(wx + dx, wz + dz, opts.seed + 705) > 0.4) set(lx + dx, h + 2, lz + dz, idMangroveRoots);
+          }
+          for (let dy = -1; dy <= 1; dy++) {
+            const rad = dy === 0 ? 2 : 1;
+            for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
+              if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) set(lx + dx, h + trunkH + dy, lz + dz, idMangroveLeaves);
+            }
+          }
+        } else if (biome === 'cherry_grove' && r > 0.90) {
+          const trunkH = 5 + Math.floor(hash2D(wx, wz, opts.seed + 706) * 2);
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idCherryLog);
+          for (let dy = -1; dy <= 2; dy++) {
+            const rad = dy >= 1 ? 2 : 1;
+            for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) === rad && Math.abs(dz) === rad && hash2D(wx + dx, wz + dz, opts.seed + dy + 707) > 0.45) continue;
+              if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) set(lx + dx, h + trunkH + dy, lz + dz, idCherryLeaves);
+            }
+          }
+        } else if (biome === 'dark_forest' && r > 0.89) {
+          const trunkH = 6;
+          for (let ty = 1; ty <= trunkH; ty++) {
+            set(lx, h + ty, lz, idDarkOakLog);
+            if (ty <= trunkH - 1) set(lx + 1, h + ty, lz, idDarkOakLog);
+          }
+          for (let dy = -1; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+            if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && hash2D(wx + dx, wz + dz, opts.seed + dy + 708) > 0.42) continue;
+            if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) set(lx + dx, h + trunkH + dy, lz + dz, idDarkOakLeaves);
+          }
+        } else if (biome === 'savanna' && r > 0.92) {
+          const trunkH = 5;
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idAcaciaLog);
+          for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+            if (Math.abs(dx) + Math.abs(dz) > 3) continue;
+            if (data[chunkIndex(lx + dx, h + trunkH, lz + dz)] === 0) set(lx + dx, h + trunkH, lz + dz, idAcaciaLeaves);
+            if (Math.abs(dx) + Math.abs(dz) <= 1 && data[chunkIndex(lx + dx, h + trunkH + 1, lz + dz)] === 0) set(lx + dx, h + trunkH + 1, lz + dz, idAcaciaLeaves);
+          }
+        } else if (biome === 'mushroom_fields' && r > 0.78) {
+          set(lx, h + 1, lz, hash2D(wx, wz, opts.seed + 709) > 0.5 ? idRedMushroom : idBrownMushroom);
+        } else if ((biome === 'forest' && r > 0.915) || (biome === 'swamp' && r > 0.965) || (biome === 'plains' && r > 0.985)) {
           const isBirch = hash2D(wx, wz, opts.seed + 612) > 0.72;
           const trunkId = isBirch ? idBirchLog : idOakLog;
           const leavesId = isBirch ? idBirchLeaves : idOakLeaves;
@@ -434,9 +491,10 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             }
           }
           set(lx, h + trunkH + 2, lz, idSnow);
-        } else if ((biome === 'plains' || biome === 'forest' || biome === 'savanna' || biome === 'swamp' || biome === 'jungle') && data[chunkIndex(lx, h + 1, lz)] === 0) {
-          const grassChance = biome === 'jungle' ? 0.20 : biome === 'savanna' ? 0.035 : biome === 'swamp' ? 0.055 : 0.08;
-          if (r < grassChance) set(lx, h + 1, lz, idTallGrass);
+        } else if (['plains', 'forest', 'savanna', 'swamp', 'jungle', 'cherry_grove', 'meadow', 'mangrove_swamp', 'dark_forest'].includes(biome) && data[chunkIndex(lx, h + 1, lz)] === 0) {
+          const grassChance = biome === 'jungle' ? 0.20 : biome === 'savanna' ? 0.035 : biome === 'swamp' || biome === 'mangrove_swamp' ? 0.055 : 0.08;
+          if (biome === 'cherry_grove' && r < 0.12) set(lx, h + 1, lz, idPinkPetals);
+          else if (r < grassChance) set(lx, h + 1, lz, idTallGrass);
           else if (r < grassChance + 0.015 && biome !== 'savanna') set(lx, h + 1, lz, idFlowerRed);
           else if (r < grassChance + 0.03 && biome !== 'savanna') set(lx, h + 1, lz, idFlowerGold);
         }
