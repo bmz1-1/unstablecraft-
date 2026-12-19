@@ -244,6 +244,19 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
 
 const CAMPFIRE_INPUTS = new Set(SMOKER_INPUTS);
 
+const GRINDSTONE_REPAIRABLE = /^(wood|stone|iron|gold|diamond|netherite)_(pickaxe|shovel|hoe)$/;
+
+export function repairAtGrindstone(first: ItemStack | null, second: ItemStack | null): ItemStack | null {
+  if (!first || !second || first.key !== second.key || first.count !== 1 || second.count !== 1) return null;
+  if (!GRINDSTONE_REPAIRABLE.test(first.key) && !['shears', 'fishing_rod', 'flint_and_steel'].includes(first.key)) return null;
+  const definition = ITEM_BY_KEY[first.key];
+  if (!definition?.durability) return null;
+  const firstDurability = Math.max(0, Math.min(definition.durability, first.durability ?? definition.durability));
+  const secondDurability = Math.max(0, Math.min(definition.durability, second.durability ?? definition.durability));
+  const restored = Math.min(definition.durability, firstDurability + secondDurability + Math.floor(definition.durability * 0.05));
+  return { key: first.key, count: 1, durability: restored };
+}
+
 export function canCookOnCampfire(itemKey: string): boolean {
   return CAMPFIRE_INPUTS.has(itemKey);
 }
