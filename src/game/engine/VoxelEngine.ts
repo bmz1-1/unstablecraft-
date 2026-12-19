@@ -126,6 +126,8 @@ export class VoxelEngine {
   private ambientLight: THREE.AmbientLight;
   private sunLight: THREE.DirectionalLight;
   private hemiLight: THREE.HemisphereLight;
+  private blockLights: THREE.PointLight[] = [];
+  private blockLightTimer = 0;
   private sound = new SoundEngine();
 
   private skyColor = new THREE.Color('#78a9ff');
@@ -275,6 +277,15 @@ export class VoxelEngine {
     this.sunLight.shadow.bias = -0.0006;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
+
+    // Small pooled local lights make torches, lanterns and lava illuminate nearby blocks.
+    const localLightCount = this.isSoftwareGl ? 3 : 8;
+    for (let index = 0; index < localLightCount; index++) {
+      const light = new THREE.PointLight('#ffc078', 0, 10, 2);
+      light.castShadow = false;
+      this.blockLights.push(light);
+      this.scene.add(light);
+    }
 
     this.camera = new THREE.PerspectiveCamera(
       settings.fov,
@@ -2374,6 +2385,70 @@ export class VoxelEngine {
     }
   }
 
+  private updateBlockLights(dt: number): void {
+    if (!this.world) {
+      this.blockLights.forEach((light) => { light.intensity = 0; });
+      return;
+    }
+    if (this.activeMode !== 'playing') {
+      if (this.activeMode !== 'paused') this.blockLights.forEach((light) => { light.intensity = 0; });
+      return;
+    }
+    this.blockLightTimer += dt;
+    if (this.blockLightTimer < 0.24) return;
+    this.blockLightTimer = 0;
+
+    const player = this.world.player;
+    const minX = Math.floor(player.x) - 11, maxX = Math.floor(player.x) + 11;
+    const minZ = Math.floor(player.z) - 11, maxZ = Math.floor(player.z) + 11;
+    const minY = Math.max(1, Math.floor(player.y) - 8);
+    const maxY = Math.min(CHUNK_HEIGHT - 2, Math.floor(player.y) + 8);
+    const sources: { x: number; y: number; z: number; level: number; distance: number; key: string }[] = [];
+
+    for (const chunk of this.chunks.values()) {
+      const baseX = chunk.cx * CHUNK_SIZE, baseZ = chunk.cz * CHUNK_SIZE;
+      if (baseX > maxX || baseX + CHUNK_SIZE - 1 < minX || baseZ > maxZ || baseZ + CHUNK_SIZE - 1 < minZ) continue;
+      const fromX = Math.max(0, minX - baseX), toX = Math.min(CHUNK_SIZE - 1, maxX - baseX);
+      const fromZ = Math.max(0, minZ - baseZ), toZ = Math.min(CHUNK_SIZE - 1, maxZ - baseZ);
+      for (let y = minY; y <= maxY; y++) {
+        for (let z = fromZ; z <= toZ; z++) {
+          for (let x = fromX; x <= toX; x++) {
+            const id = chunk.data[chunkIndex(x, y, z)];
+            if (id === 0) continue;
+            const def = BLOCK_BY_ID[id];
+            const level = def?.emissive ?? 0;
+            if (!def || level < 6) continue;
+            const wx = baseX + x, wz = baseZ + z;
+            const dx = wx + 0.5 - player.x, dy = y + 0.5 - (player.y + 1), dz = wz + 0.5 - player.z;
+            const distance = dx * dx + dy * dy + dz * dz;
+            if (distance > 144) continue;
+            sources.push({ x: wx + 0.5, y: y + 0.5, z: wz + 0.5, level, distance, key: def.key });
+          }
+        }
+      }
+    }
+
+    sources.sort((a, b) => a.distance - b.distance);
+    for (let index = 0; index < this.blockLights.length; index++) {
+      const light = this.blockLights[index];
+      const source = sources[index];
+      if (!source) {
+        light.intensity = 0;
+        continue;
+      }
+      const key = source.key;
+      const color = key.includes('soul') ? '#79bfff'
+        : key.includes('amethyst') ? '#bd8cff'
+        : key === 'lava' || key.startsWith('lava_flow_') || key === 'magma_block' || key === 'fire' ? '#ff7a32'
+        : key === 'glow_lichen' || key === 'sea_lantern' ? '#a9f4dd'
+        : '#ffd39a';
+      light.color.set(color);
+      light.position.set(source.x, source.y, source.z);
+      light.distance = 4.5 + source.level * 0.48;
+      light.intensity = 0.35 + (source.level / 15) * 2.1;
+    }
+  }
+
   private updatePlayer(dt: number): void {
     if (!this.world) return;
     const p = this.world.player;
@@ -2722,6 +2797,8 @@ export class VoxelEngine {
         }
       }
 
+      this.updateBlockLights(dt);
+
       if (!this.contextLost) {
         this.renderer.render(this.scene, this.camera);
       }
@@ -2898,6 +2975,8 @@ export class VoxelEngine {
     document.removeEventListener('pointerlockchange', this.onPointerLockChange);
 
     this.clearWorld();
+    this.blockLights.forEach((light) => this.scene.remove(light));
+    this.blockLights = [];
     this.handToolGroup.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.geometry.dispose();
