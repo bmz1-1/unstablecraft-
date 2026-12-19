@@ -43,7 +43,7 @@ export const SingleplayerPanel: React.FC<{
       <div className="flex items-center justify-between gap-4 border-b border-[#2c343a] pb-4">
         <div>
           <h2 className="font-display font-bold text-2xl text-[#f2efe9]">Singleplayer Worlds</h2>
-          <p className="text-sm text-[#9aa5ac]">Saved persistently in your browser via IndexedDB.</p>
+          <p className="text-sm text-[#9aa5ac]">Saved in your browser with IndexedDB and a localStorage fallback.</p>
         </div>
         <button
           type="button"
