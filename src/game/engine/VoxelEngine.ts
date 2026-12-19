@@ -74,7 +74,7 @@ interface Particle {
 export interface EngineCallbacks {
   onHudUpdate: (snap: PlayerHudSnapshot) => void;
   onInventoryChange: () => void;
-  onInteractBlock: (kind: 'crafting_table' | 'furnace' | 'chest' | 'anvil', x: number, y: number, z: number) => void;
+  onInteractBlock: (kind: 'crafting_table' | 'furnace' | 'chest' | 'anvil' | 'smithing_table', x: number, y: number, z: number) => void;
   onOpenTrade: (entityId: string) => void;
   onPlayerDeath: () => void;
   onChatLog: (msg: string, tone?: 'info' | 'warn' | 'combat') => void;
