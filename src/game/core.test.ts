@@ -1606,6 +1606,24 @@ test('Nether and End spawn areas contain return portals', () => {
 });
 
 
+test('remaining Java 1.21.11 item IDs are registered and can be stored in inventory', () => {
+  const keys = [
+    'tnt_minecart', 'wooden_sword', 'copper_sword', 'golden_sword',
+    'fire_charge', 'firework_star', 'splash_potion', 'tipped_arrow',
+    'lingering_potion', 'wooden_spear', 'stone_spear', 'copper_spear',
+    'iron_spear', 'golden_spear', 'diamond_spear', 'netherite_spear',
+  ];
+  const player = createInitialPlayer('survival');
+  for (const key of keys) {
+    const def = ITEM_BY_KEY[key];
+    assert.ok(def, `missing item definition: ${key}`);
+    assert.ok(def.name.length > 0);
+    assert.ok(def.maxStack > 0);
+    assert.equal(addItemToPlayer(player, { key, count: 1 }), 0, `could not add ${key}`);
+    assert.equal(countItemInPlayer(player, key), 1, `${key} was not stored in inventory`);
+  }
+});
+
 test('safe Java 1.21.11 missing items are registered, craftable, and equip as armour', () => {
   const armourKeys = [
     'copper_helmet', 'copper_chestplate', 'copper_leggings', 'copper_boots',
