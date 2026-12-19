@@ -85,6 +85,29 @@ test('inventory stacking, crafting, smelting, armor, and durability work correct
   assert.equal(almostBroken, null);
 });
 
+test('crafting is transactional when the inventory has no output space', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
+  p.inventory = new Array(27).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
+  p.hotbar[0] = { key: 'oak_log', count: 64 };
+
+  const before = JSON.stringify({ hotbar: p.hotbar, inventory: p.inventory });
+  assert.equal(canCraftRecipe(p, 'oak_planks', false), true);
+  assert.equal(craftRecipe(p, 'oak_planks', false), false);
+  assert.equal(JSON.stringify({ hotbar: p.hotbar, inventory: p.inventory }), before);
+});
+
+test('crafting succeeds when ingredients free a slot for the result', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
+  p.inventory = new Array(27).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
+  p.hotbar[0] = { key: 'oak_log', count: 1 };
+
+  assert.equal(craftRecipe(p, 'oak_planks', false), true);
+  assert.equal(p.hotbar[0]?.key, 'oak_planks');
+  assert.equal(p.hotbar[0]?.count, 4);
+});
+
 test('physics collision stops player on floor and DDA raycast hits target block', () => {
   const isSolid = (_x: number, y: number, _z: number) => y <= 10;
   const body = { x: 0.5, y: 12.0, z: 0.5, vx: 0, vy: 0, vz: 0, onGround: false };
