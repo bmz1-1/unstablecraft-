@@ -274,26 +274,74 @@ export async function exportBackupJson(): Promise<string> {
   );
 }
 
-export async function importBackupJson(json: string): Promise<{ worldsImported: number; kitsImported: number }> {
-  const data = JSON.parse(json);
-  if (data.settings) saveSettings({ ...DEFAULT_SETTINGS, ...data.settings });
+export interface BackupImportResult {
+  worldsImported: number;
+  kitsImported: number;
+  worldsSkipped: number;
+  kitsSkipped: number;
+}
+
+function isRecord(value: unknown): value is Record<string, any> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isRestorableWorld(value: unknown): value is SavedWorldData {
+  if (!isRecord(value) || !isRecord(value.settings) || !isRecord(value.player)) return false;
+  const settings = value.settings;
+  const player = value.player;
+  return typeof settings.id === 'string' && settings.id.length > 0 &&
+    typeof settings.name === 'string' && typeof settings.seed === 'string' &&
+    ['survival', 'creative', 'spectator'].includes(settings.mode) &&
+    Array.isArray(player.hotbar) && player.hotbar.length === 9 &&
+    Array.isArray(player.inventory) && player.inventory.length === 27 &&
+    isRecord(player.armor) && isRecord(value.modifications) &&
+    isRecord(value.chests) && isRecord(value.furnaces);
+}
+
+function isRestorableKit(value: unknown): value is CustomKit {
+  return isRecord(value) && typeof value.id === 'string' && value.id.length > 0 &&
+    typeof value.name === 'string' && Array.isArray(value.items) && isRecord(value.armor);
+}
+
+export async function importBackupJson(json: string): Promise<BackupImportResult> {
+  const data: unknown = JSON.parse(json);
+  if (!isRecord(data) || data.app !== 'UNSTABLECRAFT' || data.backupVersion !== 1) {
+    throw new Error('Unsupported or invalid Unstablecraft backup.');
+  }
+
+  if (data.settings !== undefined) {
+    if (!isRecord(data.settings)) throw new Error('Backup settings are invalid.');
+    saveSettings({
+      ...DEFAULT_SETTINGS,
+      ...data.settings,
+      keyBindings: { ...DEFAULT_SETTINGS.keyBindings, ...(isRecord(data.settings.keyBindings) ? data.settings.keyBindings : {}) },
+    });
+  }
+
+  const worlds = Array.isArray(data.worlds) ? data.worlds : [];
+  const kits = Array.isArray(data.kits) ? data.kits : [];
   let worldsImported = 0;
   let kitsImported = 0;
-  if (Array.isArray(data.worlds)) {
-    for (const w of data.worlds) {
-      if (w?.settings?.id && w?.player) {
-        await saveWorld(w);
-        worldsImported++;
-      }
+  let worldsSkipped = 0;
+  let kitsSkipped = 0;
+
+  for (const world of worlds) {
+    if (!isRestorableWorld(world)) {
+      worldsSkipped++;
+      continue;
     }
+    await saveWorld(world);
+    worldsImported++;
   }
-  if (Array.isArray(data.kits)) {
-    for (const k of data.kits) {
-      if (k?.id && k?.name) {
-        await saveKit(k);
-        kitsImported++;
-      }
+
+  for (const kit of kits) {
+    if (!isRestorableKit(kit)) {
+      kitsSkipped++;
+      continue;
     }
+    await saveKit(kit);
+    kitsImported++;
   }
-  return { worldsImported, kitsImported };
+
+  return { worldsImported, kitsImported, worldsSkipped, kitsSkipped };
 }
