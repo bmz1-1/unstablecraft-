@@ -171,7 +171,7 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
     return next;
   }
 
-  // Consume fuel if needed
+  // Consume only the portion of this tick for which fuel was actually burning.
   if (next.fuelLeft <= 0 && next.fuel) {
     const burn = SMELT_FUELS[next.fuel.key] ?? 0;
     if (burn > 0) {
@@ -182,9 +182,10 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
     }
   }
 
-  if (next.fuelLeft > 0) {
-    next.fuelLeft = Math.max(0, next.fuelLeft - dt);
-    next.progress += dt / (recipe.cookTime ?? 3);
+  const burnTime = Math.min(dt, Math.max(0, next.fuelLeft));
+  if (burnTime > 0) {
+    next.fuelLeft = Math.max(0, next.fuelLeft - burnTime);
+    next.progress += burnTime / (recipe.cookTime ?? 3);
     if (next.progress >= 1) {
       next.progress = 0;
       if (next.input.count <= 1) next.input = null;
