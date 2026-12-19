@@ -120,6 +120,14 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key === 'campfire' || key === 'soul_campfire') {
+    // Low crossed log frame with a raised ember bed; leaves the top open for the flame texture.
+    emitCuboid(b,x,y,z,0.12,0,0.36,0.88,0.16,0.64,uv);
+    emitCuboid(b,x,y,z,0.36,0,0.12,0.64,0.16,0.88,uv);
+    emitCuboid(b,x,y,z,0.25,0.14,0.25,0.75,0.31,0.75,uv);
+    emitCuboid(b,x,y,z,0.39,0.31,0.39,0.61,0.4375,0.61,uv);
+    return true;
+  }
   if (key === 'redstone_wire') {
     emitCuboid(b, x, y, z, 0.0625, 0.002, 0.0625, 0.9375, 0.035, 0.9375, uv);
     return true;
@@ -223,6 +231,7 @@ export function getBlockRenderHeight(blockKey: string): number {
 
 /** Approximate collision height for common partial blocks. Zero means non-blocking. */
 export function getBlockCollisionHeight(blockKey: string): number {
+  if (blockKey === 'campfire' || blockKey === 'soul_campfire') return 0.4375;
   if (blockKey === 'ladder' || blockKey.endsWith('_ladder')) return 0;
   if (blockKey.endsWith('_slab') || blockKey === 'stone_slab' || blockKey === 'smooth_stone_slab') return 0.5;
   if (blockKey.endsWith('_pressure_plate') || blockKey.endsWith('_carpet') || blockKey === 'moss_carpet' || blockKey === 'pale_moss_carpet') return 0.0625;
