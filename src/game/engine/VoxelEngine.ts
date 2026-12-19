@@ -1322,7 +1322,37 @@ export class VoxelEngine {
       return;
     }
 
-    // 5. Place block
+    // 5. Farming: hoes till suitable soil and seeds plant on farmland.
+    if (this.targetHit && def.toolKind === 'hoe') {
+      const { x, y, z } = this.targetHit;
+      const soilId = this.getBlockAt(x, y, z);
+      const spaceId = this.getBlockAt(x, y + 1, z);
+      const soilKey = BLOCK_BY_ID[soilId]?.key;
+      if (spaceId === 0 && ['grass_block', 'dirt', 'coarse_dirt', 'podzol'].includes(soilKey || '')) {
+        this.setBlockAt(x, y, z, BLOCK_BY_KEY.farmland.id);
+        if (this.world.settings.mode === 'survival') {
+          const slot = p.selectedSlot;
+          p.hotbar[slot] = damageToolDurability(held);
+        }
+        this.sound.playBlockPlace('grass');
+        this.swingTimer = 0.2;
+        this.callbacks.onInventoryChange();
+        return;
+      }
+    }
+
+    if (this.targetHit && held.key === 'wheat_seeds') {
+      const { x, y, z } = this.targetHit;
+      if (BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key === 'farmland' && this.getBlockAt(x, y + 1, z) === 0) {
+        this.setBlockAt(x, y + 1, z, BLOCK_BY_KEY.wheat_crop.id);
+        this.sound.playBlockPlace('foliage');
+        this.swingTimer = 0.2;
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+        return;
+      }
+    }
+
+    // 6. Place block
     if (def.blockId && this.targetHit) {
       const px = this.targetHit.x + this.targetHit.nx;
       const py = this.targetHit.y + this.targetHit.ny;
