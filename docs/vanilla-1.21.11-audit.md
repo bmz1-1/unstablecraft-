@@ -50,10 +50,11 @@ The following working subsets were added after the coverage figures above were g
 - **Overworld:** the procedural biome catalogue now includes 33 variants, with terrain and vegetation rules for the added birch, flower, snowy, old-growth taiga, deep/frozen ocean, stony shore, and windswept variants.
 - **Fishing and aquatic life:** passive fish spawn in water-biome families; the fishing rod can cast at water, show a bobber and line, receive timed bites, and produce collectible catches.
 - **Animal behaviour:** cows and sheep graze grass into dirt; sheep regain wool after grazing; shears have durability and create physical wool drops.
+- **Farming:** bone meal advances wheat, carrots, potatoes, and beetroot; it also grows sugar cane up to three blocks and applies species-specific sapling tree plans when the complete tree can fit.
 - **Cooking stations:** smokers accept food and cook it twice as fast; blast furnaces accept ores/raw metals and smelt them twice as fast; campfires have four independent saved cooking slots, need no fuel, and cook food over 30 seconds.
 - **Safe redstone building automation:** levers, timed buttons, occupied pressure plates, decaying wire signals, lamps, and ordinary doors/trapdoors/fence gates are connected. This does not implement the full redstone component set, and explosive/combat blocks are not circuit outputs.
 
-These systems have focused regression coverage. At the latest verified checkpoint, all 74 core tests, TypeScript checking, and the production build passed.
+These systems have focused regression coverage. At the latest verified checkpoint, all 76 core tests, TypeScript checking, and the production build passed.
 
 ## 1.21.11-specific content gaps
 
