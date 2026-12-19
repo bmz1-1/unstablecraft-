@@ -120,6 +120,14 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key === 'nether_portal') {
+    emitCuboid(b, x, y, z, 0.02, 0.02, 0.44, 0.98, 0.98, 0.56, uv);
+    return true;
+  }
+  if (key === 'end_portal') {
+    emitCuboid(b, x, y, z, 0.02, 0.01, 0.02, 0.98, 0.045, 0.98, uv);
+    return true;
+  }
   if (key === 'composter' || key === 'composter_ready' || /^composter_level_\\d$/.test(key)) {
     const level = key === 'composter_ready' ? 8 : Number(key.match(/\\d$/)?.[0] ?? 0);
     // Open-topped wooden bin, with visible contents rising as compost is added.
