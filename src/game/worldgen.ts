@@ -5,7 +5,7 @@ export const CHUNK_SIZE = 16;
 export const CHUNK_HEIGHT = 64;
 export const SEA_LEVEL = 22;
 
-export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle';
+export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle' | 'cherry_grove' | 'meadow' | 'badlands' | 'mangrove_swamp' | 'dark_forest' | 'mushroom_fields';
 
 export const BIOME_LABELS: Record<BiomeId, string> = {
   plains: 'Grasslands',
@@ -20,6 +20,12 @@ export const BIOME_LABELS: Record<BiomeId, string> = {
   savanna: 'Dry Savanna',
   swamp: 'Swamplands',
   jungle: 'Dense Jungle',
+  cherry_grove: 'Cherry Grove',
+  meadow: 'Mountain Meadow',
+  badlands: 'Eroded Badlands',
+  mangrove_swamp: 'Mangrove Swamp',
+  dark_forest: 'Dark Forest',
+  mushroom_fields: 'Mushroom Fields',
 };
 
 export function hashStringSeed(seedStr: string): number {
@@ -121,11 +127,18 @@ export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
   if (cont < 0.35) return 'beach';
   if (river < 0.022 && cont > 0.35 && cont < 0.65) return 'river';
   if (cont > 0.71) return 'mountains';
+  const rare = fbm2D(wx * 0.004, wz * 0.004, seed + 271, 2);
+  if (rare > 0.84 && cont > 0.36 && cont < 0.62 && moist > 0.55) return 'mushroom_fields';
   if (temp < 0.34) return 'snowy';
   if (temp < 0.43 && moist > 0.48) return 'taiga';
+  if (temp > 0.70 && moist < 0.29 && cont > 0.42) return 'badlands';
   if (temp > 0.66 && moist < 0.48) return 'desert';
   if (temp > 0.58 && moist < 0.34) return 'savanna';
+  if (moist > 0.78 && temp > 0.68) return 'mangrove_swamp';
   if (moist > 0.72 && temp > 0.45) return 'jungle';
+  if (cont > 0.55 && cont < 0.71 && temp > 0.43 && temp < 0.64 && moist > 0.48) return 'cherry_grove';
+  if (cont > 0.56 && cont < 0.71 && temp > 0.42 && temp < 0.62) return 'meadow';
+  if (moist > 0.66 && temp > 0.4 && temp < 0.68) return 'dark_forest';
   if (moist > 0.62 && temp < 0.68) return 'swamp';
   if (moist > 0.53) return 'forest';
   return 'plains';
@@ -140,8 +153,11 @@ export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld
 
   let h = 23 + (cont - 0.45) * 26 + (detail - 0.5) * 8;
   const biome = biomeOverride ?? getBiomeAt(wx, wz, seed);
-  if (biome === 'swamp') h -= 3.5;
+  if (biome === 'swamp' || biome === 'mangrove_swamp') h -= 3.5;
   if (biome === 'savanna') h += 1.5;
+  if (biome === 'meadow' || biome === 'cherry_grove') h += 2.0;
+  if (biome === 'badlands') h += (detail - 0.5) * 12 + 4;
+  if (biome === 'mushroom_fields') h += 1.5;
   if (cont < 0.34) {
     h -= (0.34 - cont) * 32;
   } else if (cont > 0.68) {
