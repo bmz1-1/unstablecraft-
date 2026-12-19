@@ -18,6 +18,7 @@ import {
   damageToolDurability,
   tickFurnace,
   transformHeldItem,
+  canHarvestBlock,
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -287,6 +288,19 @@ test('new block recipes craft their exact outputs with the correct ingredient co
     assert.equal(craftRecipe(p, id, true), true, `could not craft ${id}`);
     assert.equal(countItemInPlayer(p, recipe.result.key), recipe.result.count);
   }
+});
+
+test('ore drops respect pickaxe harvest tiers, including fast but weak gold tools', () => {
+  const diamondOre = BLOCK_BY_KEY.diamond_ore;
+  const ancientDebris = BLOCK_BY_KEY.ancient_debris;
+  const ironPick = { key: 'iron_pickaxe', count: 1 };
+  const diamondPick = { key: 'diamond_pickaxe', count: 1 };
+  const goldPick = { key: 'gold_pickaxe', count: 1 };
+  assert.equal(canHarvestBlock(diamondOre, null), false);
+  assert.equal(canHarvestBlock(diamondOre, ironPick), true);
+  assert.equal(canHarvestBlock(diamondOre, goldPick), false);
+  assert.equal(canHarvestBlock(ancientDebris, diamondPick), true);
+  assert.equal(canHarvestBlock(ancientDebris, ironPick), false);
 });
 
 test('raw metal blocks and cracked stone bricks smelt into their intended outputs', () => {
