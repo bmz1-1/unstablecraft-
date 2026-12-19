@@ -208,7 +208,8 @@ export const SettingsPanel: React.FC<{
   settings: GameSettings;
   onChange: (next: GameSettings) => void;
   onBackupNotice: (msg: string) => void;
-}> = ({ settings, onChange, onBackupNotice }) => {
+  onBackupRestored: () => Promise<void>;
+}> = ({ settings, onChange, onBackupNotice, onBackupRestored }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [rebinding, setRebinding] = useState<keyof GameSettings['keyBindings'] | null>(null);
 
@@ -224,7 +225,7 @@ export const SettingsPanel: React.FC<{
     a.href = url;
     a.download = `unstablecraft-backup-${Date.now()}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     onBackupNotice('Backup JSON exported.');
   };
 
@@ -234,9 +235,13 @@ export const SettingsPanel: React.FC<{
     try {
       const text = await file.text();
       const res = await importBackupJson(text);
-      onBackupNotice(`Restored ${res.worldsImported} worlds and ${res.kitsImported} kits.`);
-    } catch {
-      onBackupNotice('Invalid backup JSON file.');
+      await onBackupRestored();
+      const skipped = res.worldsSkipped + res.kitsSkipped;
+      onBackupNotice(`Restored ${res.worldsImported} worlds and ${res.kitsImported} kits.${skipped ? ` Skipped ${skipped} invalid entries.` : ''}`);
+    } catch (error) {
+      onBackupNotice(error instanceof Error ? error.message : 'Could not restore backup.');
+    } finally {
+      e.target.value = '';
     }
   };
 
