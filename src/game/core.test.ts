@@ -20,7 +20,7 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer } from './storage';
 import { getSmpEvent } from './smpData';
-import { BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY } from './registry';
+import { BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
 import { findQuickSwapSlot } from './inventory';
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
@@ -65,6 +65,45 @@ test('flat worlds keep a fixed surface and disable natural terrain features', ()
       assert.notEqual(chunk[(20 * CHUNK_SIZE + z) * CHUNK_SIZE + x], 0);
     }
   }
+});
+
+test('expanded tool tiers and armor sets are registered with crafting recipes', () => {
+  const newTools = [
+    'stone_shovel', 'stone_hoe', 'iron_shovel', 'iron_hoe',
+    'diamond_axe', 'diamond_shovel', 'diamond_hoe',
+    'gold_pickaxe', 'gold_axe', 'gold_shovel', 'gold_hoe',
+  ];
+  const newArmor = [
+    'gold_helmet', 'gold_chestplate', 'gold_leggings', 'gold_boots',
+    'leather_helmet', 'leather_chestplate', 'leather_leggings', 'leather_boots',
+    'diamond_helmet', 'diamond_leggings', 'diamond_boots',
+  ];
+
+  for (const key of [...newTools, ...newArmor]) {
+    assert.ok(ITEM_BY_KEY[key], `missing item definition: ${key}`);
+    assert.ok(RECIPES.some((recipe) => recipe.id === key), `missing recipe: ${key}`);
+  }
+  for (const recipe of RECIPES) {
+    assert.ok(ITEM_BY_KEY[recipe.result.key], `unknown recipe output: ${recipe.id}`);
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(ITEM_BY_KEY[ingredient.key], `unknown ingredient ${ingredient.key} in ${recipe.id}`);
+    }
+  }
+  assert.equal(new Set(RECIPES.map((recipe) => recipe.id)).size, RECIPES.length);
+});
+
+test('new tool and armor recipes can be crafted through the inventory system', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null);
+  p.inventory = new Array(27).fill(null);
+  addItemToPlayer(p, { key: 'cobblestone', count: 1 });
+  addItemToPlayer(p, { key: 'stick', count: 2 });
+  assert.equal(craftRecipe(p, 'stone_shovel', true), true);
+  assert.equal(countItemInPlayer(p, 'stone_shovel'), 1);
+
+  addItemToPlayer(p, { key: 'leather', count: 5 });
+  assert.equal(craftRecipe(p, 'leather_helmet', true), true);
+  assert.equal(countItemInPlayer(p, 'leather_helmet'), 1);
 });
 
 test('inventory stacking, crafting, smelting, armor, and durability work correctly', () => {
