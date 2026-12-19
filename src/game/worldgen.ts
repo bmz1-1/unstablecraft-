@@ -223,6 +223,24 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idBirchLeaves = B('birch_leaves');
   const idSpruceLog = B('spruce_log');
   const idSpruceLeaves = B('spruce_leaves');
+  const idJungleLog = B('jungle_log');
+  const idJungleLeaves = B('jungle_leaves');
+  const idAcaciaLog = B('acacia_log');
+  const idAcaciaLeaves = B('acacia_leaves');
+  const idMangroveLog = B('mangrove_log');
+  const idMangroveLeaves = B('mangrove_leaves');
+  const idCherryLog = B('cherry_log');
+  const idCherryLeaves = B('cherry_leaves');
+  const idDarkOakLog = B('dark_oak_log');
+  const idDarkOakLeaves = B('dark_oak_leaves');
+  const idRedSand = B('red_sand');
+  const idTerracotta = B('terracotta');
+  const idMud = B('mud');
+  const idMycelium = B('mycelium');
+  const idBrownMushroom = B('brown_mushroom');
+  const idRedMushroom = B('red_mushroom');
+  const idPinkPetals = B('pink_petals');
+  const idMangroveRoots = B('mangrove_roots');
   const idCactus = B('cactus');
   const idTallGrass = B('tall_grass');
   const idFlowerRed = B('flower_red');
@@ -275,8 +293,14 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
           if (y === h) {
             if (h < SEA_LEVEL) {
               set(lx, y, lz, biome === 'river' || biome === 'swamp' ? idClay : idGravel);
+            } else if (biome === 'mangrove_swamp') {
+              set(lx, y, lz, idMud);
             } else if (biome === 'swamp') {
               set(lx, y, lz, idClay);
+            } else if (biome === 'badlands') {
+              set(lx, y, lz, idRedSand);
+            } else if (biome === 'mushroom_fields') {
+              set(lx, y, lz, idMycelium);
             } else if (biome === 'desert' || biome === 'beach') {
               set(lx, y, lz, idSand);
             } else if (biome === 'snowy' || (biome === 'mountains' && h > 36)) {
@@ -287,7 +311,12 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               set(lx, y, lz, idGrass);
             }
           } else if (y > h - 4) {
-            if (biome === 'desert' || biome === 'beach') {
+            if (biome === 'badlands') {
+              const band = Math.floor((y + hash2D(wx, wz, opts.seed + 343) * 5) / 3) % 4;
+              set(lx, y, lz, band === 0 || band === 2 ? idTerracotta : idRedSand);
+            } else if (biome === 'mangrove_swamp') {
+              set(lx, y, lz, idMud);
+            } else if (biome === 'desert' || biome === 'beach') {
               set(lx, y, lz, y === h - 3 ? idSandstone : idSand);
             } else if (biome === 'mountains' && h > 32) {
               set(lx, y, lz, idStone);
