@@ -1,4 +1,4 @@
-import { BLOCK_BY_KEY } from './registry';
+import { BLOCK_BY_ID, BLOCK_BY_KEY } from './registry';
 import { SmpEvent } from './types';
 
 export const CHUNK_SIZE = 16;
@@ -403,11 +403,9 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
           const at = data[chunkIndex(lx, y, lz)];
           const below = data[chunkIndex(lx, y - 1, lz)];
           const above = data[chunkIndex(lx, y + 1, lz)];
-          const belowDef = BLOCK_BY_KEY.pointed_dripstone; // force registry access at generation start
-          void belowDef;
-          if (at !== 0 || above !== 0 || below === 0 || BLOCK_BY_KEY[BLOCK_BY_KEY.stone.key]?.id === below) continue;
-          const belowBlock = Object.values(BLOCK_BY_KEY).find((block) => block.id === below);
-          if (!belowBlock || belowBlock.liquid || belowBlock.cutout || hash2D(wx, wz, opts.seed + y * 17 + 2309) < 0.988) continue;
+          if (at !== 0 || above !== 0 || below === 0) continue;
+          const belowBlock = BLOCK_BY_ID[below];
+          if (!belowBlock?.solid || belowBlock.liquid || belowBlock.cutout || hash2D(wx, wz, opts.seed + y * 17 + 2309) < 0.988) continue;
           set(lx, y, lz, idPointedDripstone);
         }
       }
