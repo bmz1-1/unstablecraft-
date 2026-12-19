@@ -13,7 +13,7 @@ Compared the current `src/game/registry.ts`, `src/game/worldgen.ts`, `src/game/t
 - Recipes: https://github.com/PrismarineJS/minecraft-data/blob/master/data/pc/1.21.11/recipes.json
 - Official 1.21.11 release notes: https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11
 
-This is a **name-level parity audit**. A matching registry name does not prove the block/item has the correct model, texture, state variants, recipe shape, loot table, world-generation rules, or interaction behaviour.
+This is a **name-level parity audit**. A matching registry name does not prove the block/item has the correct model, texture, state variants, recipe shape, loot table, world-generation rules, or interaction behaviour. The 500 newly registered blocks have dedicated atlas slots and deterministic generated pixel textures; most currently use simplified full-cube geometry and do not yet implement every vanilla block state or interaction.
 
 ## Coverage summary
 
@@ -28,7 +28,7 @@ Current Unstablecraft registry counts include custom content. Vanilla-name match
 
 ## Immediate findings
 
-1. The current block registry covers 95 of 1166 vanilla block names. 1071 block names are absent.
+1. The current block registry covers 595 of 1166 vanilla block names. 571 block names remain absent. The expansion added 500 block definitions and matching placeable inventory entries.
 2. The current item registry covers 194 of 1504 vanilla item names. 1310 are absent.
 3. The local recipe registry has 136 entries and 119 unique output keys. The vanilla data contains 1679 recipe definitions and 885 unique craftable output names; 800 vanilla output names are not produced by the local recipes.
 4. Weapon/explosive-related missing item and recipe names are included in the aggregate counts above but intentionally not itemized in this report.
@@ -55,7 +55,7 @@ Weapon-related additions and mechanics are deliberately not itemized or specifie
 
 ## Missing vanilla block names
 
-All 1071 missing names from the 1.21.11 block dataset:
+The following list is the original pre-expansion gap snapshot (1071 names); after the 500-block expansion, 571 remain missing. This list is retained as the audit's baseline rather than a current missing-only list:
 
 ```text
 acacia_button, acacia_door, acacia_fence, acacia_fence_gate, acacia_hanging_sign, acacia_leaves, acacia_log, acacia_planks, acacia_pressure_plate, acacia_sapling
