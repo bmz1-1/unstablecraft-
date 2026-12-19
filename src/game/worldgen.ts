@@ -212,6 +212,11 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idFlowerRed = B('flower_red');
   const idFlowerGold = B('flower_gold');
   const idSugarCane = B('sugar_cane');
+  const idTuff = B('tuff');
+  const idCalcite = B('calcite');
+  const idAmethyst = B('amethyst_block');
+  const idBuddingAmethyst = B('budding_amethyst');
+  const idAmethystCluster = B('amethyst_cluster');
 
   const set = (lx: number, y: number, lz: number, id: number) => {
     if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 0 || y >= CHUNK_HEIGHT) return;
@@ -301,6 +306,26 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
           set(lx, y, lz, biome === 'snowy' && y === SEA_LEVEL ? idIce : idWater);
         }
       }
+    }
+  }
+
+  // Small underground amethyst geodes: tuff shell, calcite ring, crystal core.
+  if (opts.caves && !opts.flatWorld && hash2D(cx, cz, opts.seed + 2027) > 0.94) {
+    const gx = 5 + Math.floor(hash2D(cx, cz, opts.seed + 2028) * 6);
+    const gz = 5 + Math.floor(hash2D(cx, cz, opts.seed + 2029) * 6);
+    const gy = 11 + Math.floor(hash2D(cx, cz, opts.seed + 2030) * 12);
+    for (let dy = -5; dy <= 5; dy++) for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) {
+      const d = Math.sqrt(dx * dx + dy * dy * 1.15 + dz * dz);
+      if (d > 4.8) continue;
+      if (d > 4.05) set(gx + dx, gy + dy, gz + dz, idTuff);
+      else if (d > 3.25) set(gx + dx, gy + dy, gz + dz, idCalcite);
+      else if (d > 2.95) set(gx + dx, gy + dy, gz + dz, idAmethyst);
+      else set(gx + dx, gy + dy, gz + dz, 0);
+    }
+    for (const [dx,dy,dz] of [[3,0,0],[-3,0,0],[0,3,0],[0,-3,0],[0,0,3],[0,0,-3]] as [number,number,number][]) {
+      set(gx + dx, gy + dy, gz + dz, idBuddingAmethyst);
+      const ix = gx + Math.sign(dx) * 2, iy = gy + Math.sign(dy) * 2, iz = gz + Math.sign(dz) * 2;
+      if (hash2D(gx + dx, gz + dz, opts.seed + 2031) > 0.35) set(ix, iy, iz, idAmethystCluster);
     }
   }
 
