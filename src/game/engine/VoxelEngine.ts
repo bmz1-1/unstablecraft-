@@ -51,7 +51,7 @@ const _color = new THREE.Color();
 interface ChunkRecord {
   cx: number;
   cz: number;
-  data: Uint8Array;
+  data: Uint16Array;
   opaqueMesh: THREE.Mesh | null;
   cutoutMesh: THREE.Mesh | null;
   waterMesh: THREE.Mesh | null;
