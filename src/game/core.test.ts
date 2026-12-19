@@ -41,6 +41,7 @@ import { getSmpEvent } from './smpData';
 import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEMS, ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 import { calculateRedstoneNetwork, redstonePositionKey } from './redstone';
 import { addCompost, getCompostChance } from './composting';
+import { canSleepAtWorldTime, hasNearbyHostile } from './sleep';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
@@ -1391,4 +1392,28 @@ test('eighth successful compost level becomes ready for bone meal collection', (
   assert.equal(ITEM_BY_KEY.composter_level_1, undefined);
   assert.equal(ITEM_BY_KEY.composter_ready, undefined);
   assert.ok(ITEM_BY_KEY.bone_meal);
+});
+
+
+test('beds allow sleeping only in the configured night window', () => {
+  assert.equal(canSleepAtWorldTime(0), false);
+  assert.equal(canSleepAtWorldTime(6000), false);
+  assert.equal(canSleepAtWorldTime(12541), false);
+  assert.equal(canSleepAtWorldTime(12542), true);
+  assert.equal(canSleepAtWorldTime(18000), true);
+  assert.equal(canSleepAtWorldTime(23459), true);
+  assert.equal(canSleepAtWorldTime(23460), false);
+  assert.equal(canSleepAtWorldTime(25000), false);
+});
+
+test('only living nearby hostile creatures prevent bed sleep', () => {
+  const player = { x: 0, y: 64, z: 0 };
+  assert.equal(hasNearbyHostile(player, [
+    { x: 2, y: 64, z: 2, behavior: 'hostile', hp: 4 },
+  ]), true);
+  assert.equal(hasNearbyHostile(player, [
+    { x: 2, y: 64, z: 2, behavior: 'passive', hp: 4 },
+    { x: 2, y: 64, z: 2, behavior: 'hostile', hp: 0 },
+    { x: 20, y: 64, z: 20, behavior: 'hostile', hp: 4 },
+  ]), false);
 });
