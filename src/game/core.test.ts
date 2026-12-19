@@ -501,7 +501,7 @@ test('entire block registry has valid atlas references, IDs, and drops', () => {
 });
 
 test('all recipes have positive quantities and valid station types', () => {
-  const stations = new Set(['hand', 'crafting_table', 'furnace', 'smithing_table']);
+  const stations = new Set(['hand', 'crafting_table', 'furnace', 'smithing_table', 'stonecutter', 'loom', 'cartography_table']);
   for (const recipe of RECIPES) {
     assert.ok(recipe.result.count > 0, `invalid output count for ${recipe.id}`);
     assert.ok(stations.has(recipe.station), `invalid station for ${recipe.id}`);
