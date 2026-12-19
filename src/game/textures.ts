@@ -79,7 +79,7 @@ export interface AtlasData {
   tileDataUrls: Record<string, string>;
 }
 
-const TILE_NAMES = [
+export const TILE_NAMES = [
   'grass_top', 'grass_side', 'dirt', 'stone', 'cobblestone', 'bedrock', 'sand', 'sandstone_top',
   'sandstone_side', 'gravel', 'water', 'oak_log_side', 'oak_log_top', 'oak_planks', 'oak_leaves', 'birch_leaves', 'birch_log_side',
   'birch_log_top', 'birch_planks', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'spruce_planks', 'glass', 'coal_ore',
