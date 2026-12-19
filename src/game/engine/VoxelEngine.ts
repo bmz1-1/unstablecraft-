@@ -72,7 +72,7 @@ interface Particle {
 }
 
 type ProjectileKind = 'arrow' | 'trident' | 'egg' | 'wind_charge' | 'firework';
-interface GameProjectile { kind: ProjectileKind; mesh: THREE.Mesh; velocity: THREE.Vector3; age: number; damage: number; returning: boolean; }
+interface GameProjectile { kind: ProjectileKind; mesh: THREE.Mesh; velocity: THREE.Vector3; age: number; damage: number; returning: boolean; stack?: ItemStack; }
 interface PrimedTnt { x: number; y: number; z: number; fuse: number; mesh: THREE.Mesh; }
 interface CrystalObject { x: number; y: number; z: number; mesh: THREE.Group; phase: number; }
 
@@ -728,6 +728,13 @@ export class VoxelEngine {
     this.chunks.clear();
     this.dirtyChunks.clear();
     this.clearEntities();
+    for (const q of this.projectiles) { this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); }
+    this.projectiles = [];
+    for (const t of this.primedTnt) { this.scene.remove(t.mesh); (t.mesh.material as THREE.Material).dispose(); t.mesh.geometry.dispose(); }
+    this.primedTnt = [];
+    for (const c of this.crystals) { this.scene.remove(c.mesh); c.mesh.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); const m=o.material; if (Array.isArray(m)) m.forEach(v=>v.dispose()); else m.dispose(); } }); }
+    this.crystals = [];
+    this.fireTickTimer = 0;
   }
 
   private chunkKey(cx: number, cz: number): string {
@@ -1301,11 +1308,11 @@ export class VoxelEngine {
     if (!this.world) return;
     this.camera.getWorldDirection(_v1);
     const direction = _v1.clone().normalize();
-    const geo = kind === 'trident' ? new THREE.CylinderGeometry(0.035, 0.035, 0.95, 5) : new THREE.SphereGeometry(kind === 'egg' ? 0.11 : 0.14, 6, 5);
-    const color = kind === 'trident' ? '#83b7a8' : kind === 'wind_charge' ? '#eef5f5' : kind === 'egg' ? '#eee6d2' : '#b7a18a';
+    const geo = kind === 'trident' ? new THREE.CylinderGeometry(0.035, 0.035, 0.95, 5) : kind === 'arrow' ? new THREE.CylinderGeometry(0.025, 0.025, 0.62, 5) : kind === 'firework' ? new THREE.CylinderGeometry(0.075, 0.075, 0.34, 6) : new THREE.SphereGeometry(kind === 'egg' ? 0.11 : 0.14, 6, 5);
+    const color = kind === 'trident' ? '#83b7a8' : kind === 'wind_charge' ? '#f4f7f7' : kind === 'egg' ? '#eee6d2' : kind === 'firework' ? '#c75b48' : '#b7a18a';
     const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color }));
     mesh.position.copy(this.camera.position).addScaledVector(direction, 0.65);
-    if (kind === 'trident') mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+    if (kind === 'trident' || kind === 'arrow') mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
     this.scene.add(mesh);
     this.projectiles.push({ kind, mesh, velocity: direction.multiplyScalar(speed), age: 0, damage, returning: false });
   }
@@ -1353,7 +1360,7 @@ export class VoxelEngine {
       if (q.kind === 'trident' && q.returning) {
         const p = this.world.player, delta = new THREE.Vector3(p.x, p.y + 1, p.z).sub(q.mesh.position);
         if (delta.length() < 0.75) {
-          addItemToPlayer(p, { key: 'trident', count: 1, durability: ITEM_BY_KEY.trident?.durability }); this.callbacks.onInventoryChange();
+          addItemToPlayer(p, q.stack ?? { key: 'trident', count: 1, durability: ITEM_BY_KEY.trident?.durability }); this.callbacks.onInventoryChange();
           this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1); continue;
         }
         q.velocity.copy(delta.normalize().multiplyScalar(18));
@@ -1369,6 +1376,17 @@ export class VoxelEngine {
       let target: EntityData | null = null;
       for (const e of this.entities.values()) if (e.data.hp > 0 && e.data.koTimer <= 0 && q.mesh.position.distanceTo(new THREE.Vector3(e.data.x, e.data.y + 0.8, e.data.z)) < 0.58) { target = e.data; break; }
       if (target) {
+        const shield = this.getHeldItem();
+        const player = this.world.player;
+        const fromX = q.mesh.position.x - player.x, fromZ = q.mesh.position.z - player.z;
+        const fromLen = Math.max(0.001, Math.hypot(fromX, fromZ));
+        const shieldFacing = (fromX * Math.sin(player.yaw) + fromZ * Math.cos(player.yaw)) / fromLen;
+        if (q.kind !== 'egg' && this.mouseRight && shield?.key === 'shield' && shieldFacing < -0.35) {
+          player.hotbar[player.selectedSlot] = damageToolDurability(shield);
+          this.callbacks.onInventoryChange(); this.sound.playChime();
+          this.emitParticles(player.x, player.y + 1, player.z, '#b7a17b', 4, 1);
+          this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1); continue;
+        }
         if (q.kind === 'egg') {
           if (Math.random() < 0.125) this.spawnEntity({ kind: 'chicken', name: 'Chicken', behavior: 'passive', x: target.x, y: target.y + 0.2, z: target.z, hp: 4, maxHp: 4, isAi: true, color: '#eee9d9', accentColor: '#cda34b' });
         } else if (q.kind === 'arrow' || q.kind === 'trident') {
@@ -1377,6 +1395,7 @@ export class VoxelEngine {
         }
       }
       if (blockHit || target) {
+        if (q.kind === 'egg' && Math.random() < 0.125) this.spawnEntity({ kind: 'chicken', name: 'Chicken', behavior: 'passive', x: q.mesh.position.x, y: q.mesh.position.y, z: q.mesh.position.z, hp: 4, maxHp: 4, isAi: true, color: '#eee9d9', accentColor: '#cda34b' });
         if (q.kind === 'wind_charge') this.explodeAt(q.mesh.position.x, q.mesh.position.y, q.mesh.position.z, 4, 0, false);
         if (q.kind === 'firework') this.explodeAt(q.mesh.position.x, q.mesh.position.y, q.mesh.position.z, 2.5, 4, false);
         if (q.kind === 'trident' && !q.returning) { q.returning = true; continue; }
@@ -1471,16 +1490,21 @@ export class VoxelEngine {
       }
     }
     if (held.key === 'bow' || held.key === 'crossbow') {
+      const rocket = held.key === 'crossbow' && countItemInPlayer(p, 'firework_rocket') > 0;
       const ammo = countItemInPlayer(p, 'arrow') > 0 ? 'arrow' : countItemInPlayer(p, 'spectral_arrow') > 0 ? 'spectral_arrow' : null;
-      if (!ammo) { this.callbacks.onChatLog('You need arrows to fire.', 'warn'); return; }
-      if (this.world.settings.mode === 'survival') consumeItemFromPlayer(p, ammo, 1);
-      this.spawnProjectile('arrow', held.key === 'crossbow' ? 42 : 34, held.key === 'crossbow' ? 9 : 7);
+      if (!rocket && !ammo) { this.callbacks.onChatLog('You need arrows (or a firework rocket for a crossbow).', 'warn'); return; }
+      if (this.world.settings.mode === 'survival') consumeItemFromPlayer(p, rocket ? 'firework_rocket' : ammo!, 1);
+      this.spawnProjectile(rocket ? 'firework' : 'arrow', held.key === 'crossbow' ? 42 : 34, rocket ? 5 : held.key === 'crossbow' ? 9 : 7);
       if (this.world.settings.mode === 'survival') p.hotbar[p.selectedSlot] = damageToolDurability(held);
       this.callbacks.onInventoryChange(); return;
     }
+    if (held.key === 'firework_rocket') { this.spawnProjectile('firework', 24, 4); if (this.world.settings.mode === 'survival') this.consumeHeldOne(); return; }
     if (held.key === 'trident') {
-      if (this.world.settings.mode === 'survival') p.hotbar[p.selectedSlot] = null;
-      this.spawnProjectile('trident', 30, 9); this.callbacks.onInventoryChange(); return;
+      const thrown = { ...held, count: 1 };
+      if (this.world.settings.mode === 'survival') p.hotbar[p.selectedSlot] = held.count > 1 ? { ...held, count: held.count - 1 } : null;
+      this.spawnProjectile('trident', 30, 9);
+      this.projectiles[this.projectiles.length - 1].stack = thrown;
+      this.callbacks.onInventoryChange(); return;
     }
     if (held.key === 'egg') { this.spawnProjectile('egg', 18, 0); if (this.world.settings.mode === 'survival') this.consumeHeldOne(); return; }
     if (held.key === 'wind_charge') { this.spawnProjectile('wind_charge', 18, 0); if (this.world.settings.mode === 'survival') this.consumeHeldOne(); return; }
@@ -1954,7 +1978,9 @@ export class VoxelEngine {
     if (!this.world || this.world.settings.mode !== 'survival') return;
     const player = this.world.player, held = this.getHeldItem();
     const dx = (sourceX ?? player.x) - player.x, dz = (sourceZ ?? player.z) - player.z;
-    if (this.mouseRight && held?.key === 'shield' && dx * Math.sin(player.yaw) + dz * Math.cos(player.yaw) > 0.35) {
+    const sourceDistance = Math.hypot(dx, dz);
+    const facingDot = sourceDistance > 0.001 ? (dx * Math.sin(player.yaw) + dz * Math.cos(player.yaw)) / sourceDistance : -1;
+    if (this.mouseRight && held?.key === 'shield' && facingDot < -0.35) {
       player.hotbar[player.selectedSlot] = damageToolDurability(held);
       this.callbacks.onInventoryChange(); this.sound.playChime();
       this.emitParticles(player.x, player.y + 1, player.z, '#b7a17b', 5, 1.2); return;
