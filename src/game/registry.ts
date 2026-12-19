@@ -1897,7 +1897,7 @@ export const ITEMS: ItemDef[] = [
     color: blockColorMap[b.key] || '#888888',
   })),
   ...nonBlockItems.filter((item, index, items) =>
-    !BLOCKS.some((block) => block.key === item.key) &&
+    (!BLOCKS.some((block) => block.key === item.key) || item.key === 'wheat') &&
     items.findIndex((candidate) => candidate.key === item.key) === index
   ),
 
