@@ -26,6 +26,7 @@ import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
 import { getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
+import { choosePassiveWildlife } from './wildlife';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
 import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -993,4 +994,18 @@ test('partial building blocks emit non-cube geometry', () => {
   for (let index = 0; index < position.count; index++) maxY = Math.max(maxY, position.getY(index));
   assert.ok(maxY <= 1.063, `pressure plate height was ${maxY}`);
   geometry.opaque?.dispose();
+});
+
+
+test('passive wildlife spawn tables are biome-aware and deterministic', () => {
+  for (const biome of ['plains', 'forest', 'dark_forest', 'cherry_grove', 'meadow', 'savanna', 'jungle', 'swamp', 'mangrove_swamp', 'taiga', 'snowy'] as const) {
+    const first = choosePassiveWildlife(biome, 0.42);
+    const second = choosePassiveWildlife(biome, 0.42);
+    assert.ok(first, `expected passive wildlife in ${biome}`);
+    assert.deepEqual(first, second);
+    assert.ok(['cow', 'sheep', 'pig', 'chicken'].includes(first.kind));
+  }
+  assert.equal(choosePassiveWildlife('ocean', 0.5), null);
+  assert.equal(choosePassiveWildlife('badlands', 0.5), null);
+  assert.equal(choosePassiveWildlife('mushroom_fields', 0.5), null);
 });
