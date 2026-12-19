@@ -22,6 +22,7 @@ import { createInitialPlayer } from './storage';
 import { getSmpEvent } from './smpData';
 import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
 import { findQuickSwapSlot } from './inventory';
+import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
   const s1 = hashStringSeed('unstablecraft-alpha');
@@ -236,6 +237,25 @@ test('expanded vanilla content has unique block ids, valid items, and complete r
     for (const ingredient of recipe.ingredients) {
       assert.ok(ITEM_BY_KEY[ingredient.key], `unknown ingredient ${ingredient.key} in ${recipe.id}`);
     }
+  }
+});
+
+
+test('expanded blocks use dedicated atlas textures and valid drops', () => {
+  const keys = [
+    'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice',
+    'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block',
+    'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block',
+    'netherrack_bricks', 'end_rod_block', 'red_sand',
+  ];
+  assert.ok(TILE_NAMES.length <= ATLAS_COLS * ATLAS_ROWS, 'atlas capacity exceeded');
+  assert.equal(new Set(TILE_NAMES).size, TILE_NAMES.length, 'duplicate atlas tile');
+  for (const key of keys) {
+    const block = BLOCK_BY_KEY[key];
+    assert.ok(block, `missing block ${key}`);
+    assert.ok(TILE_NAMES.includes(block.textures.top), `missing top texture for ${key}: ${block.textures.top}`);
+    assert.ok(TILE_NAMES.includes(block.textures.side), `missing side texture for ${key}: ${block.textures.side}`);
+    assert.ok(block.drop && ITEM_BY_KEY[block.drop], `invalid drop for ${key}`);
   }
 });
 
