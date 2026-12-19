@@ -1262,6 +1262,51 @@ export class VoxelEngine {
     }
   }
 
+  private spawnProjectile(kind: ProjectileKind, speed: number, damage: number): void {
+    if (!this.world) return;
+    this.camera.getWorldDirection(_v1);
+    const direction = _v1.clone().normalize();
+    const geo = kind === 'trident' ? new THREE.CylinderGeometry(0.035, 0.035, 0.95, 5) : new THREE.SphereGeometry(kind === 'egg' ? 0.11 : 0.14, 6, 5);
+    const color = kind === 'trident' ? '#83b7a8' : kind === 'wind_charge' ? '#eef5f5' : kind === 'egg' ? '#eee6d2' : '#b7a18a';
+    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color }));
+    mesh.position.copy(this.camera.position).addScaledVector(direction, 0.65);
+    if (kind === 'trident') mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+    this.scene.add(mesh);
+    this.projectiles.push({ kind, mesh, velocity: direction.multiplyScalar(speed), age: 0, damage, returning: false });
+  }
+
+  private explodeAt(x: number, y: number, z: number, radius: number, damage: number, breakBlocks: boolean): void {
+    if (!this.world) return;
+    this.emitParticles(x, y, z, '#ffb14e', 34, 7);
+    this.emitParticles(x, y, z, '#d9d4ca', 20, 5);
+    this.sound.playHit(true);
+    for (const entry of this.entities.values()) {
+      const dx = entry.data.x - x, dy = entry.data.y + 0.8 - y, dz = entry.data.z - z, dist = Math.hypot(dx, dy, dz);
+      if (dist > radius || dist < 0.001) continue;
+      const force = 1 - dist / radius; entry.data.hp -= damage * force; entry.data.hitFlash = 0.18;
+      entry.data.vx += dx / dist * force * 7; entry.data.vy += force * 5; entry.data.vz += dz / dist * force * 7;
+      if (entry.data.hp <= 0) entry.data.koTimer = 0.55;
+    }
+    const p = this.world.player, pd = Math.hypot(p.x - x, p.y + 0.9 - y, p.z - z);
+    if (pd < radius && damage > 0) this.damagePlayer(damage * (1 - pd / radius), x, z);
+    if (breakBlocks) {
+      const bx = Math.floor(x), by = Math.floor(y), bz = Math.floor(z);
+      for (let ox = -Math.ceil(radius); ox <= Math.ceil(radius); ox++) for (let oy = -Math.ceil(radius); oy <= Math.ceil(radius); oy++) for (let oz = -Math.ceil(radius); oz <= Math.ceil(radius); oz++) {
+        if (Math.hypot(ox, oy, oz) > radius) continue;
+        const id = this.getBlockAt(bx + ox, by + oy, bz + oz), block = BLOCK_BY_ID[id];
+        if (id !== 0 && block && !['bedrock', 'obsidian', 'crying_obsidian'].includes(block.key)) this.setBlockAt(bx + ox, by + oy, bz + oz, 0);
+      }
+    }
+    for (const crystal of [...this.crystals]) if (Math.hypot(crystal.x - x, crystal.y - y, crystal.z - z) <= radius + 1) { this.scene.remove(crystal.mesh); this.crystals = this.crystals.filter(c => c !== crystal); }
+  }
+
+  private primeTnt(x: number, y: number, z: number): void {
+    this.setBlockAt(x, y, z, 0);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.82), new THREE.MeshLambertMaterial({ color: '#e7d5bd', emissive: '#6d2518' }));
+    mesh.position.set(x + 0.5, y + 0.5, z + 0.5); this.scene.add(mesh);
+    this.primedTnt.push({ x: x + 0.5, y: y + 0.5, z: z + 0.5, fuse: 3.2, mesh });
+  }
+
   private handleRightClickAction(): void {
     if (!this.world) return;
     const p = this.world.player;
