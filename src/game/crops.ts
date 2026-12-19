@@ -5,6 +5,21 @@ import { ItemStack } from './types';
  * drop, while mature crops return the extra produce/seeds expected by players.
  * randomValue is injectable so harvest outcomes can be tested deterministically.
  */
+/**
+ * Bone meal advances a crop by one or two growth stages. Returns null for a
+ * mature block, unsupported plant, or invalid roll.
+ */
+export function getBoneMealGrowth(blockKey: string, randomValue = 0.5): string | null {
+  const match = /^(wheat_crop|carrots|potatoes|beetroots)(?:_stage_(\d))?$/.exec(blockKey);
+  if (!match) return null;
+  const currentStage = Number(match[2] ?? 0);
+  if (currentStage >= 4) return null;
+  const roll = Math.min(0.999999, Math.max(0, Number.isFinite(randomValue) ? randomValue : 0));
+  const increase = roll < 0.5 ? 1 : 2;
+  const nextStage = Math.min(4, currentStage + increase);
+  return nextStage === 0 ? match[1] : `${match[1]}_stage_${nextStage}`;
+}
+
 export function getMatureCropDrops(blockKey: string, randomValue = Math.random()): ItemStack[] {
   const roll = Math.min(0.999999, Math.max(0, Number.isFinite(randomValue) ? randomValue : 0));
   const mature = /^(wheat_crop|carrots|potatoes|beetroots)_stage_4$/.exec(blockKey);
