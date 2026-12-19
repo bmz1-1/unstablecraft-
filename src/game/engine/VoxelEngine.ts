@@ -6,7 +6,7 @@ import { getBoneMealGrowth, getBoneMealSugarCaneHeight, getMatureCropDrops } fro
 import { addCompost } from '../composting';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
-import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
+import { canSpawnAquaticWildlife, canSpawnVillageResident, choosePassiveWildlife } from '../wildlife';
 import { getFishingBiteDelay, getFishingCatch } from '../fishing';
 import { getGrazingOutcome, getShearingYield } from '../grazing';
 import { canSleepAtWorldTime, hasNearbyHostile } from '../sleep';
@@ -44,6 +44,7 @@ import {
   getBiomeAt,
   getTerrainHeight,
   hashStringSeed,
+  shouldGenerateVillageHamlet,
 } from '../worldgen';
 import { buildChunkGeometry, getBlockCollisionHeight as getShapeCollisionHeight } from './ChunkMesher';
 import { getFluidContactResult } from '../fluids';
@@ -2561,6 +2562,49 @@ export class VoxelEngine {
 
     const player = this.world.player;
     this.spawnNaturalAquaticWildlife();
+
+    // Settlements receive a small, persistent non-hostile villager population.
+    for (const chunk of this.chunks.values()) {
+      if (!shouldGenerateVillageHamlet(chunk.cx, chunk.cz, this.worldSeedNum)) continue;
+      const barrelId = BLOCK_BY_KEY.barrel.id;
+      const composterId = BLOCK_BY_KEY.composter.id;
+      const hasVillageStructures =
+        chunk.data.filter((id) => id === barrelId).length >= 2 &&
+        chunk.data.filter((id) => id === composterId).length >= 2;
+      if (!hasVillageStructures) continue;
+
+      const baseX = chunk.cx * CHUNK_SIZE;
+      const baseZ = chunk.cz * CHUNK_SIZE;
+      const nearbyResidents = Array.from(this.entities.values()).filter(({ data }) =>
+        data.kind === 'villager' &&
+        data.x >= baseX && data.x < baseX + CHUNK_SIZE &&
+        data.z >= baseZ && data.z < baseZ + CHUNK_SIZE &&
+        data.hp > 0 && data.koTimer <= 0
+      ).length;
+      if (!canSpawnVillageResident(hasVillageStructures, nearbyResidents, 2)) continue;
+
+      const residentPositions = [[7.5, 8.5], [8.5, 8.5]] as const;
+      for (let index = nearbyResidents; index < 2; index++) {
+        const [localX, localZ] = residentPositions[index];
+        const x = baseX + localX;
+        const z = baseZ + localZ;
+        const y = this.findSafeSurfaceY(x, z);
+        if (y <= 1 || y >= CHUNK_HEIGHT - 2 || this.getBlockAt(Math.floor(x), y, Math.floor(z)) !== 0) continue;
+        const residentNames = ['Village Farmer', 'Village Cartographer'];
+        this.spawnEntity({
+          kind: 'villager',
+          name: residentNames[index],
+          behavior: 'npc',
+          x, y, z,
+          hp: 20,
+          maxHp: 20,
+          isAi: true,
+          color: index === 0 ? '#71834f' : '#527a91',
+          accentColor: index === 0 ? '#c3a16c' : '#d1bd8c',
+        });
+      }
+    }
+
     const animalKinds = new Set<EntityKind>(['cow', 'sheep', 'pig', 'chicken']);
     const population = Array.from(this.entities.values()).filter(({ data }) =>
       animalKinds.has(data.kind) && data.behavior === 'passive'
