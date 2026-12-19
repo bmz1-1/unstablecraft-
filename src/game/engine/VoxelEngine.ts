@@ -1246,11 +1246,29 @@ export class VoxelEngine {
         this.world.player.level += 1;
         this.sound.playChime();
       }
-      // Drop loot
-      if (data.kind === 'cow') addItemToPlayer(this.world.player, { key: 'cooked_steak', count: 2 });
-      else if (data.kind === 'sheep') addItemToPlayer(this.world.player, { key: 'bread', count: 1 });
-      else if (data.kind === 'stalker') addItemToPlayer(this.world.player, { key: 'coal', count: 2 });
-      else if (data.kind === 'fighter') addItemToPlayer(this.world.player, { key: 'emerald', count: 1 });
+      // Survival drops are routed through the inventory and use raw food where appropriate.
+      if (data.kind === 'cow') {
+        addItemToPlayer(this.world.player, { key: 'raw_beef', count: 1 + Math.floor(Math.random() * 3) });
+        addItemToPlayer(this.world.player, { key: 'leather', count: 0 + Math.floor(Math.random() * 3) });
+      } else if (data.kind === 'pig') addItemToPlayer(this.world.player, { key: 'raw_porkchop', count: 1 + Math.floor(Math.random() * 3) });
+      else if (data.kind === 'sheep') addItemToPlayer(this.world.player, { key: 'raw_mutton', count: 1 + Math.floor(Math.random() * 2) });
+      else if (data.kind === 'chicken') {
+        addItemToPlayer(this.world.player, { key: 'raw_chicken', count: 1 });
+        addItemToPlayer(this.world.player, { key: 'feather', count: 1 + Math.floor(Math.random() * 2) });
+      } else if (data.kind === 'hawk') addItemToPlayer(this.world.player, { key: 'feather', count: 1 + Math.floor(Math.random() * 2) });
+      else if (data.kind === 'carp') addItemToPlayer(this.world.player, { key: 'raw_fish', count: 1 });
+      else if (data.kind === 'stalker') {
+        addItemToPlayer(this.world.player, { key: 'gunpowder', count: 1 + Math.floor(Math.random() * 2) });
+        if (Math.random() < 0.08) addItemToPlayer(this.world.player, { key: 'ender_pearl', count: 1 });
+      } else if (data.kind === 'archer') {
+        addItemToPlayer(this.world.player, { key: 'arrow', count: 1 + Math.floor(Math.random() * 2) });
+        if (Math.random() < 0.5) addItemToPlayer(this.world.player, { key: 'bone', count: 1 });
+      } else if (data.kind === 'cinder') {
+        addItemToPlayer(this.world.player, { key: 'gunpowder', count: 1 });
+        if (Math.random() < 0.35) addItemToPlayer(this.world.player, { key: 'blaze_rod', count: 1 });
+        if (Math.random() < 0.12) addItemToPlayer(this.world.player, { key: 'ghast_tear', count: 1 });
+      } else if (data.kind === 'fighter') addItemToPlayer(this.world.player, { key: 'emerald', count: 1 });
+      else if (data.kind === 'sentinel') addItemToPlayer(this.world.player, { key: 'iron_ingot', count: 1 });
       this.callbacks.onInventoryChange();
     }
   }
