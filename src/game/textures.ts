@@ -89,6 +89,7 @@ const TILE_NAMES = [
   'obsidian', 'cinder_rock', 'crimson_stone', 'end_stone', 'void_brick', 'spark_lamp', 'piston_top', 'piston_side',
   'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
   'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
+  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand'
 ];
 
 function drawTile(
@@ -772,6 +773,120 @@ function drawTile(
           const weave = (x + y) % 2 === 0 ? 7 : -7;
           px(x, y, shiftHex(base, weave + (h(x, y, 111) > 0.8 ? -6 : 0)));
         }
+      }
+      break;
+    }
+
+    case 'moss_block': {
+      drawDirt(121);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const r = h(x, y, 122);
+        if (r > 0.24) px(x, y, r > 0.78 ? '#527d36' : r > 0.5 ? '#638f42' : '#729e4d');
+        if (r > 0.94) px(x, y, '#a0b56b');
+      }
+      break;
+    }
+    case 'podzol': {
+      drawDirt(123);
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 16; x++) {
+        const r = h(x, y, 124);
+        px(x, y, r > 0.72 ? '#38291f' : r > 0.36 ? '#59402c' : '#76513a');
+      }
+      break;
+    }
+    case 'coarse_dirt': {
+      drawDirt(125);
+      for (let i = 0; i < 24; i++) {
+        const x = Math.floor(h(i, 1, 126) * 16), y = Math.floor(h(i, 2, 127) * 16);
+        px(x, y, i % 3 === 0 ? '#b08a5e' : '#59402d');
+      }
+      break;
+    }
+    case 'mycelium': {
+      drawDirt(128);
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) px(x, y, h(x, y, 129) > 0.5 ? '#8a7186' : '#a18aa0');
+      break;
+    }
+    case 'packed_ice':
+    case 'blue_ice': {
+      const blue = name === 'blue_ice';
+      fillAll(blue ? '#477eaa' : '#91b8d0');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const r = h(x, y, blue ? 131 : 130);
+        if (r > 0.82) px(x, y, blue ? '#a0d5ed' : '#d1e9f2');
+        else if (r < 0.12) px(x, y, blue ? '#315d88' : '#709bb8');
+      }
+      break;
+    }
+    case 'netherrack': drawStone(['#632b2b', '#873c3a', '#a54c45', '#4a2024'], 132); break;
+    case 'soul_sand': {
+      fillAll('#59463d');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const r = h(x, y, 133);
+        if (r > 0.76) px(x, y, '#806653');
+        else if (r < 0.2) px(x, y, '#392f2b');
+      }
+      for (const [x, y] of [[3,4],[4,4],[5,5],[10,9],[11,9],[12,10]]) px(x, y, '#302a28');
+      break;
+    }
+    case 'soul_soil': drawDirt(134); for (let y=0;y<16;y++) for(let x=0;x<16;x++) if(h(x,y,135)>0.65) px(x,y,'#3b302c'); break;
+    case 'magma_block': {
+      fillAll('#382b2b');
+      for (let y=0;y<16;y++) for(let x=0;x<16;x++) {
+        if ((x+y)%5===0 || h(x,y,136)>0.87) px(x,y,'#a3442c');
+        if ((x+y)%7===0) px(x,y,'#e18a35');
+      }
+      break;
+    }
+    case 'quartz_block': {
+      fillAll('#e5e0d6');
+      for(let y=0;y<16;y++) for(let x=0;x<16;x++) {
+        if(y===0||x===0) px(x,y,'#f6f1e8');
+        else if(y===15||x===15) px(x,y,'#c8c1b6');
+        else if(h(x,y,137)>0.92) px(x,y,'#d5cfc4');
+      }
+      break;
+    }
+    case 'prismarine': {
+      drawStone(['#426e67','#548a80','#70a69a','#31564f'],138);
+      for(let y=0;y<16;y++) for(let x=0;x<16;x++) if(h(x,y,139)>0.91) px(x,y,'#a0c2a0');
+      break;
+    }
+    case 'terracotta': drawStone(['#8a4937','#a85c45','#bd7458','#71382e'],140); break;
+    case 'pumpkin': {
+      fillAll('#bd7028');
+      for(let x=2;x<16;x+=4) { ctx.fillStyle='#87451f'; ctx.fillRect(ox+x,oy+2,1,12); }
+      ctx.fillStyle='#52723a'; ctx.fillRect(ox+7,oy,3,3);
+      ctx.fillStyle='#d98b36'; ctx.fillRect(ox+3,oy+3,2,9);
+      break;
+    }
+    case 'melon': {
+      fillAll('#477b37');
+      for(let x=1;x<16;x+=4) { ctx.fillStyle='#a2b65a'; ctx.fillRect(ox+x,oy,1,16); }
+      for(let y=3;y<16;y+=6) { ctx.fillStyle='#315d2e'; ctx.fillRect(ox+2,oy+y,12,1); }
+      break;
+    }
+    case 'hay_block': {
+      fillAll('#c5a74b');
+      for(let y=1;y<16;y+=4) { ctx.fillStyle='#8c7837'; ctx.fillRect(ox,oy+y,16,1); }
+      for(let x=2;x<16;x+=5) { ctx.fillStyle='#e0c66b'; ctx.fillRect(ox+x,oy+2,1,2); }
+      break;
+    }
+    case 'netherrack_bricks': {
+      fillAll('#542c2d');
+      for(let y=0;y<16;y+=5) for(let x=(y%10===0?0:4);x<16;x+=8) {
+        ctx.fillStyle='#9a514b'; ctx.fillRect(ox+x,oy+y,7,4);
+        ctx.fillStyle='#713638'; ctx.fillRect(ox+x,oy+y+3,7,1);
+      }
+      break;
+    }
+    case 'purpur_block': drawStone(['#785d82','#96789d','#b08db4','#604b6b'],141); break;
+    case 'red_sand': {
+      fillAll('#bd7046');
+      for(let y=0;y<16;y++) for(let x=0;x<16;x++) {
+        const r=h(x,y,142);
+        if(r>0.76) px(x,y,'#d68a59');
+        else if(r<0.18) px(x,y,'#985337');
       }
       break;
     }
