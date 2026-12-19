@@ -3,6 +3,7 @@ import { SoundEngine } from '../audio';
 import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock, countItemInPlayer, consumeItemFromPlayer } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import { getMatureCropDrops } from '../crops';
+import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import {
   EntityData,
   EntityKind,
@@ -986,6 +987,7 @@ export class VoxelEngine {
       walkPhase: 0,
     };
     const rig = createEntityRig(data);
+    if (data.isBaby) rig.group.scale.setScalar(0.55);
     if (data.kind === 'chicken') data.eggTimer = 22 + Math.random() * 28;
     rig.group.position.set(data.x, data.y, data.z);
     this.scene.add(rig.group);
@@ -1614,6 +1616,57 @@ export class VoxelEngine {
         if (this.world.settings.mode === 'survival') this.consumeHeldOne();
         return;
       }
+      if (
+        e &&
+        e.data.behavior === 'passive' &&
+        !e.data.isBaby &&
+        canFeedAnimalForBreeding(e.data.kind, heldForEntity?.key ?? '') &&
+        (e.data.breedCooldown ?? 0) <= 0 &&
+        (e.data.loveTimer ?? 0) <= 0
+      ) {
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+        e.data.loveTimer = 10;
+        this.emitParticles(e.data.x, e.data.y + 0.9, e.data.z, '#f2a0b4', 7, 1.2);
+        this.sound.playChime();
+
+        const partner = Array.from(this.entities.values()).find((other) =>
+          other.data.id !== e.data.id &&
+          !other.data.isBaby &&
+          other.data.behavior === 'passive' &&
+          canBreedTogether(e.data.kind, other.data.kind) &&
+          (other.data.loveTimer ?? 0) > 0 &&
+          (other.data.breedCooldown ?? 0) <= 0 &&
+          Math.hypot(other.data.x - e.data.x, other.data.z - e.data.z) <= 3.5
+        );
+        if (partner) {
+          const childX = (e.data.x + partner.data.x) / 2;
+          const childZ = (e.data.z + partner.data.z) / 2;
+          this.spawnEntity({
+            kind: e.data.kind,
+            name: `Baby ${e.data.name.replace(/^Baby /, '')}`,
+            behavior: 'passive',
+            x: childX,
+            y: this.findSafeSurfaceY(childX, childZ),
+            z: childZ,
+            hp: Math.max(4, Math.round((e.data.maxHp + partner.data.maxHp) / 2)),
+            maxHp: Math.max(4, Math.round((e.data.maxHp + partner.data.maxHp) / 2)),
+            isAi: true,
+            color: e.data.color,
+            accentColor: e.data.accentColor,
+            isBaby: true,
+            babyGrowTimer: 300,
+          });
+          e.data.loveTimer = 0;
+          partner.data.loveTimer = 0;
+          e.data.breedCooldown = 60;
+          partner.data.breedCooldown = 60;
+          this.callbacks.onChatLog(`A baby ${e.data.kind} has arrived.`, 'info');
+          this.sound.playChime();
+        } else {
+          this.callbacks.onChatLog(`${e.data.name} is ready to breed. Feed a nearby ${e.data.kind} too.`, 'info');
+        }
+        return;
+      }
     }
 
     // Toggle doors, trapdoors and fence gates through explicit open block states.
@@ -2209,6 +2262,15 @@ export class VoxelEngine {
       }
 
       data.attackCooldown = Math.max(0, data.attackCooldown - dt);
+      if (data.loveTimer !== undefined) data.loveTimer = Math.max(0, data.loveTimer - dt);
+      if (data.breedCooldown !== undefined) data.breedCooldown = Math.max(0, data.breedCooldown - dt);
+      if (data.isBaby) {
+        data.babyGrowTimer = Math.max(0, (data.babyGrowTimer ?? 300) - dt);
+        if (data.babyGrowTimer <= 0) {
+          data.isBaby = false;
+          rig.group.scale.setScalar(1);
+        }
+      }
       if (data.kind === 'chicken') {
         data.eggTimer = (data.eggTimer ?? 30) - dt;
         if (data.eggTimer <= 0) {
