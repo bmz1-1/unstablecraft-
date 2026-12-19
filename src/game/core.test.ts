@@ -21,6 +21,7 @@ import {
   canHarvestBlock,
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
+import { getBlockRenderHeight } from './engine/ChunkMesher';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
@@ -623,4 +624,13 @@ test('sugar cane generates deterministically beside water in suitable biomes', (
   assert.ok(location, 'expected sugar cane in the explored chunk sample');
   const options = { seed: 12345, caves: false, structures: false, flatWorld: false };
   assert.deepEqual(generateChunkData(location![0], location![1], options), generateChunkData(location![0], location![1], options));
+});
+
+
+test('simple slab blocks use half-height render geometry', () => {
+  assert.equal(getBlockRenderHeight('oak_slab'), 0.5);
+  assert.equal(getBlockRenderHeight('stone_slab'), 0.5);
+  assert.equal(getBlockRenderHeight('smooth_stone_slab'), 0.5);
+  assert.equal(getBlockRenderHeight('oak_stairs'), 1);
+  assert.equal(getBlockRenderHeight('stone'), 1);
 });
