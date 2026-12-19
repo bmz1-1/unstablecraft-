@@ -284,6 +284,30 @@ test('smithing table block uses its own atlas textures', () => {
   assert.ok(TILE_NAMES.includes(block.textures.side));
 });
 
+
+test('ancient debris smelts into netherite scrap and smithing table can be crafted', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null);
+  p.inventory = new Array(27).fill(null);
+  addItemToPlayer(p, { key: 'oak_planks', count: 4 });
+  addItemToPlayer(p, { key: 'iron_ingot', count: 2 });
+  assert.equal(craftRecipe(p, 'smithing_table', true), true);
+  assert.equal(countItemInPlayer(p, 'smithing_table'), 1);
+
+  let furnace: import('./types').FurnaceState = {
+    input: { key: 'ancient_debris', count: 1 },
+    fuel: { key: 'coal', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 16,
+  };
+  for (let i = 0; i < 40; i++) furnace = tickFurnace(furnace, 0.25);
+  assert.equal(furnace.input, null);
+  assert.equal(furnace.output?.key, 'netherite_scrap');
+  assert.equal(furnace.output?.count, 1);
+});
+
 test('UnstableSMP commands enforce admin checks and handle team/kit/pause actions', () => {
   const ev = getSmpEvent('law_battles');
   const denied = executeCommand('/pause', {
