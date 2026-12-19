@@ -16,7 +16,9 @@ const PROFILES: Record<'cow' | 'sheep' | 'pig' | 'chicken', PassiveWildlifeProfi
   chicken: { kind: 'chicken', name: 'Wild Chicken', color: '#eee9d9', accentColor: '#cda34b', maxHp: 4 },
 };
 
-const SPAWN_TABLES: Partial<Record<BiomeId, readonly [EntityKind, number][]>> = {
+const PassiveAnimalKind = keyof typeof PROFILES;
+
+const SPAWN_TABLES: Partial<Record<BiomeId, readonly [PassiveAnimalKind, number][]>> = {
   plains: [['cow', 0.35], ['sheep', 0.30], ['pig', 0.18], ['chicken', 0.17]],
   forest: [['cow', 0.32], ['sheep', 0.32], ['pig', 0.18], ['chicken', 0.18]],
   dark_forest: [['cow', 0.25], ['sheep', 0.35], ['pig', 0.20], ['chicken', 0.20]],
