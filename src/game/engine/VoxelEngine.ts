@@ -1278,6 +1278,41 @@ export class VoxelEngine {
     const def = ITEM_BY_KEY[held.key];
     if (!def) return;
 
+
+    // Buckets collect source water and place it into an adjacent empty block.
+    if (this.targetHit && held.key === 'bucket' && this.targetHit.blockId === BLOCK_BY_KEY.water.id) {
+      this.setBlockAt(this.targetHit.x, this.targetHit.y, this.targetHit.z, 0);
+      if (this.world.settings.mode === 'survival') this.replaceHeldItem('water_bucket');
+      this.sound.playChime();
+      return;
+    }
+    if (this.targetHit && held.key === 'water_bucket') {
+      const wx = this.targetHit.x + this.targetHit.nx;
+      const wy = this.targetHit.y + this.targetHit.ny;
+      const wz = this.targetHit.z + this.targetHit.nz;
+      if (wy > 0 && wy < CHUNK_HEIGHT && this.getBlockAt(wx, wy, wz) === 0) {
+        this.setBlockAt(wx, wy, wz, BLOCK_BY_KEY.water.id);
+        if (this.world.settings.mode === 'survival') this.replaceHeldItem('bucket');
+        this.sound.playBlockPlace('water');
+        return;
+      }
+    }
+
+    // Compass and clock display live world information without consuming the item.
+    if (held.key === 'compass') {
+      const heading = ((Math.round((p.yaw * 180 / Math.PI) / 45) % 8) + 8) % 8;
+      const directions = ['South', 'South-West', 'West', 'North-West', 'North', 'North-East', 'East', 'South-East'];
+      this.callbacks.onChatLog(`Compass: ${directions[heading]} · X ${Math.floor(p.x)} · Z ${Math.floor(p.z)}`, 'info');
+      return;
+    }
+    if (held.key === 'clock') {
+      const time = Math.floor(this.world.settings.worldTime);
+      const hour = Math.floor((time / 24000) * 24);
+      const minute = Math.floor((((time / 24000) * 24) % 1) * 60);
+      this.callbacks.onChatLog(`Clock: ${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`, 'info');
+      return;
+    }
+
     // 3. Eat food or drink potion
     if (def.foodPoints && p.hunger < p.maxHunger) {
       p.hunger = Math.min(p.maxHunger, p.hunger + def.foodPoints);
@@ -1377,6 +1412,15 @@ export class VoxelEngine {
         this.consumeHeldOne();
       }
     }
+  }
+
+  private replaceHeldItem(key: string): void {
+    if (!this.world) return;
+    const slot = this.world.player.selectedSlot;
+    const def = ITEM_BY_KEY[key];
+    if (!def) return;
+    this.world.player.hotbar[slot] = { key, count: 1, durability: def.durability };
+    this.callbacks.onInventoryChange();
   }
 
   private consumeHeldOne(): void {
