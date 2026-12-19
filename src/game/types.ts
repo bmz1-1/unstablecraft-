@@ -54,6 +54,7 @@ export interface BlockDef {
     side: string;
   };
   preferredTool?: ToolKind;
+  requiresToolTier?: number; // minimum pickaxe harvest tier: stone=2, iron=3, diamond=4
   drop?: string; // item key
   dropCount?: number;
   flammable?: boolean;
