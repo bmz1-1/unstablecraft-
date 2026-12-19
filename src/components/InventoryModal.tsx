@@ -467,21 +467,25 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             onClick={() => {
                               if (selectedSlot) {
                                 const item = getSlot(selectedSlot.area, selectedSlot.index);
-                                if (!item || !canCookOnCampfire(item.key)) return;
+                                if (!item || !canCookOnCampfire(item.key) || slot.input) return;
                                 const nextSlots = campfire.slots.map((entry, slotIndex) =>
-                                  slotIndex === index ? { ...entry, input: item } : entry
+                                  slotIndex === index ? { ...entry, input: { ...item, count: 1 }, progress: 0 } : entry
                                 );
                                 onUpdateCampfire({ ...campfire, slots: nextSlots });
-                                setSlot(selectedSlot.area, selectedSlot.index, slot.input);
+                                setSlot(
+                                  selectedSlot.area,
+                                  selectedSlot.index,
+                                  item.count > 1 ? { ...item, count: item.count - 1 } : null
+                                );
                                 setSelectedSlot(null);
                               } else if (slot.input) {
-                                addItemToPlayer(player, slot.input);
-                                onUpdateCampfire({
-                                  ...campfire,
-                                  slots: campfire.slots.map((entry, slotIndex) =>
-                                    slotIndex === index ? { ...entry, input: null, progress: 0 } : entry
-                                  ),
-                                });
+                                const remaining = addItemToPlayer(player, slot.input);
+                                const nextSlots = campfire.slots.map((entry, slotIndex) =>
+                                  slotIndex === index
+                                    ? { ...entry, input: remaining > 0 ? { ...slot.input!, count: remaining } : null, progress: remaining > 0 ? slot.progress : 0 }
+                                    : entry
+                                );
+                                onUpdateCampfire({ ...campfire, slots: nextSlots });
                                 onUpdatePlayer();
                               }
                             }}
@@ -497,11 +501,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             type="button"
                             onClick={() => {
                               if (!slot.output) return;
-                              addItemToPlayer(player, slot.output);
+                              const remaining = addItemToPlayer(player, slot.output);
                               onUpdateCampfire({
                                 ...campfire,
                                 slots: campfire.slots.map((entry, slotIndex) =>
-                                  slotIndex === index ? { ...entry, output: null } : entry
+                                  slotIndex === index
+                                    ? { ...entry, output: remaining > 0 ? { ...slot.output!, count: remaining } : null }
+                                    : entry
                                 ),
                               });
                               onUpdatePlayer();
