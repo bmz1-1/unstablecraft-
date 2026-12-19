@@ -706,7 +706,7 @@ test('water and lava source contacts produce the correct solid block', () => {
 });
 
 test('expanded overworld biome labels and terrain profiles are registered', () => {
-  const addedBiomes = ['cherry_grove', 'meadow', 'badlands', 'mangrove_swamp', 'dark_forest', 'mushroom_fields'] as const;
+  const addedBiomes = ['cherry_grove', 'meadow', 'badlands', 'mangrove_swamp', 'dark_forest', 'mushroom_fields', 'pale_garden'] as const;
   for (const biome of addedBiomes) {
     assert.ok(BIOME_LABELS[biome]);
     const height = getTerrainHeight(512, -768, 12345, false, biome);
@@ -732,4 +732,16 @@ test('mature crops yield produce and seeds as collectible drops', () => {
     { key: 'beetroot_seeds', count: 1 },
   ]);
   assert.deepEqual(getMatureCropDrops('wheat_crop_stage_2', 0.5), []);
+});
+
+
+test('Pale Garden content uses pale oak and valid flower geometry', () => {
+  assert.ok(BLOCK_BY_KEY.pale_oak_log);
+  assert.ok(BLOCK_BY_KEY.pale_oak_leaves);
+  assert.ok(BLOCK_BY_KEY.pale_moss_block);
+  assert.ok(BLOCK_BY_KEY.creaking_heart);
+  assert.equal(BLOCK_BY_KEY.closed_eyeblossom.solid, false);
+  assert.equal(BLOCK_BY_KEY.closed_eyeblossom.cross, true);
+  assert.equal(BLOCK_BY_KEY.open_eyeblossom.solid, false);
+  assert.equal(BLOCK_BY_KEY.open_eyeblossom.cross, true);
 });
