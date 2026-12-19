@@ -12,7 +12,7 @@ import { ITEMS, ITEM_BY_KEY, RECIPES, VILLAGER_TRADES } from '../game/registry';
 import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from '../game/types';
 import { ItemIcon } from './ItemIcon';
 
-export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'chest' | 'anvil' | 'trade';
+export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
 
 interface InventoryModalProps {
   mode: StationMode;
@@ -120,9 +120,10 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   };
 
   const hasTable = mode === 'crafting_table';
+  const hasSmithingTable = mode === 'smithing_table';
   const availableRecipes = useMemo(
-    () => RECIPES.filter((r) => r.station === 'hand' || (hasTable && r.station === 'crafting_table')),
-    [hasTable]
+    () => RECIPES.filter((r) => r.station === 'hand' || (hasTable && r.station === 'crafting_table') || (hasSmithingTable && r.station === 'smithing_table')),
+    [hasTable, hasSmithingTable]
   );
 
   const filteredCreative = useMemo(() => {
@@ -136,6 +137,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     furnace: 'Furnace Smelting',
     chest: 'Storage Chest',
     anvil: 'Forging Anvil',
+    smithing_table: 'Smithing Table',
     trade: 'Frontier Trader',
   };
 
@@ -491,7 +493,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     </div>
                     <div className="space-y-1.5 max-h-60 overflow-y-auto uc-scroll pr-1">
                       {availableRecipes.map((r) => {
-                        const ok = canCraftRecipe(player, r.id, hasTable);
+                        const ok = canCraftRecipe(player, r.id, hasTable, hasSmithingTable);
                         const outName = ITEM_BY_KEY[r.result.key]?.name || r.result.key;
                         return (
                           <button
@@ -499,7 +501,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             type="button"
                             disabled={!ok}
                             onClick={() => {
-                              if (craftRecipe(player, r.id, hasTable)) onUpdatePlayer();
+                              if (craftRecipe(player, r.id, hasTable, hasSmithingTable)) onUpdatePlayer();
                             }}
                             className={`w-full flex items-center justify-between gap-2 p-1.5 text-left border ${
                               ok
