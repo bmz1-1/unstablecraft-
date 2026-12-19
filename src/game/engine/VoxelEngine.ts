@@ -9,6 +9,7 @@ import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
 import { getFishingBiteDelay, getFishingCatch } from '../fishing';
 import { getGrazingOutcome, getShearingYield } from '../grazing';
+import { canSleepAtWorldTime, hasNearbyHostile } from '../sleep';
 import {
   EntityData,
   EntityKind,
@@ -687,6 +688,23 @@ export class VoxelEngine {
       this.world.player.y = this.findSafeSurfaceY(ox, oz) + 0.2;
       this.world.player.yaw = Math.atan2(this.world.player.x, this.world.player.z);
       this.world.player.pitch = -0.04;
+    } else if (this.world.spawnPoint) {
+      const spawn = this.world.spawnPoint;
+      const groundKey = BLOCK_BY_ID[this.getBlockAt(Math.floor(spawn.x), Math.floor(spawn.y) - 1, Math.floor(spawn.z))]?.key ?? '';
+      if (groundKey.endsWith('_bed')) {
+        this.world.player.x = spawn.x;
+        this.world.player.y = spawn.y;
+        this.world.player.z = spawn.z;
+        this.world.player.yaw = -0.08;
+        this.world.player.pitch = -0.05;
+      } else {
+        this.world.spawnPoint = undefined;
+        this.world.player.x = 8.5;
+        this.world.player.z = 13.5;
+        this.world.player.y = this.findSafeSurfaceY(8, 13) + 0.2;
+        this.world.player.yaw = -0.08;
+        this.world.player.pitch = -0.05;
+      }
     } else {
       this.world.player.x = 8.5;
       this.world.player.z = 13.5;
@@ -1751,6 +1769,35 @@ export class VoxelEngine {
           this.sound.playBlockPlace('wood');
           return;
         }
+      }
+    }
+
+    // Beds set a saved respawn point and skip the night when the area is safe.
+    if (this.targetHit) {
+      const { x, y, z } = this.targetHit;
+      const targetKey = BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key ?? '';
+      if (targetKey.endsWith('_bed')) {
+        if (this.smpEvent && this.smpSession) {
+          this.callbacks.onChatLog('Beds are disabled during arena events.', 'info');
+          return;
+        }
+        if (!canSleepAtWorldTime(this.world.settings.worldTime)) {
+          this.callbacks.onChatLog('You can only sleep at night.', 'info');
+          return;
+        }
+        const hostiles = Array.from(this.entities.values()).map(({ data }) => ({
+          x: data.x, y: data.y, z: data.z, behavior: data.behavior, hp: data.hp,
+        }));
+        if (hasNearbyHostile(p, hostiles, 8)) {
+          this.callbacks.onChatLog('You cannot sleep while hostile creatures are nearby.', 'warn');
+          return;
+        }
+        this.world.spawnPoint = { x: x + 0.5, y: y + 1.2, z: z + 0.5 };
+        this.world.settings.worldTime = 1000;
+        this.world.settings.weather = 'clear';
+        this.sound.playChime();
+        this.callbacks.onChatLog('You slept through the night. Respawn point set.', 'info');
+        return;
       }
     }
 
