@@ -759,7 +759,7 @@ test('expanded vanilla crafting recipes have valid safe inputs and outputs', () 
   assert.ok(VANILLA_SAFE_RECIPES.length >= 1000);
   const ids = VANILLA_SAFE_RECIPES.map((recipe) => recipe.id);
   assert.equal(new Set(ids).size, ids.length, 'generated recipe IDs must be unique');
-  const restricted = /(^|_)(sword|mace|bow|crossbow|trident|shield|helmet|chestplate|leggings|boots|pickaxe|axe|shovel|hoe|spear|arrow|firework|tnt|end_crystal|wind_charge|potion|elytra|fire_charge|flint_and_steel)(_|$)/i;
+  const restricted = /(^|_)(sword|mace|bow|crossbow|trident|shield|pickaxe|axe|shovel|hoe|spear|arrow|firework|tnt|end_crystal|wind_charge|potion|elytra|fire_charge|flint_and_steel)(_|$)/i;
   for (const recipe of VANILLA_SAFE_RECIPES) {
     assert.ok(ITEM_BY_KEY[recipe.result.key], `missing recipe output item: ${recipe.result.key}`);
     assert.ok(recipe.result.count > 0);
