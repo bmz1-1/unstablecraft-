@@ -1774,7 +1774,7 @@ const nonBlockItems: ItemDef[] = [
   { key: 'salmon_spawn_egg', name: 'Salmon Spawn Egg', category: 'spawn', maxStack: 64, color: '#8b9a72', iconKey: 'salmon_spawn_egg' },
   { key: 'scrape_pottery_sherd', name: 'Scrape Pottery Sherd', category: 'material', maxStack: 64, color: '#b1a18a', iconKey: 'scrape_pottery_sherd' },
   { key: 'sheaf_pottery_sherd', name: 'Sheaf Pottery Sherd', category: 'material', maxStack: 64, color: '#b1a18a', iconKey: 'sheaf_pottery_sherd' },
-  { key: 'shears', name: 'Shears', category: 'utility', maxStack: 64, color: '#92999c', iconKey: 'shears' },
+  { key: 'shears', name: 'Shears', category: 'utility', maxStack: 1, durability: 238, color: '#92999c', iconKey: 'shears' },
   { key: 'sheep_spawn_egg', name: 'Sheep Spawn Egg', category: 'spawn', maxStack: 64, color: '#8b9a72', iconKey: 'sheep_spawn_egg' },
   { key: 'shelter_pottery_sherd', name: 'Shelter Pottery Sherd', category: 'material', maxStack: 64, color: '#b1a18a', iconKey: 'shelter_pottery_sherd' },
   { key: 'shulker_shell', name: 'Shulker Shell', category: 'utility', maxStack: 64, color: '#92999c', iconKey: 'shulker_shell' },
