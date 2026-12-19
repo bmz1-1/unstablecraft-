@@ -1307,6 +1307,52 @@ export class VoxelEngine {
     this.primedTnt.push({ x: x + 0.5, y: y + 0.5, z: z + 0.5, fuse: 3.2, mesh });
   }
 
+  private updateProjectiles(dt: number): void {
+    if (!this.world) return;
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const q = this.projectiles[i]; q.age += dt;
+      if (q.kind === 'trident' && q.returning) {
+        const p = this.world.player, delta = new THREE.Vector3(p.x, p.y + 1, p.z).sub(q.mesh.position);
+        if (delta.length() < 0.75) {
+          addItemToPlayer(p, { key: 'trident', count: 1, durability: ITEM_BY_KEY.trident?.durability }); this.callbacks.onInventoryChange();
+          this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1); continue;
+        }
+        q.velocity.copy(delta.normalize().multiplyScalar(18));
+      }
+      if (q.age > 8) {
+        if (q.kind === 'trident' && !q.returning) { q.returning = true; continue; }
+        this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1); continue;
+      }
+      if (q.kind !== 'wind_charge') q.velocity.y -= (q.kind === 'arrow' || q.kind === 'trident' ? 9.8 : 3.2) * dt;
+      const old = q.mesh.position.clone(); q.mesh.position.addScaledVector(q.velocity, dt);
+      const travel = q.mesh.position.distanceTo(old), dir = q.mesh.position.clone().sub(old).normalize();
+      const blockHit = travel > 0.001 && !!raycastVoxels(old.x, old.y, old.z, dir.x, dir.y, dir.z, travel + 0.08, this.getBlockAt, id => id !== 0 && !!BLOCK_BY_ID[id] && !BLOCK_BY_ID[id].liquid);
+      let target: EntityData | null = null;
+      for (const e of this.entities.values()) if (e.data.hp > 0 && e.data.koTimer <= 0 && q.mesh.position.distanceTo(new THREE.Vector3(e.data.x, e.data.y + 0.8, e.data.z)) < 0.58) { target = e.data; break; }
+      if (target) {
+        if (q.kind === 'egg') {
+          if (Math.random() < 0.125) this.spawnEntity({ kind: 'chicken', name: 'Chicken', behavior: 'passive', x: target.x, y: target.y + 0.2, z: target.z, hp: 4, maxHp: 4, isAi: true, color: '#eee9d9', accentColor: '#cda34b' });
+        } else if (q.kind === 'arrow' || q.kind === 'trident') {
+          target.hp -= q.damage; target.hitFlash = 0.14; target.vx += q.velocity.x * 0.12; target.vy += 1.5; target.vz += q.velocity.z * 0.12;
+          if (target.hp <= 0) target.koTimer = 0.55;
+        }
+      }
+      if (blockHit || target) {
+        if (q.kind === 'wind_charge') this.explodeAt(q.mesh.position.x, q.mesh.position.y, q.mesh.position.z, 4, 0, false);
+        if (q.kind === 'trident' && !q.returning) { q.returning = true; continue; }
+        this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1);
+      }
+    }
+    for (let i = this.primedTnt.length - 1; i >= 0; i--) {
+      const t = this.primedTnt[i]; t.fuse -= dt; t.mesh.scale.setScalar(0.82 + Math.sin(performance.now() * 0.025) * 0.08);
+      if (t.fuse <= 0) {
+        this.scene.remove(t.mesh); (t.mesh.material as THREE.Material).dispose(); t.mesh.geometry.dispose();
+        this.explodeAt(t.x, t.y, t.z, 4, 14, true); this.primedTnt.splice(i, 1);
+      }
+    }
+    for (const c of this.crystals) { c.phase += dt; c.mesh.position.y = c.y + Math.sin(c.phase * 2.2) * 0.12; c.mesh.rotation.y += dt * 0.8; }
+  }
+
   private handleRightClickAction(): void {
     if (!this.world) return;
     const p = this.world.player;
@@ -2141,6 +2187,7 @@ export class VoxelEngine {
           }
           this.updatePlayer(dt);
           this.updateEntities(dt);
+          this.updateProjectiles(dt);
           this.updateDayNightAndWeather(dt);
           this.updateSugarCaneGrowth(dt);
         }
