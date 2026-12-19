@@ -417,6 +417,26 @@ test('mace is in the Null kit and F quick-swap selects the opposite weapon', () 
 });
 
 
+test('expanded 1.21.11 block catalogue covers the remaining audited blocks', () => {
+  const ids = BLOCKS.map((block) => block.id);
+  const keys = BLOCKS.map((block) => block.key);
+  assert.equal(new Set(ids).size, ids.length, 'block IDs must be unique');
+  assert.equal(new Set(keys).size, keys.length, 'block keys must be unique');
+  for (const key of ['magenta_wool', 'mangrove_log', 'pale_oak_planks', 'resin_block', 'wildflowers', 'zombie_head']) {
+    assert.ok(BLOCK_BY_KEY[key], `missing audited block: ${key}`);
+    assert.ok(ITEM_BY_KEY[key], `missing placeable block item: ${key}`);
+    assert.ok(TILE_NAMES.includes(key), `missing dedicated atlas tile: ${key}`);
+  }
+  assert.ok(BLOCKS.length >= 1180, 'expected the expanded vanilla block catalogue plus custom blocks');
+  assert.ok(ATLAS_ROWS * ATLAS_COLS >= TILE_NAMES.length, 'atlas capacity must cover every tile');
+});
+
+test('additional safe vanilla non-block items are registered', () => {
+  for (const key of ['acacia_boat', 'allay_spawn_egg', 'armadillo_scute', 'beef', 'music_disc_creator', 'nautilus_shell', 'parched_spawn_egg', 'sniffer_egg']) {
+    assert.ok(ITEM_BY_KEY[key], `missing safe vanilla item: ${key}`);
+  }
+});
+
 test('expanded vanilla content has unique block ids, valid items, and complete recipes', () => {
   const addedBlocks = [
     'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice',
