@@ -5,7 +5,7 @@ export const CHUNK_SIZE = 16;
 export const CHUNK_HEIGHT = 64;
 export const SEA_LEVEL = 22;
 
-export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle' | 'cherry_grove' | 'meadow' | 'badlands' | 'mangrove_swamp' | 'dark_forest' | 'mushroom_fields' | 'pale_garden';
+export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle' | 'cherry_grove' | 'meadow' | 'badlands' | 'mangrove_swamp' | 'dark_forest' | 'mushroom_fields' | 'pale_garden' | 'birch_forest' | 'old_growth_birch_forest' | 'flower_forest' | 'sunflower_plains' | 'snowy_plains' | 'ice_spikes' | 'old_growth_pine_taiga' | 'old_growth_spruce_taiga' | 'deep_ocean' | 'frozen_ocean' | 'stony_shore' | 'windswept_hills' | 'windswept_forest' | 'windswept_savanna';
 
 export const BIOME_LABELS: Record<BiomeId, string> = {
   plains: 'Grasslands',
@@ -27,6 +27,20 @@ export const BIOME_LABELS: Record<BiomeId, string> = {
   dark_forest: 'Dark Forest',
   mushroom_fields: 'Mushroom Fields',
   pale_garden: 'Pale Garden',
+  birch_forest: 'Birch Forest',
+  old_growth_birch_forest: 'Old Growth Birch Forest',
+  flower_forest: 'Flower Forest',
+  sunflower_plains: 'Sunflower Plains',
+  snowy_plains: 'Snowy Plains',
+  ice_spikes: 'Ice Spikes',
+  old_growth_pine_taiga: 'Old Growth Pine Taiga',
+  old_growth_spruce_taiga: 'Old Growth Spruce Taiga',
+  deep_ocean: 'Deep Ocean',
+  frozen_ocean: 'Frozen Ocean',
+  stony_shore: 'Stony Shore',
+  windswept_hills: 'Windswept Hills',
+  windswept_forest: 'Windswept Forest',
+  windswept_savanna: 'Windswept Savanna',
 };
 
 export function hashStringSeed(seedStr: string): number {
@@ -124,16 +138,35 @@ export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
   const river = Math.abs(fbm2D(wx * 0.012, wz * 0.012, seed + 199, 2) - 0.5);
 
   if (distFromOrigin < 12) return 'plains';
-  if (cont < 0.31) return 'ocean';
-  if (cont < 0.35) return 'beach';
-  if (river < 0.022 && cont > 0.35 && cont < 0.65) return 'river';
-  if (cont > 0.71) return 'mountains';
+
   const rare = fbm2D(wx * 0.004, wz * 0.004, seed + 271, 2);
   const pale = fbm2D(wx * 0.0045, wz * 0.0045, seed + 283, 2);
+  const alpine = fbm2D(wx * 0.0065, wz * 0.0065, seed + 319, 2);
+  const flora = fbm2D(wx * 0.0075, wz * 0.0075, seed + 331, 2);
+  const treeStyle = fbm2D(wx * 0.0055, wz * 0.0055, seed + 347, 2);
+
+  if (cont < 0.31) {
+    if (temp < 0.27) return 'frozen_ocean';
+    if (cont < 0.22) return 'deep_ocean';
+    return 'ocean';
+  }
+  if (cont < 0.35) return alpine > 0.68 ? 'stony_shore' : 'beach';
+  if (river < 0.022 && cont > 0.35 && cont < 0.65) return 'river';
+  if (cont > 0.71) {
+    if (temp > 0.58 && moist < 0.48 && rare > 0.72) return 'windswept_savanna';
+    if (alpine > 0.68) return moist > 0.55 ? 'windswept_forest' : 'windswept_hills';
+    return 'mountains';
+  }
   if (pale > 0.86 && cont > 0.40 && cont < 0.67 && temp > 0.36 && temp < 0.63 && moist > 0.46) return 'pale_garden';
   if (rare > 0.84 && cont > 0.36 && cont < 0.62 && moist > 0.55) return 'mushroom_fields';
-  if (temp < 0.34) return 'snowy';
-  if (temp < 0.43 && moist > 0.48) return 'taiga';
+  if (temp < 0.34) {
+    if (rare > 0.84) return 'ice_spikes';
+    return temp < 0.29 ? 'snowy_plains' : 'snowy';
+  }
+  if (temp < 0.43 && moist > 0.48) {
+    if (rare > 0.80) return treeStyle > 0.5 ? 'old_growth_pine_taiga' : 'old_growth_spruce_taiga';
+    return 'taiga';
+  }
   if (temp > 0.70 && moist < 0.29 && cont > 0.42) return 'badlands';
   if (temp > 0.66 && moist < 0.48) return 'desert';
   if (temp > 0.58 && moist < 0.34) return 'savanna';
@@ -143,7 +176,13 @@ export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
   if (cont > 0.56 && cont < 0.71 && temp > 0.42 && temp < 0.62) return 'meadow';
   if (moist > 0.66 && temp > 0.4 && temp < 0.68) return 'dark_forest';
   if (moist > 0.62 && temp < 0.68) return 'swamp';
-  if (moist > 0.53) return 'forest';
+  if (flora > 0.90 && moist < 0.53) return 'sunflower_plains';
+  if (moist > 0.53) {
+    if (flora > 0.77) return 'flower_forest';
+    if (treeStyle > 0.87) return 'old_growth_birch_forest';
+    if (treeStyle > 0.68) return 'birch_forest';
+    return 'forest';
+  }
   return 'plains';
 }
 
@@ -157,6 +196,9 @@ export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld
   let h = 23 + (cont - 0.45) * 26 + (detail - 0.5) * 8;
   const biome = biomeOverride ?? getBiomeAt(wx, wz, seed);
   if (biome === 'swamp' || biome === 'mangrove_swamp') h -= 3.5;
+  if (biome === 'deep_ocean') h -= 8;
+  if (biome === 'frozen_ocean') h -= 4;
+  if (biome === 'stony_shore' || biome === 'windswept_hills' || biome === 'windswept_forest' || biome === 'windswept_savanna') h += 4;
   if (biome === 'savanna') h += 1.5;
   if (biome === 'meadow' || biome === 'cherry_grove') h += 2.0;
   if (biome === 'badlands') h += (detail - 0.5) * 12 + 4;
@@ -260,6 +302,8 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idFlowerGold = B('flower_gold');
   const idSugarCane = B('sugar_cane');
   const idPointedDripstone = B('pointed_dripstone');
+  const idPackedIce = B('packed_ice');
+  const idSunflower = B('sunflower');
   const idTuff = B('tuff');
   const idCalcite = B('calcite');
   const idAmethyst = B('amethyst_block');
@@ -315,6 +359,8 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               set(lx, y, lz, idMud);
             } else if (biome === 'swamp') {
               set(lx, y, lz, idClay);
+            } else if (biome === 'stony_shore') {
+              set(lx, y, lz, idStone);
             } else if (biome === 'badlands') {
               set(lx, y, lz, idRedSand);
             } else if (biome === 'mushroom_fields') {
@@ -323,9 +369,9 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               set(lx, y, lz, idPaleMoss);
             } else if (biome === 'desert' || biome === 'beach') {
               set(lx, y, lz, idSand);
-            } else if (biome === 'snowy' || (biome === 'mountains' && h > 36)) {
+            } else if (biome === 'snowy' || biome === 'snowy_plains' || biome === 'ice_spikes' || (biome === 'mountains' && h > 36)) {
               set(lx, y, lz, idSnowGrass);
-            } else if (biome === 'mountains' && h > 31) {
+            } else if ((biome === 'mountains' || biome === 'windswept_hills' || biome === 'windswept_forest' || biome === 'windswept_savanna') && h > 31) {
               set(lx, y, lz, idStone);
             } else {
               set(lx, y, lz, idGrass);
@@ -338,7 +384,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               set(lx, y, lz, idMud);
             } else if (biome === 'desert' || biome === 'beach') {
               set(lx, y, lz, y === h - 3 ? idSandstone : idSand);
-            } else if (biome === 'mountains' && h > 32) {
+            } else if ((biome === 'mountains' || biome === 'windswept_hills' || biome === 'windswept_forest' || biome === 'windswept_savanna') && h > 32) {
               set(lx, y, lz, idStone);
             } else {
               set(lx, y, lz, idDirt);
@@ -368,7 +414,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             }
           }
         } else if (y <= SEA_LEVEL && !opts.flatWorld) {
-          set(lx, y, lz, biome === 'snowy' && y === SEA_LEVEL ? idIce : idWater);
+          set(lx, y, lz, (biome === 'snowy' || biome === 'snowy_plains' || biome === 'ice_spikes' || biome === 'frozen_ocean') && y === SEA_LEVEL ? idIce : idWater);
         }
       }
     }
@@ -424,6 +470,12 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         const biome = biomes[lz * CHUNK_SIZE + lx];
         if (h < SEA_LEVEL || h > CHUNK_HEIGHT - 12) continue;
         const r = hash2D(wx, wz, opts.seed + 555);
+
+        // Ice Spikes are sparse packed-ice spires rising above snowy plains.
+        if (biome === 'ice_spikes' && r > 0.965) {
+          const spikeHeight = 5 + Math.floor(hash2D(wx, wz, opts.seed + 1709) * 9);
+          for (let cy = 1; cy <= spikeHeight; cy++) set(lx, h + cy, lz, idPackedIce);
+        }
 
         // Sugar cane naturally grows in short clusters beside water on sand or grass.
         if (r > 0.95 && (biome === 'swamp' || biome === 'mangrove_swamp' || biome === 'jungle' || biome === 'beach' || biome === 'plains' || biome === 'river')) {
@@ -486,7 +538,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && hash2D(wx + dx, wz + dz, opts.seed + dy + 708) > 0.42) continue;
             if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) set(lx + dx, h + trunkH + dy, lz + dz, idDarkOakLeaves);
           }
-        } else if (biome === 'savanna' && r > 0.92) {
+        } else if ((biome === 'savanna' || biome === 'windswept_savanna') && r > 0.92) {
           const trunkH = 5;
           for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idAcaciaLog);
           for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
@@ -511,11 +563,11 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
           if (r > 0.94) set(lx, h + 1, lz, idEyeblossomClosed);
           else if (r > 0.91) set(lx, h + 1, lz, idEyeblossomOpen);
           if (r > 0.965) for (let vy = 1; vy <= 2; vy++) set(lx + 1, h + trunkH - vy, lz, idHangingRoots);
-        } else if ((biome === 'forest' && r > 0.915) || (biome === 'swamp' && r > 0.965) || (biome === 'plains' && r > 0.985)) {
-          const isBirch = hash2D(wx, wz, opts.seed + 612) > 0.72;
+        } else if ((['forest', 'birch_forest', 'old_growth_birch_forest', 'flower_forest', 'windswept_forest'].includes(biome) && r > (biome === 'old_growth_birch_forest' ? 0.88 : 0.915)) || (biome === 'swamp' && r > 0.965) || (biome === 'plains' && r > 0.985)) {
+          const isBirch = biome === 'birch_forest' || biome === 'old_growth_birch_forest' || (biome !== 'flower_forest' && hash2D(wx, wz, opts.seed + 612) > 0.72);
           const trunkId = isBirch ? idBirchLog : idOakLog;
           const leavesId = isBirch ? idBirchLeaves : idOakLeaves;
-          const trunkH = 4 + (Math.floor(r * 1000) % 2);
+          const trunkH = biome === 'old_growth_birch_forest' ? 7 + (Math.floor(r * 1000) % 2) : 4 + (Math.floor(r * 1000) % 2);
           for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, trunkId);
           for (let dy = -1; dy <= 2; dy++) {
             const rad = dy >= 1 ? 1 : 2;
@@ -529,8 +581,9 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               }
             }
           }
-        } else if ((biome === 'snowy' || biome === 'taiga') && r > (biome === 'taiga' ? 0.90 : 0.945)) {
-          const trunkH = biome === 'taiga' ? 6 : 5;
+        } else if ((biome === 'snowy' || biome === 'snowy_plains' || biome === 'ice_spikes' || biome === 'taiga' || biome === 'old_growth_pine_taiga' || biome === 'old_growth_spruce_taiga') && r > (biome === 'taiga' || biome === 'old_growth_pine_taiga' || biome === 'old_growth_spruce_taiga' ? 0.90 : 0.945)) {
+          const isOldGrowthTaiga = biome === 'old_growth_pine_taiga' || biome === 'old_growth_spruce_taiga';
+          const trunkH = isOldGrowthTaiga ? 8 : biome === 'taiga' ? 6 : 5;
           for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idSpruceLog);
           for (let dy = 0; dy <= 4; dy++) {
             const rad = dy <= 1 ? 2 : dy <= 3 ? 1 : 0;
@@ -543,9 +596,10 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             }
           }
           set(lx, h + trunkH + 2, lz, idSnow);
-        } else if (['plains', 'forest', 'savanna', 'swamp', 'jungle', 'cherry_grove', 'meadow', 'mangrove_swamp', 'dark_forest', 'pale_garden'].includes(biome) && data[chunkIndex(lx, h + 1, lz)] === 0) {
-          const grassChance = biome === 'jungle' ? 0.20 : biome === 'savanna' ? 0.035 : biome === 'swamp' || biome === 'mangrove_swamp' ? 0.055 : 0.08;
-          if (biome === 'cherry_grove' && r < 0.12) set(lx, h + 1, lz, idPinkPetals);
+        } else if (['plains', 'sunflower_plains', 'forest', 'birch_forest', 'old_growth_birch_forest', 'flower_forest', 'windswept_forest', 'savanna', 'swamp', 'jungle', 'cherry_grove', 'meadow', 'mangrove_swamp', 'dark_forest', 'pale_garden'].includes(biome) && data[chunkIndex(lx, h + 1, lz)] === 0) {
+          const grassChance = biome === 'jungle' ? 0.20 : biome === 'savanna' || biome === 'windswept_savanna' ? 0.035 : biome === 'swamp' || biome === 'mangrove_swamp' ? 0.055 : biome === 'flower_forest' ? 0.14 : 0.08;
+          if (biome === 'sunflower_plains' && r > 0.86) set(lx, h + 1, lz, idSunflower);
+          else if (biome === 'cherry_grove' && r < 0.12) set(lx, h + 1, lz, idPinkPetals);
           else if (r < grassChance) set(lx, h + 1, lz, idTallGrass);
           else if (r < grassChance + 0.015 && biome !== 'savanna') set(lx, h + 1, lz, idFlowerRed);
           else if (r < grassChance + 0.03 && biome !== 'savanna') set(lx, h + 1, lz, idFlowerGold);
