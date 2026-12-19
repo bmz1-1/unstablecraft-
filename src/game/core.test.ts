@@ -213,7 +213,7 @@ test('expanded vanilla content has unique block ids, valid items, and complete r
     'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice',
     'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block',
     'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block',
-    'netherrack_bricks', 'end_rod_block', 'red_sand', 'smithing_table',
+    'netherrack_bricks', 'end_rod_block', 'red_sand', 'smithing_table', 'ancient_debris',
   ];
   const addedItems = [
     'flint', 'nether_quartz', 'bone', 'bone_meal', 'rotten_flesh',
