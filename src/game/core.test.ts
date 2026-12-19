@@ -1417,3 +1417,32 @@ test('only living nearby hostile creatures prevent bed sleep', () => {
     { x: 20, y: 64, z: 20, behavior: 'hostile', hp: 4 },
   ]), false);
 });
+
+
+test('stonecutter recipes require the stonecutter and convert single blocks efficiently', () => {
+  const player = createInitialPlayer('survival');
+  player.inventory[0] = { key: 'stone_bricks', count: 1 };
+  assert.equal(canCraftRecipe(player, 'stonecutter_stone_brick_slab', false), false);
+  assert.equal(canCraftRecipe(player, 'stonecutter_stone_brick_slab', false, false, 'stonecutter'), true);
+  assert.equal(craftRecipe(player, 'stonecutter_stone_brick_slab', false, false, 'stonecutter'), true);
+  assert.ok(player.inventory.some((item) => item?.key === 'stone_brick_slab' && item.count === 2));
+  assert.equal(BLOCK_BY_KEY.stonecutter.interactable, 'stonecutter');
+});
+
+test('loom and cartography recipes are restricted to their matching workstations', () => {
+  const player = createInitialPlayer('survival');
+  player.inventory[0] = { key: 'white_banner', count: 1 };
+  player.inventory[1] = { key: 'blue_dye', count: 1 };
+  assert.equal(canCraftRecipe(player, 'loom_blue_banner', false, false, 'cartography_table'), false);
+  assert.equal(canCraftRecipe(player, 'loom_blue_banner', false, false, 'loom'), true);
+  assert.equal(craftRecipe(player, 'loom_blue_banner', false, false, 'loom'), true);
+  assert.ok(player.inventory.some((item) => item?.key === 'blue_banner'));
+  assert.equal(BLOCK_BY_KEY.loom.interactable, 'loom');
+
+  const mapPlayer = createInitialPlayer('survival');
+  mapPlayer.inventory[0] = { key: 'paper', count: 8 };
+  mapPlayer.inventory[1] = { key: 'compass', count: 1 };
+  assert.equal(craftRecipe(mapPlayer, 'cartography_empty_map', false, false, 'cartography_table'), true);
+  assert.ok(mapPlayer.inventory.some((item) => item?.key === 'map'));
+  assert.equal(BLOCK_BY_KEY.cartography_table.interactable, 'cartography_table');
+});
