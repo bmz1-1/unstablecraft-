@@ -354,6 +354,12 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
     } else if (cx === 1 && cz === -1 && !opts.flatWorld) {
       const h = getTerrainHeight(baseX + 8, baseZ + 8, opts.seed, false);
       if (h >= SEA_LEVEL) buildWatchtower(set, 5, h, 5, B('stone_bricks'), B('mossy_cobble'), B('torch'));
+    } else if (!opts.flatWorld && Math.abs(cx) > 1 && Math.abs(cz) > 1 && hash2D(cx, cz, opts.seed + 1201) > 0.955) {
+      const h = heights[8 * CHUNK_SIZE + 8];
+      if (h >= SEA_LEVEL + 1) buildRuinedPortal(set, 5, h, 5);
+    } else if (!opts.flatWorld && Math.abs(cx) > 1 && Math.abs(cz) > 1 && hash2D(cx, cz, opts.seed + 1301) > 0.94) {
+      const h = heights[8 * CHUNK_SIZE + 8];
+      if (h >= SEA_LEVEL + 1) buildStoneCircle(set, 5, h, 5);
     } else if (!opts.flatWorld && Math.abs(cx) > 0 && Math.abs(cz) > 0 && hash2D(cx, cz, opts.seed + 911) > 0.86) {
       const h = heights[8 * CHUNK_SIZE + 8];
       const biome = biomes[8 * CHUNK_SIZE + 8];
@@ -368,6 +374,57 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   }
 
   return data;
+}
+
+function buildRuinedPortal(
+  set: (lx: number, y: number, lz: number, id: number) => void,
+  x0: number,
+  groundY: number,
+  z0: number
+) {
+  const obsidian = B('obsidian');
+  const netherrack = B('netherrack');
+  const magma = B('magma_block');
+  const gold = B('gold_block');
+  // A weathered, deliberately incomplete portal frame.
+  for (let y = 0; y <= 4; y++) {
+    if (y !== 2) {
+      set(x0, groundY + y, z0, obsidian);
+      set(x0 + 4, groundY + y, z0, obsidian);
+    }
+  }
+  for (let x = 1; x <= 3; x++) {
+    if (x !== 2) {
+      set(x0 + x, groundY, z0, obsidian);
+      set(x0 + x, groundY + 4, z0, obsidian);
+    }
+  }
+  set(x0 + 2, groundY + 1, z0, magma);
+  set(x0 - 1, groundY, z0, netherrack);
+  set(x0 + 5, groundY, z0, netherrack);
+  set(x0 + 1, groundY + 1, z0 + 1, gold);
+  set(x0 + 3, groundY + 1, z0 - 1, gold);
+  set(x0 + 2, groundY, z0 + 1, netherrack);
+}
+
+function buildStoneCircle(
+  set: (lx: number, y: number, lz: number, id: number) => void,
+  x0: number,
+  groundY: number,
+  z0: number
+) {
+  const stone = B('stone_bricks');
+  const mossy = B('mossy_cobble');
+  const lantern = B('lantern');
+  for (let i = 0; i < 12; i++) {
+    const angle = (Math.PI * 2 * i) / 12;
+    const x = x0 + Math.round(Math.cos(angle) * 4);
+    const z = z0 + Math.round(Math.sin(angle) * 4);
+    set(x, groundY, z, i % 3 === 0 ? mossy : stone);
+    if (i % 3 === 0) set(x, groundY + 1, z, lantern);
+  }
+  set(x0, groundY, z0, mossy);
+  set(x0, groundY + 1, z0, stone);
 }
 
 function buildStarterCabin(set: (lx: number, y: number, lz: number, id: number) => void, groundY: number) {
