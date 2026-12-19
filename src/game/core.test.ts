@@ -766,3 +766,21 @@ test('expanded vanilla crafting recipes have valid safe inputs and outputs', () 
     assert.ok(recipe.station === 'hand' || recipe.station === 'crafting_table');
   }
 });
+
+
+test('lower caves generate lava pockets and pointed dripstone deterministically', () => {
+  const options = { seed: 24680, caves: true, structures: false, flatWorld: false };
+  const lavaId = BLOCK_BY_KEY.lava.id;
+  const dripstoneId = BLOCK_BY_KEY.pointed_dripstone.id;
+  let foundLava = false;
+  let foundDripstone = false;
+  for (let cx = -8; cx <= 8 && (!foundLava || !foundDripstone); cx++) {
+    for (let cz = -8; cz <= 8 && (!foundLava || !foundDripstone); cz++) {
+      const chunk = generateChunkData(cx, cz, options);
+      foundLava ||= chunk.includes(lavaId);
+      foundDripstone ||= chunk.includes(dripstoneId);
+    }
+  }
+  assert.ok(foundLava, 'expected lower cave lava pockets');
+  assert.ok(foundDripstone, 'expected pointed dripstone in caves');
+});
