@@ -5,7 +5,7 @@ export const CHUNK_SIZE = 16;
 export const CHUNK_HEIGHT = 64;
 export const SEA_LEVEL = 22;
 
-export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach';
+export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle';
 
 export const BIOME_LABELS: Record<BiomeId, string> = {
   plains: 'Grasslands',
@@ -16,6 +16,10 @@ export const BIOME_LABELS: Record<BiomeId, string> = {
   ocean: 'Great Sea',
   river: 'Winding River',
   beach: 'Coastal Beach',
+  taiga: 'Taiga Forest',
+  savanna: 'Dry Savanna',
+  swamp: 'Swamplands',
+  jungle: 'Dense Jungle',
 };
 
 export function hashStringSeed(seedStr: string): number {
@@ -118,7 +122,11 @@ export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
   if (river < 0.022 && cont > 0.35 && cont < 0.65) return 'river';
   if (cont > 0.71) return 'mountains';
   if (temp < 0.34) return 'snowy';
+  if (temp < 0.43 && moist > 0.48) return 'taiga';
   if (temp > 0.66 && moist < 0.48) return 'desert';
+  if (temp > 0.58 && moist < 0.34) return 'savanna';
+  if (moist > 0.72 && temp > 0.45) return 'jungle';
+  if (moist > 0.62 && temp < 0.68) return 'swamp';
   if (moist > 0.53) return 'forest';
   return 'plains';
 }
@@ -131,6 +139,9 @@ export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld
   const river = Math.abs(fbm2D(wx * 0.012, wz * 0.012, seed + 199, 2) - 0.5);
 
   let h = 23 + (cont - 0.45) * 26 + (detail - 0.5) * 8;
+  const biome = getBiomeAt(wx, wz, seed);
+  if (biome === 'swamp') h -= 3.5;
+  if (biome === 'savanna') h += 1.5;
   if (cont < 0.34) {
     h -= (0.34 - cont) * 32;
   } else if (cont > 0.68) {
@@ -241,7 +252,9 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
 
           if (y === h) {
             if (h < SEA_LEVEL) {
-              set(lx, y, lz, biome === 'river' ? idClay : idGravel);
+              set(lx, y, lz, biome === 'river' || biome === 'swamp' ? idClay : idGravel);
+            } else if (biome === 'swamp') {
+              set(lx, y, lz, idClay);
             } else if (biome === 'desert' || biome === 'beach') {
               set(lx, y, lz, idSand);
             } else if (biome === 'snowy' || (biome === 'mountains' && h > 36)) {
@@ -306,7 +319,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         if (biome === 'desert' && r > 0.965) {
           const ch = 2 + (Math.floor(r * 100) % 2);
           for (let cy = 1; cy <= ch; cy++) set(lx, h + cy, lz, idCactus);
-        } else if ((biome === 'forest' && r > 0.915) || (biome === 'plains' && r > 0.985)) {
+        } else if ((biome === 'forest' && r > 0.915) || (biome === 'jungle' && r > 0.84) || (biome === 'swamp' && r > 0.965) || (biome === 'savanna' && r > 0.98) || (biome === 'plains' && r > 0.985)) {
           const isBirch = hash2D(wx, wz, opts.seed + 612) > 0.72;
           const trunkId = isBirch ? idBirchLog : idOakLog;
           const leavesId = isBirch ? idBirchLeaves : idOakLeaves;
@@ -324,8 +337,8 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               }
             }
           }
-        } else if (biome === 'snowy' && r > 0.945) {
-          const trunkH = 5;
+        } else if ((biome === 'snowy' || biome === 'taiga') && r > (biome === 'taiga' ? 0.90 : 0.945)) {
+          const trunkH = biome === 'taiga' ? 6 : 5;
           for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idSpruceLog);
           for (let dy = 0; dy <= 4; dy++) {
             const rad = dy <= 1 ? 2 : dy <= 3 ? 1 : 0;
@@ -338,10 +351,11 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             }
           }
           set(lx, h + trunkH + 2, lz, idSnow);
-        } else if ((biome === 'plains' || biome === 'forest') && data[chunkIndex(lx, h + 1, lz)] === 0) {
-          if (r < 0.08) set(lx, h + 1, lz, idTallGrass);
-          else if (r < 0.095) set(lx, h + 1, lz, idFlowerRed);
-          else if (r < 0.11) set(lx, h + 1, lz, idFlowerGold);
+        } else if ((biome === 'plains' || biome === 'forest' || biome === 'savanna' || biome === 'swamp' || biome === 'jungle') && data[chunkIndex(lx, h + 1, lz)] === 0) {
+          const grassChance = biome === 'jungle' ? 0.20 : biome === 'savanna' ? 0.035 : biome === 'swamp' ? 0.055 : 0.08;
+          if (r < grassChance) set(lx, h + 1, lz, idTallGrass);
+          else if (r < grassChance + 0.015 && biome !== 'savanna') set(lx, h + 1, lz, idFlowerRed);
+          else if (r < grassChance + 0.03 && biome !== 'savanna') set(lx, h + 1, lz, idFlowerGold);
         }
       }
     }
