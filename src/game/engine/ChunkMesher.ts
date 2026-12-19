@@ -120,6 +120,20 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key === 'composter' || key === 'composter_ready' || /^composter_level_\\d$/.test(key)) {
+    const level = key === 'composter_ready' ? 8 : Number(key.match(/\\d$/)?.[0] ?? 0);
+    // Open-topped wooden bin, with visible contents rising as compost is added.
+    emitCuboid(b, x, y, z, 0.08, 0, 0.08, 0.92, 0.12, 0.92, uv);
+    emitCuboid(b, x, y, z, 0.08, 0.12, 0.08, 0.2, 0.95, 0.92, uv);
+    emitCuboid(b, x, y, z, 0.8, 0.12, 0.08, 0.92, 0.95, 0.92, uv);
+    emitCuboid(b, x, y, z, 0.2, 0.12, 0.08, 0.8, 0.95, 0.2, uv);
+    emitCuboid(b, x, y, z, 0.2, 0.12, 0.8, 0.8, 0.95, 0.92, uv);
+    if (level > 0) {
+      const fillHeight = Math.min(0.82, 0.12 + level * 0.085);
+      emitCuboid(b, x, y, z, 0.205, 0.12, 0.205, 0.795, fillHeight, 0.795, uv);
+    }
+    return true;
+  }
   if (key === 'campfire' || key === 'soul_campfire') {
     // Low crossed log frame with a raised ember bed; leaves the top open for the flame texture.
     emitCuboid(b,x,y,z,0.12,0,0.36,0.88,0.16,0.64,uv);
