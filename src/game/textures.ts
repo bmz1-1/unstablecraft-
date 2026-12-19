@@ -95,7 +95,7 @@ const BASE_TILE_NAMES = [
 ];
 
 // Dedicated atlas slot for every expanded block texture.
-export const TILE_NAMES = [...BASE_TILE_NAMES, ...BLOCKS.filter((block) => block.id > 110).map((block) => block.key)];
+export const TILE_NAMES = Array.from(new Set([...BASE_TILE_NAMES, ...BLOCKS.filter((block) => block.id > 110).map((block) => block.key)]));
 
 function drawTile(
   ctx: CanvasRenderingContext2D,
