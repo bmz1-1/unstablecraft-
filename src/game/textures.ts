@@ -944,6 +944,121 @@ function drawTile(
     case 'fire': { fillAll('rgba(0,0,0,0)'); for(let y=3;y<16;y++){const w=Math.max(1,Math.floor((y-2)*0.55));for(let x=8-w;x<=8+w;x++){if(x>=0&&x<16)px(x,y,y<8?'#fff0a0':y<12?'#ff9b28':'#d94b18');}} [[7,7],[8,5],[9,8],[6,11],[10,12]].forEach(([x,y])=>px(x,y,'#fff4c4')); break; }
     case 'budding_amethyst': { fillAll('#554078'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(h(x,y,181)>0.68)px(x,y,'#8765ad'); [[3,4],[4,4],[4,5],[10,9],[11,9],[11,10]].forEach(([x,y])=>px(x,y,'#c69be8')); break; }
     case 'amethyst_cluster': { fillAll('rgba(0,0,0,0)'); [[7,2],[8,2],[6,4],[7,4],[8,4],[9,4],[6,5],[7,5],[8,5],[9,5],[7,6],[8,6],[7,7],[8,7],[7,8],[8,8],[7,9],[8,9],[7,10],[8,10],[7,11],[8,11],[7,12],[8,12]].forEach(([x,y])=>px(x,y,'#a879d5')); [[7,4],[8,5],[7,7],[8,9],[7,11]].forEach(([x,y])=>px(x,y,'#e3c5ff')); break; }
+    case 'pale_oak_log': {
+      fillAll('#c8bea9');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const grain = (x + Math.floor(Math.sin(y * 0.42) * 1.2) + 16) % 7;
+        const noise = h(x, y, 211);
+        px(x, y, grain === 0 ? '#8f8678' : grain === 1 ? '#d9d1bf' : noise > 0.86 ? '#a79d8b' : noise < 0.10 ? '#e5ddca' : '#c8bea9');
+      }
+      [[4,5],[5,5],[5,6],[10,11],[11,11],[10,12]].forEach(([x,y]) => px(x,y,'#a39987'));
+      break;
+    }
+    case 'pale_oak_planks': {
+      fillAll('#c5b99f');
+      for (let row = 0; row < 4; row++) {
+        const top = row * 4;
+        const shift = row % 2 ? 3 : 0;
+        for (let x = 0; x < 16; x++) for (let y = top; y < top + 4; y++) {
+          const grain = h(x, y, 212);
+          px(x, y, y === top || y === top + 3 ? '#8d826f' : grain > 0.9 ? '#e1d8c4' : grain < 0.12 ? '#aa9f8b' : '#cfc4ad');
+        }
+        for (let x = 2 + shift; x < 15; x += 8) px(x, top + 2, '#9f947f');
+      }
+      break;
+    }
+    case 'pale_oak_leaves': {
+      fillAll('rgba(0,0,0,0)');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const edge = Math.abs(x - 7.5) + Math.abs(y - 7.5) * 0.75;
+        const noise = h(x, y, 213);
+        if (edge < 10.4 && noise > 0.14) px(x, y, noise > 0.78 ? '#e1dfc9' : noise > 0.46 ? '#c3c7b1' : '#9da995');
+      }
+      [[3,4],[4,3],[11,5],[9,10],[5,12],[12,11]].forEach(([x,y]) => px(x,y,'#e9e4d3'));
+      break;
+    }
+    case 'pale_moss_block': {
+      fillAll('#777e69');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const noise = h(x, y, 214);
+        px(x, y, noise > 0.78 ? '#a4a78d' : noise > 0.53 ? '#929a7d' : noise < 0.12 ? '#59634f' : '#7d866e');
+      }
+      [[2,3],[3,3],[4,4],[10,2],[11,3],[12,3],[6,10],[7,11],[8,11],[13,13]].forEach(([x,y]) => px(x,y,'#b4b698'));
+      break;
+    }
+    case 'cherry_leaves': {
+      fillAll('rgba(0,0,0,0)');
+      for (let y = 1; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const noise = h(x, y, 215);
+        const edge = Math.abs(x - 7.5) + Math.abs(y - 8) * 0.72;
+        if (edge < 10.8 && noise > 0.20) px(x, y, noise > 0.8 ? '#f6d7df' : noise > 0.52 ? '#eab7c5' : '#d88fa5');
+      }
+      [[2,5],[3,4],[4,4],[10,3],[11,4],[12,5],[6,9],[7,8],[8,9],[9,12],[4,13]].forEach(([x,y]) => px(x,y,'#f7e4e4'));
+      break;
+    }
+    case 'mangrove_leaves': {
+      fillAll('rgba(0,0,0,0)');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const noise = h(x, y, 216);
+        const edge = Math.abs(x - 7.5) + Math.abs(y - 7.5) * 0.82;
+        if (edge < 10.7 && noise > 0.18) px(x, y, noise > 0.78 ? '#8db45b' : noise > 0.48 ? '#5f8a3d' : '#3c652f');
+      }
+      [[3,4],[4,4],[10,3],[11,4],[7,9],[8,10],[12,11]].forEach(([x,y]) => px(x,y,'#a5c96b'));
+      break;
+    }
+    case 'open_eyeblossom': {
+      fillAll('rgba(0,0,0,0)');
+      for (let y = 8; y < 16; y++) { px(7,y,'#486b3b'); px(8,y,'#6d8b4c'); }
+      [[5,5],[6,4],[7,3],[8,3],[9,4],[10,5],[11,6],[4,6],[5,7],[6,7],[7,6],[8,6],[9,7],[10,7],[11,8],[6,9],[7,10],[8,10],[9,9]].forEach(([x,y]) => px(x,y,'#b5a0b8'));
+      [[6,5],[7,4],[8,4],[9,5],[5,6],[10,6],[7,7],[8,7]].forEach(([x,y]) => px(x,y,'#e0cedd'));
+      [[7,6],[8,6]].forEach(([x,y]) => px(x,y,'#57506b'));
+      break;
+    }
+    case 'closed_eyeblossom': {
+      fillAll('rgba(0,0,0,0)');
+      for (let y = 7; y < 16; y++) { px(7,y,'#496e3a'); px(8,y,'#76934b'); }
+      [[6,3],[7,2],[8,2],[9,3],[10,4],[10,6],[9,8],[8,9],[7,9],[6,8],[5,6],[5,4]].forEach(([x,y]) => px(x,y,'#b7a0b7'));
+      [[7,3],[8,3],[9,4],[9,6],[8,7],[7,7],[6,6],[6,4]].forEach(([x,y]) => px(x,y,'#e1cddd'));
+      px(8,5,'#63576f');
+      break;
+    }
+    case 'creaking_heart': {
+      fillAll('#5a4437');
+      for (let y = 1; y < 15; y++) for (let x = 1; x < 15; x++) {
+        const edge = Math.min(x, y, 15 - x, 15 - y);
+        const ring = (x + y) % 4;
+        px(x, y, edge < 2 ? '#342c2a' : ring === 0 ? '#936249' : ring === 1 ? '#b47a50' : '#75503d');
+      }
+      [[5,5],[6,4],[7,4],[8,4],[9,5],[10,6],[10,7],[10,8],[9,9],[8,10],[7,10],[6,10],[5,9],[4,8],[4,7],[4,6]].forEach(([x,y]) => px(x,y,'#e08a3d'));
+      [[6,6],[7,5],[8,5],[9,6],[9,7],[8,8],[7,8],[6,7]].forEach(([x,y]) => px(x,y,'#ffbd65'));
+      [[7,6],[8,6],[7,7],[8,7]].forEach(([x,y]) => px(x,y,'#4b292c'));
+      break;
+    }
+    case 'red_sand': {
+      fillAll('#b9693e');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const grain = h(x, y, 217);
+        px(x, y, grain > 0.82 ? '#d58a5a' : grain < 0.12 ? '#8e4f35' : y % 5 === 0 ? '#9e5838' : '#bd7447');
+      }
+      for (let y of [3,8,13]) for (let x = 1; x < 15; x += 5) px(x, y, '#e0a071');
+      break;
+    }
+    case 'pointed_dripstone': {
+      fillAll('#90694e');
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const grain = h(x, y, 218);
+        px(x, y, grain > 0.82 ? '#c09670' : grain < 0.18 ? '#6c4c3a' : '#9f7758');
+      }
+      for (let y = 2; y < 15; y += 4) for (let x = 0; x < 16; x++) if ((x + y) % 5 === 0) px(x, y, '#c9a17c');
+      break;
+    }
+    case 'hanging_roots': {
+      fillAll('rgba(0,0,0,0)');
+      for (let x of [3,6,9,12]) for (let y = 0; y < 16; y++) {
+        if (y > 2 + (x % 3) && h(x, y, 219) > 0.16) px(x, y, y % 4 === 0 ? '#9a7047' : '#755237');
+      }
+      break;
+    }
     case 'sugar_cane': {
       fillAll('rgba(0,0,0,0)');
       for (let x of [5, 6, 7, 8, 9, 10]) {
