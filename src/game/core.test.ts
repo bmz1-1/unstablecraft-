@@ -34,6 +34,7 @@ import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
 import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEMS, ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
+import { calculateRedstoneNetwork, redstonePositionKey } from './redstone';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
@@ -1037,4 +1038,57 @@ test('expanded overworld biome variants are reachable, labelled, and have bounde
     const height = getTerrainHeight(640, -896, seed, false, biome as keyof typeof BIOME_LABELS);
     assert.ok(height >= 6 && height < CHUNK_HEIGHT, `invalid terrain height for ${biome}`);
   }
+});
+
+
+test('redstone wire carries decaying power to lamps and openable building blocks', () => {
+  const cells = [
+    { x: 0, y: 12, z: 0, key: 'lever_on' },
+    ...Array.from({ length: 15 }, (_, index) => ({ x: index + 1, y: 12, z: 0, key: 'redstone_wire' })),
+    { x: 16, y: 12, z: 0, key: 'redstone_lamp' },
+    { x: 15, y: 13, z: 0, key: 'oak_door' },
+    { x: 17, y: 12, z: 0, key: 'oak_trapdoor' },
+  ];
+  const result = calculateRedstoneNetwork(cells);
+
+  assert.equal(result.wirePower.get(redstonePositionKey(1, 12, 0)), 15);
+  assert.equal(result.wirePower.get(redstonePositionKey(15, 12, 0)), 1);
+  assert.ok(result.poweredDevices.has(redstonePositionKey(16, 12, 0)));
+  assert.ok(result.poweredDevices.has(redstonePositionKey(15, 13, 0)));
+  assert.equal(result.poweredDevices.has(redstonePositionKey(17, 12, 0)), false);
+});
+
+test('redstone buttons and occupied pressure plates act as temporary or contact sources', () => {
+  const result = calculateRedstoneNetwork([
+    { x: 0, y: 8, z: 0, key: 'stone_button', activeSource: true },
+    { x: 1, y: 8, z: 0, key: 'redstone_lamp' },
+    { x: 4, y: 8, z: 0, key: 'oak_pressure_plate', activeSource: true },
+    { x: 5, y: 8, z: 0, key: 'oak_fence_gate' },
+    { x: 9, y: 8, z: 0, key: 'redstone_lamp' },
+  ]);
+  assert.ok(result.poweredDevices.has(redstonePositionKey(1, 8, 0)));
+  assert.ok(result.poweredDevices.has(redstonePositionKey(5, 8, 0)));
+  assert.equal(result.poweredDevices.has(redstonePositionKey(9, 8, 0)), false);
+});
+
+test('redstone does not power disconnected devices or non-building outputs', () => {
+  const result = calculateRedstoneNetwork([
+    { x: 0, y: 4, z: 0, key: 'lever' },
+    { x: 1, y: 4, z: 0, key: 'redstone_wire' },
+    { x: 2, y: 4, z: 0, key: 'redstone_lamp' },
+    { x: 2, y: 4, z: 1, key: 'tnt' },
+    { x: 12, y: 4, z: 0, key: 'oak_door' },
+  ]);
+  assert.equal(result.wirePower.size, 0);
+  assert.equal(result.poweredDevices.size, 0);
+});
+
+test('redstone powered block states are internal and wire is rendered as a non-solid floor circuit', () => {
+  assert.ok(BLOCK_BY_KEY.lever_on);
+  assert.ok(BLOCK_BY_KEY.redstone_lamp_on);
+  assert.equal(ITEM_BY_KEY.lever_on, undefined);
+  assert.equal(ITEM_BY_KEY.redstone_lamp_on, undefined);
+  assert.equal(ITEM_BY_KEY.lever?.blockId, BLOCK_BY_KEY.lever.id);
+  assert.equal(BLOCK_BY_KEY.redstone_wire.solid, false);
+  assert.equal(BLOCK_BY_KEY.redstone_wire.cutout, true);
 });
