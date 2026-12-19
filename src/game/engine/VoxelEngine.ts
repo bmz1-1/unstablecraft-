@@ -41,6 +41,7 @@ import {
 } from '../worldgen';
 import { buildChunkGeometry } from './ChunkMesher';
 import { getFluidContactResult } from '../fluids';
+import { tickStarvation } from '../survival';
 import { EntityRig, createEntityRig } from './entities3d';
 
 // Ordinary blocks affected by gravity; intentionally excludes explosive/combat objects.
@@ -215,6 +216,7 @@ export class VoxelEngine {
   private mobileMove = { x: 0, y: 0 };
   private mobileSprint = false;
   private hungerDrainAccum = 0;
+  private starvationDamageAccum = 0;
   private autosaveAccum = 0;
   private weatherDropTimer = 0;
   private sugarCaneGrowthTimer = 0;
@@ -2659,16 +2661,36 @@ export class VoxelEngine {
       }
     }
 
-    // Survival hunger & effect timers
+    // Survival hunger, starvation, peaceful recovery, and effect timers
     if (this.world.settings.mode === 'survival') {
-      this.hungerDrainAccum += dt * (sprinting && hSpeed > 1 ? 0.14 : 0.03);
-      if (this.hungerDrainAccum > 1) {
+      if (this.world.settings.difficulty === 'peaceful') {
+        // Peaceful difficulty keeps hunger full and restores health without starvation.
+        p.hunger = p.maxHunger;
+        p.saturation = Math.max(p.saturation, 5);
+        p.health = Math.min(p.maxHealth, p.health + dt * 2);
         this.hungerDrainAccum = 0;
-        if (p.saturation > 0) p.saturation = Math.max(0, p.saturation - 0.5);
-        else p.hunger = Math.max(0, p.hunger - 0.5);
-      }
-      if (p.hunger >= 16 && p.health < p.maxHealth) {
-        p.health = Math.min(p.maxHealth, p.health + dt * (this.settings.enabledMods.includes('fast_growth') ? 1.2 : 0.5));
+        this.starvationDamageAccum = 0;
+      } else {
+        this.hungerDrainAccum += dt * (sprinting && hSpeed > 1 ? 0.14 : 0.03);
+        if (this.hungerDrainAccum > 1) {
+          this.hungerDrainAccum = 0;
+          if (p.saturation > 0) p.saturation = Math.max(0, p.saturation - 0.5);
+          else p.hunger = Math.max(0, p.hunger - 0.5);
+        }
+
+        const starvation = tickStarvation(
+          p.health,
+          p.hunger,
+          this.world.settings.difficulty,
+          dt,
+          this.starvationDamageAccum
+        );
+        p.health = starvation.health;
+        this.starvationDamageAccum = starvation.elapsed;
+
+        if (p.hunger >= 16 && p.health < p.maxHealth) {
+          p.health = Math.min(p.maxHealth, p.health + dt * (this.settings.enabledMods.includes('fast_growth') ? 1.2 : 0.5));
+        }
       }
     }
 
