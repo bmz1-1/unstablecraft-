@@ -90,7 +90,7 @@ export const TILE_NAMES = [
   'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
   'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
   'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side', 'ancient_debris',
-  'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite', 'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone', 'polished_blackstone', 'basalt', 'crying_obsidian'
+  'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite', 'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone', 'polished_blackstone', 'basalt', 'crying_obsidian', 'sugar_cane'
 ];
 
 function drawTile(
@@ -930,6 +930,15 @@ function drawTile(
     case 'polished_blackstone': drawStone(['#303238','#44474d','#5a5d63','#222429'],178); break;
     case 'basalt': { for(let y=0;y<16;y++)for(let x=0;x<16;x++){const band=Math.floor((x+Math.sin(y*0.5)*1.5)/4);px(x,y,band%3===0?'#34383b':band%3===1?'#555a5d':'#44494c');} for(let y=1;y<16;y+=5)for(let x=0;x<16;x++)if(h(x,y,179)>0.55)px(x,y,'#686d70'); break; }
     case 'crying_obsidian': { fillAll('#201b35'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(h(x,y,180)>0.7)px(x,y,'#393052'); [[3,3],[4,3],[4,4],[11,2],[12,2],[12,3],[7,9],[8,9],[8,10],[2,13],[3,13]].forEach(([x,y])=>px(x,y,'#8c62c9')); [[4,5],[12,4],[8,11],[3,14]].forEach(([x,y])=>px(x,y,'#c29af0')); break; }
+    case 'sugar_cane': {
+      fillAll('rgba(0,0,0,0)');
+      for (let x of [5, 6, 7, 8, 9, 10]) {
+        px(x, 0, '#b6cf72'); px(x, 1, '#80ad45'); px(x, 2, '#5e913b');
+        for (let y = 3; y < 16; y++) px(x, y, (x === 5 || x === 10) ? '#4d7e35' : '#79a94a');
+      }
+      for (let y of [5, 10]) { for (let x = 5; x <= 10; x++) px(x, y, '#a6c85f'); }
+      break;
+    }
     default:
       drawStone(pal.stone, 7);
   }
