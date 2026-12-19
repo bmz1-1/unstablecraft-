@@ -720,6 +720,11 @@ export default function App() {
                     settings={settings}
                     onChange={handleSettingsChange}
                     onBackupNotice={flashNotice}
+                    onBackupRestored={async () => {
+                      const [restoredWorlds, restoredKits] = await Promise.all([listWorlds(), loadKits()]);
+                      setWorlds(restoredWorlds);
+                      setKits(restoredKits);
+                    }}
                   />
                 )}
                 {screen === 'profile' && (
