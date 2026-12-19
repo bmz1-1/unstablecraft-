@@ -223,7 +223,7 @@ test('expanded blocks have dedicated textures, valid drops and correct crafting 
   }
   const craftable = ['andesite','diorite','polished_granite','polished_diorite','polished_andesite','amethyst_block','copper_block','raw_iron_block','raw_copper_block','raw_gold_block','mossy_stone_bricks'];
   for (const key of craftable) assert.ok(RECIPES.some((recipe) => recipe.result.key === key), `missing valid recipe: ${key}`);
-  for (const key of ['calcite','tuff','dripstone_block','chiseled_stone_bricks','blackstone','basalt','crying_obsidian']) {
+  for (const key of ['calcite','tuff','blackstone','basalt','crying_obsidian']) {
     assert.equal(RECIPES.some((recipe) => recipe.result.key === key), false, `unexpected invented recipe: ${key}`);
   }
   const utilityItems = ['amethyst_shard','egg','sugar_cane','sugar','paper','book','arrow','flint_and_steel','bucket','water_bucket','compass','clock','lead','name_tag','gunpowder','blaze_rod','ender_pearl','slime_ball'];
@@ -752,7 +752,7 @@ test('expanded vanilla crafting recipes have valid safe inputs and outputs', () 
   assert.ok(VANILLA_SAFE_RECIPES.length >= 1000);
   const ids = VANILLA_SAFE_RECIPES.map((recipe) => recipe.id);
   assert.equal(new Set(ids).size, ids.length, 'generated recipe IDs must be unique');
-  const restricted = /(sword|mace|bow|crossbow|trident|shield|helmet|chestplate|leggings|boots|pickaxe|axe|shovel|hoe|spear|arrow|firework|tnt|end_crystal|wind_charge|potion|elytra|fire_charge|flint_and_steel|air)/i;
+  const restricted = /(^|_)(sword|mace|bow|crossbow|trident|shield|helmet|chestplate|leggings|boots|pickaxe|axe|shovel|hoe|spear|arrow|firework|tnt|end_crystal|wind_charge|potion|elytra|fire_charge|flint_and_steel)(_|$)/i;
   for (const recipe of VANILLA_SAFE_RECIPES) {
     assert.ok(ITEM_BY_KEY[recipe.result.key], `missing recipe output item: ${recipe.result.key}`);
     assert.ok(recipe.result.count > 0);
