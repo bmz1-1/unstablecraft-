@@ -28,7 +28,7 @@ import {
 import { KitEditorPanel, MultiplayerPanel, SmpEventLobby } from './components/MultiplayerPanels';
 import { executeCommand } from './game/commands';
 import { VoxelEngine } from './game/engine/VoxelEngine';
-import { tickFurnace } from './game/inventory';
+import { createCampfireState, tickCampfire, tickFurnace } from './game/inventory';
 import { DEFAULT_KITS, LAUNCHER_NEWS, SKIN_PRESETS } from './game/registry';
 import { getSmpEvent } from './game/smpData';
 import {
@@ -45,6 +45,7 @@ import {
 } from './game/storage';
 import {
   AppScreen,
+  CampfireState,
   CustomKit,
   Difficulty,
   FurnaceState,
@@ -273,6 +274,12 @@ export default function App() {
         const prev = activeWorld.furnaces[k];
         if (!prev.input && prev.fuelLeft <= 0) continue;
         activeWorld.furnaces[k] = tickFurnace(prev, 0.25);
+        changed = true;
+      }
+      for (const k of Object.keys(activeWorld.campfires ?? {})) {
+        const prev = activeWorld.campfires?.[k];
+        if (!prev?.slots.some((slot) => slot.input)) continue;
+        activeWorld.campfires![k] = tickCampfire(prev, 0.25);
         changed = true;
       }
       if (changed) setInvTick((t) => t + 1);
@@ -510,6 +517,10 @@ export default function App() {
   const activeChest: (ItemStack | null)[] | null =
     activeWorld && activeStationKey
       ? activeWorld.chests[activeStationKey] || new Array(18).fill(null)
+      : null;
+  const activeCampfire: CampfireState | null =
+    activeWorld && activeStationKey && stationMode === 'campfire'
+      ? activeWorld.campfires?.[activeStationKey] || createCampfireState()
       : null;
 
   return (
@@ -791,11 +802,19 @@ export default function App() {
           isCreative={activeWorld.settings.mode === 'creative'}
           tileUrls={tileUrls}
           furnace={activeFurnace}
+          campfire={activeCampfire}
           chestSlots={activeChest}
           onUpdatePlayer={() => setInvTick((t) => t + 1)}
           onUpdateFurnace={(next) => {
             if (activeStationKey) {
               activeWorld.furnaces[activeStationKey] = next;
+              setInvTick((t) => t + 1);
+            }
+          }}
+          onUpdateCampfire={(next) => {
+            if (activeStationKey) {
+              activeWorld.campfires ??= {};
+              activeWorld.campfires[activeStationKey] = next;
               setInvTick((t) => t + 1);
             }
           }}
