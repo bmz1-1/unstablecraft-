@@ -1177,3 +1177,35 @@ test('fishing catch table only returns registered fish, junk, and treasure items
   assert.ok(ITEM_BY_KEY.fishing_rod);
   assert.ok(RECIPES.some((recipe) => recipe.id === 'fishing_rod'));
 });
+
+
+test('new harnesses and safe utility equipment have source-backed crafting recipes', () => {
+  const recipeIds = [
+    'mc_white_harness_0',
+    'mc_black_harness_1',
+    'mc_bowl_11',
+    'mc_armor_stand_0',
+    'mc_turtle_helmet_0',
+    'mc_leather_horse_armor_0',
+  ];
+  for (const id of recipeIds) {
+    const recipe = RECIPES.find((entry) => entry.id === id);
+    assert.ok(recipe, `missing source recipe: ${id}`);
+    assert.ok(ITEM_BY_KEY[recipe.result.key]);
+    for (const ingredient of recipe.ingredients) assert.ok(ITEM_BY_KEY[ingredient.key]);
+  }
+
+  const player = createInitialPlayer('survival');
+  player.hotbar = new Array(9).fill(null);
+  player.inventory = new Array(27).fill(null);
+  for (const [key, count] of [
+    ['leather', 3], ['glass', 2], ['white_wool', 1],
+    ['oak_planks', 3], ['stick', 6], ['smooth_stone_slab', 1],
+  ] as [string, number][]) addItemToPlayer(player, { key, count });
+  assert.equal(craftRecipe(player, 'mc_white_harness_0', true), true);
+  assert.equal(countItemInPlayer(player, 'white_harness'), 1);
+  assert.equal(craftRecipe(player, 'mc_bowl_11', true), true);
+  assert.equal(countItemInPlayer(player, 'bowl'), 4);
+  assert.equal(craftRecipe(player, 'mc_armor_stand_0', true), true);
+  assert.equal(countItemInPlayer(player, 'armor_stand'), 1);
+});
