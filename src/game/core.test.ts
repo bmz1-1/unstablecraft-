@@ -24,6 +24,7 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { getMatureCropDrops } from './crops';
+import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
 import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -915,4 +916,21 @@ test('expanded utility crafting recipes have registered ingredients and outputs'
       assert.ok(ITEM_BY_KEY[ingredient.key], `unregistered ingredient ${ingredient.key} in ${id}`);
     }
   }
+});
+
+
+test('plantable saplings produce deterministic species-specific growth plans', () => {
+  for (const saplingKey of TREE_SAPLING_KEYS) {
+    assert.ok(BLOCK_BY_KEY[saplingKey], `missing sapling block: ${saplingKey}`);
+    const first = getTreeGrowthPlan(saplingKey, 8, 24, -3);
+    const second = getTreeGrowthPlan(saplingKey, 8, 24, -3);
+    assert.ok(first && first.length > 0);
+    assert.deepEqual(first, second);
+    assert.ok(first.some((block) => block.part === 'log'));
+    assert.ok(first.every((block) => block.y > 0 && block.y < 64));
+    for (const block of first) assert.ok(BLOCK_BY_KEY[block.key], `missing tree block: ${block.key}`);
+  }
+  assert.equal(getTreeGrowthPlan('potted_oak_sapling', 0, 20, 0), null);
+  assert.ok(getTreeGrowthPlan('mangrove_propagule', 0, 20, 0)?.some((block) => block.key === 'mangrove_roots'));
+  assert.ok(getTreeGrowthPlan('pale_oak_sapling', 0, 20, 0)?.some((block) => block.key === 'creaking_heart'));
 });
