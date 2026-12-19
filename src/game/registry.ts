@@ -96,9 +96,10 @@ export const BLOCKS: BlockDef[] = [
   { id: 79, key: 'melon', name: 'Melon', category: 'natural', hardness: 1.0, transparent: false, solid: true, sound: 'wood', textures: { top: 'melon', bottom: 'melon', side: 'melon' }, preferredTool: 'axe', drop: 'melon' },
   { id: 80, key: 'hay_block', name: 'Hay Bale', category: 'building', hardness: 0.5, transparent: false, solid: true, sound: 'grass', textures: { top: 'hay_block', bottom: 'hay_block', side: 'hay_block' }, preferredTool: 'hoe', drop: 'hay_block' },
   { id: 81, key: 'netherrack_bricks', name: 'Nether Bricks', category: 'building', hardness: 2.0, transparent: false, solid: true, sound: 'stone', textures: { top: 'netherrack_bricks', bottom: 'netherrack_bricks', side: 'netherrack_bricks' }, preferredTool: 'pickaxe', drop: 'netherrack_bricks' },
-  { id: 82, key: 'end_rod_block', name: 'Purpur Block', category: 'end', hardness: 1.5, transparent: false, solid: true, sound: 'stone', textures: { top: 'purpur_block', bottom: 'purpur_block', side: 'purpur_block' }, preferredTool: 'pickaxe', drop: 'purpur_block' },
+  { id: 82, key: 'end_rod_block', name: 'Purpur Block', category: 'end', hardness: 1.5, transparent: false, solid: true, sound: 'stone', textures: { top: 'purpur_block', bottom: 'purpur_block', side: 'purpur_block' }, preferredTool: 'pickaxe', drop: 'end_rod_block' },
   { id: 83, key: 'red_sand', name: 'Red Sand', category: 'soil', hardness: 0.5, transparent: false, solid: true, sound: 'sand', textures: { top: 'red_sand', bottom: 'red_sand', side: 'red_sand' }, preferredTool: 'shovel', drop: 'red_sand' },
   { id: 84, key: 'smithing_table', name: 'Smithing Table', category: 'functional', hardness: 2.5, transparent: false, solid: true, sound: 'wood', textures: { top: 'smithing_table_top', bottom: 'oak_planks', side: 'smithing_table_side' }, preferredTool: 'axe', interactable: 'smithing_table' },
+  { id: 85, key: 'ancient_debris', name: 'Ancient Debris', category: 'nether', hardness: 30, transparent: false, solid: true, sound: 'stone', textures: { top: 'ancient_debris', bottom: 'ancient_debris', side: 'ancient_debris' }, preferredTool: 'pickaxe', drop: 'ancient_debris' },
 ];
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
@@ -400,6 +401,7 @@ export const RECIPES: Recipe[] = [
   { id: 'cook_porkchop', station: 'furnace', result: { key: 'cooked_porkchop', count: 1 }, ingredients: [{ key: 'raw_porkchop', count: 1 }], cookTime: 3 },
   { id: 'cook_chicken', station: 'furnace', result: { key: 'cooked_chicken', count: 1 }, ingredients: [{ key: 'raw_chicken', count: 1 }], cookTime: 3 },
   { id: 'cook_mutton', station: 'furnace', result: { key: 'cooked_mutton', count: 1 }, ingredients: [{ key: 'raw_mutton', count: 1 }], cookTime: 3 },
+  { id: 'smelt_ancient_debris', station: 'furnace', result: { key: 'netherite_scrap', count: 1 }, ingredients: [{ key: 'ancient_debris', count: 1 }], cookTime: 8 },
   { id: 'gold_sword', station: 'crafting_table', result: { key: 'gold_sword', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 2 }, { key: 'stick', count: 1 }] },
   { id: 'smithing_table', station: 'crafting_table', result: { key: 'smithing_table', count: 1 }, ingredients: [{ key: 'oak_planks', count: 4 }, { key: 'iron_ingot', count: 2 }] },
   { id: 'netherite_upgrade_template', station: 'crafting_table', result: { key: 'netherite_upgrade_smithing_template', count: 2 }, ingredients: [{ key: 'netherite_upgrade_smithing_template', count: 1 }, { key: 'diamond', count: 7 }, { key: 'netherrack', count: 1 }] },
