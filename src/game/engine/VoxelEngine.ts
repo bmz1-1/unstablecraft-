@@ -1724,6 +1724,24 @@ export class VoxelEngine {
       }
     }
 
+    // Root crops and beetroot seeds plant into empty farmland.
+    const cropPlanting: Record<string, string> = {
+      carrot: 'carrots',
+      potato: 'potatoes',
+      beetroot_seeds: 'beetroots',
+    };
+    const cropKey = cropPlanting[held.key];
+    if (cropKey && this.targetHit) {
+      const { x, y, z } = this.targetHit;
+      if (BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key === 'farmland' && this.getBlockAt(x, y + 1, z) === 0) {
+        this.setBlockAt(x, y + 1, z, BLOCK_BY_KEY[cropKey].id);
+        this.sound.playBlockPlace('foliage');
+        this.swingTimer = 0.2;
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+        return;
+      }
+    }
+
     // Sugar cane can only be planted on suitable ground directly beside water.
     if (held.key === 'sugar_cane' && this.targetHit) {
       const { x, y, z } = this.targetHit;
