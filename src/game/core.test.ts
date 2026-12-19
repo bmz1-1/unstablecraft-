@@ -1587,3 +1587,20 @@ test('Overworld generation places a usable Nether portal and an active End porta
   assert.equal(BLOCK_BY_KEY.nether_portal.solid, false);
   assert.equal(BLOCK_BY_KEY.end_portal.solid, false);
 });
+
+
+test('Nether and End spawn areas contain return portals', () => {
+  const nether = generateChunkData(0, 0, {
+    seed: 54321, caves: true, structures: false, flatWorld: false, dimension: 'nether',
+  });
+  const end = generateChunkData(0, 0, {
+    seed: 54321, caves: false, structures: false, flatWorld: false, dimension: 'end',
+  });
+  const count = (chunk: Uint16Array, key: string) => {
+    const id = BLOCK_BY_KEY[key]?.id;
+    assert.ok(id, `missing block ${key}`);
+    return chunk.reduce((total, blockId) => total + (blockId === id ? 1 : 0), 0);
+  };
+  assert.ok(count(nether, 'nether_portal') >= 6);
+  assert.ok(count(end, 'end_portal') >= 9);
+});
