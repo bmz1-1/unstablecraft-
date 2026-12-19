@@ -1259,9 +1259,19 @@ const nextSignalStateId = Math.max(...BLOCKS.map((block) => block.id)) + 1;
 const leverBlock = BLOCKS.find((block) => block.key === 'lever');
 const redstoneLampBlock = BLOCKS.find((block) => block.key === 'redstone_lamp');
 if (!leverBlock || !redstoneLampBlock) throw new Error('Missing redstone state base blocks');
+const composterBlock = BLOCKS.find((block) => block.key === 'composter');
+if (!composterBlock) throw new Error('Missing composter base block');
 BLOCKS.push(
   { ...leverBlock, id: nextSignalStateId, key: 'lever_on', name: 'Lever (On)', drop: 'lever' },
   { ...redstoneLampBlock, id: nextSignalStateId + 1, key: 'redstone_lamp_on', name: 'Redstone Lamp (Lit)', emissive: 15, drop: 'redstone_lamp' },
+  ...Array.from({ length: 7 }, (_, index) => ({
+    ...composterBlock,
+    id: nextSignalStateId + 2 + index,
+    key: `composter_level_${index + 1}`,
+    name: `Composter (Level ${index + 1})`,
+    drop: 'composter',
+  })),
+  { ...composterBlock, id: nextSignalStateId + 9, key: 'composter_ready', name: 'Composter (Ready)', drop: 'composter' },
 );
 
 // Name-level block entry for the vanilla wheat crop; the inventory retains the separate wheat food item.
@@ -1888,7 +1898,7 @@ const nonBlockItems: ItemDef[] = [
 ];
 
 export const ITEMS: ItemDef[] = [
-  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'wheat' && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open') && !b.key.endsWith('_on')).map((b): ItemDef => ({
+  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'wheat' && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open') && !b.key.endsWith('_on') && !b.key.startsWith('composter_level_') && b.key !== 'composter_ready').map((b): ItemDef => ({
     key: b.key,
     name: b.name,
     category: b.category,
