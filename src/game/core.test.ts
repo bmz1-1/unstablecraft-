@@ -20,7 +20,7 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer } from './storage';
 import { getSmpEvent } from './smpData';
-import { DEFAULT_KITS, ITEM_BY_KEY } from './registry';
+import { BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY } from './registry';
 import { findQuickSwapSlot } from './inventory';
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
@@ -45,6 +45,11 @@ test('chunk generator creates solid bedrock floor and starter cabin at (0,0)', (
   assert.equal(chunk[0], 5);
 });
 
+
+test('birch leaves have a dedicated block definition', () => {
+  assert.equal(BLOCK_BY_KEY.birch_leaves?.id, 64);
+  assert.equal(BLOCK_BY_KEY.birch_leaves?.textures.top, 'birch_leaves');
+});
 
 test('flat worlds keep a fixed surface and disable natural terrain features', () => {
   const seed = hashStringSeed('flat-world-check');
