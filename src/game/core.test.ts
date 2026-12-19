@@ -839,3 +839,47 @@ test('inventory item registry has unique keys and keeps wheat as an item', () =>
   assert.ok(ITEM_BY_KEY.oak_sapling);
   assert.equal(BLOCK_BY_KEY.wheat, undefined);
 });
+
+
+test('expanded smelting coverage and fuel progression use registered items', () => {
+  const expected: Record<string, string> = {
+    raw_porkchop: 'cooked_porkchop',
+    raw_chicken: 'cooked_chicken',
+    raw_mutton: 'cooked_mutton',
+    potato: 'baked_potato',
+    netherrack: 'nether_brick',
+    kelp: 'dried_kelp',
+  };
+  for (const [input, output] of Object.entries(expected)) {
+    const recipe = RECIPES.find((entry) => entry.station === 'furnace' && entry.ingredients[0]?.key === input);
+    assert.ok(recipe, `missing furnace recipe for ${input}`);
+    assert.equal(recipe.result.key, output);
+    assert.ok(ITEM_BY_KEY[output]);
+  }
+  for (const [fuel, burn] of Object.entries({
+    dried_kelp_block: 200, bamboo: 0.25, oak_sapling: 2, oak_slab: 3,
+    oak_door: 3, oak_trapdoor: 3, oak_fence: 3, oak_fence_gate: 3,
+    oak_boat: 6, oak_sign: 2, crimson_planks: 4, warped_stem: 6,
+  })) {
+    assert.equal(SMELT_FUELS[fuel], burn, `incorrect fuel progression for ${fuel}`);
+    assert.ok(ITEM_BY_KEY[fuel], `fuel item is not registered: ${fuel}`);
+  }
+  const ids = RECIPES.map((recipe) => recipe.id);
+  assert.equal(new Set(ids).size, ids.length, 'recipe IDs must remain unique');
+});
+
+test('fuel can smelt multiple items across consecutive fuel items without over-burning', () => {
+  let furnace: import('./types').FurnaceState = {
+    input: { key: 'raw_porkchop', count: 2 },
+    fuel: { key: 'oak_planks', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 0,
+  };
+  for (let index = 0; index < 40; index++) furnace = tickFurnace(furnace, 0.25);
+  assert.equal(furnace.output?.key, 'cooked_porkchop');
+  assert.equal(furnace.output?.count, 1);
+  assert.equal(furnace.input?.count, 1);
+  assert.equal(furnace.fuel, null);
+});
