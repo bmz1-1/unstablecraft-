@@ -4,7 +4,7 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 
 ## Current project foundation
 
-- 3D voxel world engine with procedural chunk generation across 19 biome types, including Cherry Grove, Meadow, Badlands, Mangrove Swamp, Mushroom Fields, Dark Forest, and Pale Garden; includes ruins, geodes, cave lava pockets, and pointed dripstone.
+- 3D voxel world engine with procedural chunk generation across 33 biome types, including Cherry Grove, Meadow, Badlands, Mangrove Swamp, Mushroom Fields, Dark Forest, and Pale Garden; includes ruins, geodes, cave lava pockets, and pointed dripstone.
 - Singleplayer worlds with IndexedDB persistence plus localStorage fallback, 30-second autosaves, survival/creative/spectator modes, and world settings.
 - Inventory, transactional crafting, a searchable catalogue with 1,313 additional safe Java 1.21.11 recipe definitions, expanded furnace smelting/fuels, chests, equipment, and HUD.
 - Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
