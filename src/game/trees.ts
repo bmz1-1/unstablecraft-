@@ -28,7 +28,13 @@ export function getTreeGrowthPlan(saplingKey: string, x: number, y: number, z: n
   const add = (bx: number, by: number, bz: number, key: string, part: TreeGrowthBlock['part']) => {
     if (by <= 0 || by >= 64) return;
     const index = `${bx},${by},${bz}`;
-    if (occupied.has(index)) return;
+    if (occupied.has(index)) {
+      if (part === 'heart') {
+        const existing = blocks.find((block) => block.x === bx && block.y === by && block.z === bz);
+        if (existing) { existing.key = key; existing.part = part; }
+      }
+      return;
+    }
     occupied.add(index);
     blocks.push({ x: bx, y: by, z: bz, key, part });
   };
