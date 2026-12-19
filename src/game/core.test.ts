@@ -28,7 +28,7 @@ import { aabbCollidesWorld, raycastVoxels, stepBodyWithCollisions } from './phys
 import { buildChunkGeometry, getBlockCollisionHeight, getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
-import { getMatureCropDrops } from './crops';
+import { getBoneMealGrowth, getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from './wildlife';
 import { getFishingBiteDelay, getFishingCatch } from './fishing';
@@ -1340,4 +1340,16 @@ test('campfires reject non-food inputs and preserve full or incompatible output 
   assert.equal(next.slots[0].input?.key, 'raw_iron');
   assert.equal(next.slots[1].progress, 0);
   assert.deepEqual(next.slots[1].output, { key: 'cooked_porkchop', count: 64 });
+});
+
+
+test('bone meal advances planted crops by one or two stages and stops at maturity', () => {
+  assert.equal(getBoneMealGrowth('wheat_crop', 0.1), 'wheat_crop_stage_1');
+  assert.equal(getBoneMealGrowth('wheat_crop', 0.9), 'wheat_crop_stage_2');
+  assert.equal(getBoneMealGrowth('carrots_stage_2', 0.1), 'carrots_stage_3');
+  assert.equal(getBoneMealGrowth('potatoes_stage_3', 0.9), 'potatoes_stage_4');
+  assert.equal(getBoneMealGrowth('beetroots_stage_4', 0.5), null);
+  assert.equal(getBoneMealGrowth('grass_block', 0.5), null);
+  assert.equal(BLOCK_BY_KEY.bone_meal, undefined);
+  assert.ok(ITEM_BY_KEY.bone_meal);
 });
