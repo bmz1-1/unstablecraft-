@@ -20,7 +20,8 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer } from './storage';
 import { getSmpEvent } from './smpData';
-import { DEFAULT_KITS } from './registry';
+import { DEFAULT_KITS, ITEM_BY_KEY } from './registry';
+import { findQuickSwapSlot } from './inventory';
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
   const s1 = hashStringSeed('unstablecraft-alpha');
@@ -103,6 +104,22 @@ test('physics collision stops player on floor and DDA raycast hits target block'
   assert.ok(hit !== null);
   assert.equal(hit?.y, 10);
   assert.equal(hit?.ny, 1);
+});
+
+test('mace is in the Null kit and F quick-swap selects the opposite weapon', () => {
+  const nullKit = DEFAULT_KITS.find((kit) => kit.id === 'kit_null');
+  assert.ok(nullKit?.items.some((item) => item.key === 'mace'));
+  assert.equal(ITEM_BY_KEY.mace?.toolKind, 'mace');
+
+  const hotbar = [
+    { key: 'diamond_sword', count: 1 },
+    { key: 'mace', count: 1 },
+    { key: 'bread', count: 4 },
+    null, null, null, null, null, null,
+  ];
+  assert.equal(findQuickSwapSlot(hotbar, 0), 1);
+  assert.equal(findQuickSwapSlot(hotbar, 1), 0);
+  assert.equal(findQuickSwapSlot(hotbar, 2), 0);
 });
 
 test('UnstableSMP commands enforce admin checks and handle team/kit/pause actions', () => {
