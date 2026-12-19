@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CHUNK_SIZE,
+  chunkIndex,
   generateChunkData,
   getBiomeAt,
   getTerrainHeight,
@@ -39,6 +40,23 @@ test('backup restore rejects malformed JSON and unsupported backup versions', as
     worlds: [],
     kits: [],
   })));
+});
+
+test('rare overworld structures generate deterministically in their selected chunks', () => {
+  const options = { seed: 12345, caves: false, structures: true, flatWorld: false };
+  const portalChunk = generateChunkData(7, 11, options);
+  const portalAgain = generateChunkData(7, 11, options);
+  assert.deepEqual(portalChunk, portalAgain);
+  const obsidianId = BLOCK_BY_KEY.obsidian.id;
+  const portalObsidian = [...portalChunk].filter((id) => id === obsidianId).length;
+  assert.ok(portalObsidian >= 8, 'expected ruined portal obsidian frame');
+
+  const circleChunk = generateChunkData(3, 4, options);
+  const stoneBrickId = BLOCK_BY_KEY.stone_bricks.id;
+  const circleStone = [...circleChunk].filter((id) => id === stoneBrickId).length;
+  assert.ok(circleStone >= 2, 'expected stone circle structure');
+  const disabled = generateChunkData(7, 11, { ...options, structures: false });
+  assert.ok([...disabled].filter((id) => id === obsidianId).length < portalObsidian);
 });
 
 test('world and kit saves fall back to local storage when IndexedDB is unavailable', async () => {
