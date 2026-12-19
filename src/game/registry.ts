@@ -270,6 +270,7 @@ const nonBlockItems: ItemDef[] = [
 
   // Additional vanilla materials, food and equipment
   { key: 'flint', name: 'Flint', category: 'material', maxStack: 64, color: '#45484a' },
+  { key: 'nether_quartz', name: 'Nether Quartz', category: 'mineral', maxStack: 64, color: '#e5ded0' },
   { key: 'bone', name: 'Bone', category: 'material', maxStack: 64, color: '#ded9c8' },
   { key: 'bone_meal', name: 'Bone Meal', category: 'material', maxStack: 64, color: '#e4dfd0' },
   { key: 'rotten_flesh', name: 'Rotten Flesh', category: 'material', maxStack: 64, color: '#805044' },
@@ -389,7 +390,7 @@ export const RECIPES: Recipe[] = [
   { id: 'moss_block', station: 'crafting_table', result: { key: 'moss_block', count: 1 }, ingredients: [{ key: 'oak_leaves', count: 2 }, { key: 'dirt', count: 1 }] },
   { id: 'coarse_dirt', station: 'crafting_table', result: { key: 'coarse_dirt', count: 4 }, ingredients: [{ key: 'dirt', count: 2 }, { key: 'gravel', count: 2 }] },
   { id: 'packed_ice', station: 'crafting_table', result: { key: 'packed_ice', count: 1 }, ingredients: [{ key: 'ice', count: 9 }] },
-  { id: 'quartz_block', station: 'crafting_table', result: { key: 'quartz_block', count: 1 }, ingredients: [{ key: 'emerald', count: 4 }] },
+  { id: 'quartz_block', station: 'crafting_table', result: { key: 'quartz_block', count: 1 }, ingredients: [{ key: 'nether_quartz', count: 4 }] },
   { id: 'hay_block', station: 'crafting_table', result: { key: 'hay_block', count: 1 }, ingredients: [{ key: 'wheat', count: 9 }] },
   { id: 'bone_meal', station: 'hand', result: { key: 'bone_meal', count: 3 }, ingredients: [{ key: 'bone', count: 1 }] },
   { id: 'baked_potato', station: 'furnace', result: { key: 'baked_potato', count: 1 }, ingredients: [{ key: 'potato', count: 1 }], cookTime: 3 },
