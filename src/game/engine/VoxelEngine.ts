@@ -603,6 +603,8 @@ export class VoxelEngine {
       world.player.yaw = Math.atan2(world.player.x, world.player.z);
       world.player.pitch = -0.04;
       this.callbacks.onChatLog(`Entered ${smpEvent.name} (Local Test Mode). Type /help for commands.`, 'info');
+    } else if (Array.isArray(world.entities)) {
+      for (const savedEntity of world.entities) this.restoreSavedEntity(savedEntity);
     } else {
       this.spawnInitialWildlife(false);
     }
@@ -992,7 +994,23 @@ export class VoxelEngine {
     rig.group.position.set(data.x, data.y, data.z);
     this.scene.add(rig.group);
     this.entities.set(id, { data, rig });
+    this.syncSavedEntities();
     return data;
+  }
+
+  private restoreSavedEntity(saved: EntityData): void {
+    const data: EntityData = { ...saved };
+    if (!data.id || !Number.isFinite(data.x) || !Number.isFinite(data.y) || !Number.isFinite(data.z)) return;
+    const rig = createEntityRig(data);
+    if (data.isBaby) rig.group.scale.setScalar(0.55);
+    rig.group.position.set(data.x, data.y, data.z);
+    this.scene.add(rig.group);
+    this.entities.set(data.id, { data, rig });
+  }
+
+  private syncSavedEntities(): void {
+    if (!this.world || this.smpEvent) return;
+    this.world.entities = Array.from(this.entities.values(), ({ data }) => ({ ...data }));
   }
 
   private spawnInitialWildlife(titleOnly: boolean): void {
@@ -2418,6 +2436,7 @@ export class VoxelEngine {
       }
       data.windupTimer = Math.max(0, data.windupTimer - dt);
     }
+    this.syncSavedEntities();
   }
 
   private damagePlayer(rawDmg: number, sourceX?: number, sourceZ?: number): void {
