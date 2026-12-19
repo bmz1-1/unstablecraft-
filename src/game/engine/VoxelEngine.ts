@@ -2065,7 +2065,7 @@ export class VoxelEngine {
 
       if (baseKey === 'redstone_lamp') {
         nextKey = isPowered ? 'redstone_lamp_on' : 'redstone_lamp';
-      } else if (isOpenableKey(baseKey)) {
+      } else if (baseKey.endsWith('_door') || baseKey.endsWith('_trapdoor') || baseKey.endsWith('_fence_gate')) {
         if (isPowered) nextKey = `${baseKey}_open`;
         else if (wasPowered) nextKey = baseKey;
       }
