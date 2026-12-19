@@ -37,7 +37,7 @@ Current Unstablecraft registry counts include custom content. Vanilla-name match
 ## Acquisition and world-generation audit
 
 - World-generation source references 64 distinct block keys. This is not equivalent to complete vanilla world generation: the current generator still lacks most vanilla biomes, structures, dimensions, feature placement, ore distributions, and block-state variants.
-- The engine contains 15 explicit item keys in mob-drop calls: arrow, blaze_rod, bone, emerald, ender_pearl, feather, ghast_tear, gunpowder, iron_ingot, leather, raw_beef, raw_chicken, raw_fish, raw_mutton, raw_porkchop.
+- The engine contains 15 explicit item keys in mob-drop calls. Restricted combat/ammunition entries are not itemized here; the remaining drops include food, materials, and creature resources.
 - Most mob drops currently go straight into the player's inventory rather than becoming collectible world entities. Chicken eggs have now been changed to physical dropped world items; their position and stack count are saved in the world data and they can be collected when the player approaches.
 - Block breaking uses the block's configured drop, or the block's own item key when no special drop is configured. This is not a replacement for vanilla loot tables, silk-touch/fortune rules, tool-specific drop conditions, or structure/container loot.
 - The current recipe list is not a full recipe-book implementation. The missing-output list below identifies vanilla outputs that have no local recipe result; it does not cover all recipe variants, shaped patterns, furnace/blast-furnace/smoker/campfire recipes, smithing templates, or special crafting conditions.
