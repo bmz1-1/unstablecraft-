@@ -19,18 +19,18 @@ This is a **name-level parity audit**. A matching registry name does not prove t
 
 | Area | Vanilla data | Unstablecraft | Matching vanilla names | Missing |
 |---|---:|---:|---:|---:|
-| Block definitions | 1166 | 1204 | 1166 | 0 |
-| Item definitions (excluding air) | 1504 | 1623 | 1423 | 81 |
-| Recipe definitions | 1679 | 1478 | Not directly comparable by ID | See output coverage |
-| Unique craftable output names | 886 | 848 | 805 | 81 |
+| Block definitions | 1166 | 1207 | 1166 | 0 |
+| Item definitions (excluding air) | 1504 | 1673 | 1473 | 31 |
+| Recipe definitions | 1679 | 1525 | Not directly comparable by ID | See output coverage |
+| Unique craftable output names | 886 | 868 | 825 | 61 |
 
 Current Unstablecraft registry counts include custom content. Vanilla-name matches are therefore lower than the total local registry counts.
 
 ## Immediate findings
 
-1. The block registry includes all 1166 vanilla block names and has 1204 distinct block definitions, including internal fluid/crop/open-state entries and custom content. Name matches do not imply exact vanilla state, geometry, collision, or interaction parity.
-2. The item registry exposes 1623 distinct keys, including 1423 name matches from the 1504-item vanilla baseline. The remaining 81 names include unsupported or intentionally omitted categories and are not itemized here.
-3. The local recipe registry has 1478 definitions: 165 hand-authored entries plus 1313 additional safe Java 1.21.11 crafting recipes generated from the dataset. There are 848 distinct local output keys; 805 vanilla recipe output names are represented, while 81 vanilla output names remain missing.
+1. The block registry includes all 1166 vanilla block names and has 1207 distinct block definitions, including internal fluid/crop/open-state entries and custom content. Name matches do not imply exact vanilla state, geometry, collision, or interaction parity.
+2. The item registry exposes 1673 distinct keys, including 1473 name matches from the 1504-item vanilla baseline. The remaining 31 names include unsupported or intentionally omitted categories and are not itemized here.
+3. The local recipe registry has 1525 definitions: 165 hand-authored entries plus 1360 safe Java 1.21.11 crafting recipes generated from the dataset. There are 868 distinct local output keys; 825 vanilla recipe output names are represented, while 61 vanilla output names remain missing.
 4. The generated recipe subset is restricted to safe building, decoration, food, material, and utility categories. It does not attempt to implement every recipe type, special station condition, smithing transformation, or cooking device.
 5. Weapon/explosive-related missing item and recipe names are included in the aggregate counts above but intentionally not itemized in this report. No duplicate block keys or recipe IDs were found by the current test suite.
 
