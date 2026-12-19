@@ -245,6 +245,8 @@ export interface EntityData {
   isBaby?: boolean;
   babyGrowTimer?: number;
   eggTimer?: number;
+  grazeTimer?: number;
+  woolReady?: boolean;
   customName?: string;
   tamed?: boolean;
   color: string;
