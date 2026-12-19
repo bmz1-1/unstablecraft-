@@ -454,6 +454,7 @@ export const DEFAULT_KITS: CustomKit[] = [
     factionId: 'null',
     items: [
       { key: 'diamond_sword', count: 1 },
+      { key: 'mace', count: 1 },
       { key: 'bow', count: 1 },
       { key: 'obsidian', count: 24 },
       { key: 'golden_apple', count: 4 },
