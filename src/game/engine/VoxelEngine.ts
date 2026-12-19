@@ -1255,11 +1255,18 @@ export class VoxelEngine {
     if (!this.world) return;
     const p = this.world.player;
 
-    // 1. Check nearby villager trade interaction
+    // 1. Check nearby entity interactions.
     if (this.targetEntityId) {
       const e = this.entities.get(this.targetEntityId);
       if (e?.data.kind === 'villager') {
         this.callbacks.onOpenTrade(e.data.id);
+        return;
+      }
+      const heldForEntity = this.getHeldItem();
+      if (e && heldForEntity?.key === 'lead' && (e.data.behavior === 'passive' || e.data.behavior === 'neutral')) {
+        e.data.tamed = true;
+        this.callbacks.onChatLog(`${e.data.name} will now follow you.`, 'info');
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
         return;
       }
     }
@@ -1278,6 +1285,26 @@ export class VoxelEngine {
     const def = ITEM_BY_KEY[held.key];
     if (!def) return;
 
+
+    // Ender pearls blink the player to the open space on the targeted block face.
+    if (held.key === 'ender_pearl' && this.targetHit) {
+      const tx = this.targetHit.x + this.targetHit.nx;
+      const ty = this.targetHit.y + this.targetHit.ny;
+      const tz = this.targetHit.z + this.targetHit.nz;
+      if (ty > 1 && ty < CHUNK_HEIGHT - 1 &&
+          !this.isSolidBlock(tx, ty, tz) &&
+          !this.isSolidBlock(tx, ty + 1, tz) &&
+          this.isSolidBlock(tx, ty - 1, tz)) {
+        p.x = tx + 0.5;
+        p.y = ty;
+        p.z = tz + 0.5;
+        p.vx = 0; p.vy = 0; p.vz = 0;
+        p.onGround = true;
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+        this.callbacks.onChatLog('Ender pearl used.', 'info');
+        return;
+      }
+    }
 
     // Buckets collect source water and place it into an adjacent empty block.
     if (this.targetHit && held.key === 'bucket' && this.targetHit.blockId === BLOCK_BY_KEY.water.id) {
@@ -1555,7 +1582,20 @@ export class VoxelEngine {
       let moveSpeed = 1.6;
       let targetEntityEntry: { data: EntityData } | null = null;
 
-      if (data.kind === 'fighter' && data.faction) {
+      if (data.tamed) {
+        const followDistance = Math.hypot(p.x - data.x, p.z - data.z);
+        if (followDistance > 3.2) {
+          targetX = p.x;
+          targetZ = p.z;
+          wantsChase = true;
+          moveSpeed = 2.0;
+        } else {
+          data.vx *= 0.65;
+          data.vz *= 0.65;
+        }
+      }
+
+      if (!data.tamed && data.kind === 'fighter' && data.faction) {
         // UnstableSMP faction AI: locate nearest living enemy fighter or opposing player
         let bestDist = 36;
         for (const other of this.entities.values()) {
@@ -1582,7 +1622,7 @@ export class VoxelEngine {
           }
         }
         moveSpeed = { easy: 2.2, normal: 2.9, hard: 3.5, expert: 4.1 }[this.smpSession?.npcDifficulty || 'normal'];
-      } else if (data.behavior === 'hostile' && this.world.settings.mode === 'survival') {
+      } else if (!data.tamed && data.behavior === 'hostile' && this.world.settings.mode === 'survival') {
         const dp = Math.hypot(p.x - data.x, p.z - data.z);
         if (dp < 16) {
           targetX = p.x;
