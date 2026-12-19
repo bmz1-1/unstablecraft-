@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SoundEngine } from '../audio';
 import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock, countItemInPlayer, consumeItemFromPlayer } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
-import { getMatureCropDrops } from '../crops';
+import { getBoneMealGrowth, getMatureCropDrops } from '../crops';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
@@ -1768,6 +1768,21 @@ export class VoxelEngine {
         this.buttonPressTimers.set(redstonePositionKey(x, y, z), 1);
         this.sound.playBlockPlace('stone');
         this.updateRedstoneNetworks(0, true);
+        return;
+      }
+    }
+
+    // Bone meal accelerates crop growth on planted crop blocks.
+    if (this.targetHit && this.getHeldItem()?.key === 'bone_meal') {
+      const { x, y, z } = this.targetHit;
+      const cropKey = BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key ?? '';
+      const nextCropKey = getBoneMealGrowth(cropKey, Math.random());
+      if (nextCropKey && BLOCK_BY_KEY[nextCropKey]) {
+        this.setBlockAt(x, y, z, BLOCK_BY_KEY[nextCropKey].id);
+        this.emitParticles(x + 0.5, y + 0.8, z + 0.5, '#82b84d', 9, 1.6);
+        this.sound.playBlockPlace('grass');
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+        this.callbacks.onChatLog('The crop grew.', 'info');
         return;
       }
     }
