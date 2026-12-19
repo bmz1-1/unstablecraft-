@@ -42,6 +42,17 @@ test('backup restore rejects malformed JSON and unsupported backup versions', as
   })));
 });
 
+test('overworld biome generator exposes the expanded biome set', () => {
+  const found = new Set<string>();
+  for (let x = -512; x <= 512; x += 8) {
+    for (let z = -512; z <= 512; z += 8) found.add(getBiomeAt(x, z, 12345));
+  }
+  for (const biome of ['taiga', 'savanna', 'swamp', 'jungle']) {
+    assert.ok(found.has(biome), `new biome not generated: ${biome}`);
+    assert.ok(BIOME_LABELS[biome as keyof typeof BIOME_LABELS]);
+  }
+});
+
 test('rare overworld structures generate deterministically in their selected chunks', () => {
   const options = { seed: 12345, caves: false, structures: true, flatWorld: false };
   const portalChunk = generateChunkData(7, 11, options);
