@@ -120,6 +120,50 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  // Thin floor-mounted blocks.
+  if (key.endsWith('_pressure_plate')) {
+    emitCuboid(b,x,y,z,0.0625,0,0.0625,0.9375,0.0625,0.9375,uv);
+    return true;
+  }
+  if (key.endsWith('_carpet') || key === 'moss_carpet' || key === 'pale_moss_carpet') {
+    emitCuboid(b,x,y,z,0,0,0,1,0.0625,1,uv);
+    return true;
+  }
+  if (key === 'snow') {
+    emitCuboid(b,x,y,z,0,0,0,1,0.125,1,uv);
+    return true;
+  }
+  if (key.endsWith('_button')) {
+    emitCuboid(b,x,y,z,0.375,0.375,0,0.625,0.625,0.125,uv);
+    return true;
+  }
+  if (key === 'chain') {
+    emitCuboid(b,x,y,z,0.4375,0,0.4375,0.5625,1,0.5625,uv);
+    return true;
+  }
+  if (key.endsWith('_ladder')) {
+    emitCuboid(b,x,y,z,0.0625,0,0,0.9375,1,0.0625,uv);
+    return true;
+  }
+  if (key === 'rail' || key === 'powered_rail' || key === 'detector_rail' || key === 'activator_rail') {
+    emitCuboid(b,x,y,z,0,0,0,1,0.045,1,uv);
+    emitCuboid(b,x,y,z,0,0.045,0.18,1,0.09,0.26,uv);
+    emitCuboid(b,x,y,z,0,0.045,0.74,1,0.09,0.82,uv);
+    return true;
+  }
+  if (key === 'glass_pane' || key.endsWith('_stained_glass_pane') || key === 'iron_bars' || key.endsWith('_copper_bars')) {
+    emitCuboid(b,x,y,z,0,0,0.46875,1,1,0.53125,uv);
+    emitCuboid(b,x,y,z,0.46875,0,0,0.53125,1,1,uv);
+    return true;
+  }
+  if (key === 'scaffolding') {
+    emitCuboid(b,x,y,z,0.08,0,0.08,0.22,1,0.22,uv);
+    emitCuboid(b,x,y,z,0.78,0,0.08,0.92,1,0.22,uv);
+    emitCuboid(b,x,y,z,0.08,0,0.78,0.22,1,0.92,uv);
+    emitCuboid(b,x,y,z,0.78,0,0.78,0.92,1,0.92,uv);
+    emitCuboid(b,x,y,z,0.08,0.88,0.08,0.92,1,0.92,uv);
+    return true;
+  }
   if (key === 'pointed_dripstone') {
     emitCuboid(b,x,y,z,0.22,0,0.22,0.78,0.28,0.78,uv);
     emitCuboid(b,x,y,z,0.31,0.28,0.31,0.69,0.54,0.69,uv);
