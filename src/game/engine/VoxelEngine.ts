@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SoundEngine } from '../audio';
-import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock } from '../inventory';
+import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem, canHarvestBlock, countItemInPlayer, consumeItemFromPlayer } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import {
   EntityData,
@@ -70,6 +70,11 @@ interface Particle {
   size: number;
   color: THREE.Color;
 }
+
+type ProjectileKind = 'arrow' | 'trident' | 'egg' | 'wind_charge';
+interface GameProjectile { kind: ProjectileKind; mesh: THREE.Mesh; velocity: THREE.Vector3; age: number; damage: number; returning: boolean; }
+interface PrimedTnt { x: number; y: number; z: number; fuse: number; mesh: THREE.Mesh; }
+interface CrystalObject { x: number; y: number; z: number; mesh: THREE.Group; phase: number; }
 
 export interface EngineCallbacks {
   onHudUpdate: (snap: PlayerHudSnapshot) => void;
@@ -146,6 +151,10 @@ export class VoxelEngine {
   private chunks = new Map<string, ChunkRecord>();
   private dirtyChunks = new Set<string>();
   private entities = new Map<string, { data: EntityData; rig: EntityRig }>();
+  private projectiles: GameProjectile[] = [];
+  private primedTnt: PrimedTnt[] = [];
+  private crystals: CrystalObject[] = [];
+  private fireTickTimer = 0;
 
   private activeMode: 'title' | 'playing' | 'paused' | 'gameover' = 'title';
   private frameId = 0;
@@ -883,6 +892,7 @@ export class VoxelEngine {
       walkPhase: 0,
     };
     const rig = createEntityRig(data);
+    if (data.kind === 'chicken') data.eggTimer = 22 + Math.random() * 28;
     rig.group.position.set(data.x, data.y, data.z);
     this.scene.add(rig.group);
     this.entities.set(id, { data, rig });
