@@ -40,7 +40,7 @@ import {
   getTerrainHeight,
   hashStringSeed,
 } from '../worldgen';
-import { buildChunkGeometry } from './ChunkMesher';
+import { buildChunkGeometry, getBlockCollisionHeight as getShapeCollisionHeight } from './ChunkMesher';
 import { getFluidContactResult } from '../fluids';
 import { tickStarvation } from '../survival';
 import { calculateRedstoneNetwork, redstonePositionKey } from '../redstone';
@@ -868,6 +868,13 @@ export class VoxelEngine {
     if (id === 0) return false;
     const def = BLOCK_BY_ID[id];
     return !!def?.solid;
+  };
+
+  private getBlockCollisionHeight = (wx: number, wy: number, wz: number): number => {
+    const id = this.getBlockAt(wx, wy, wz);
+    const def = BLOCK_BY_ID[id];
+    if (!def?.solid) return 0;
+    return getShapeCollisionHeight(def.key);
   };
 
   private setBlockAt(wx: number, wy: number, wz: number, blockId: number): void {
@@ -2648,7 +2655,7 @@ export class VoxelEngine {
         data.yaw = data.wanderYaw;
       }
 
-      stepBodyWithCollisions(data, dt, this.isSolidBlock, true, 0.3, 1.6);
+      stepBodyWithCollisions(data, dt, this.isSolidBlock, true, 0.3, 1.6, this.getBlockCollisionHeight);
       const speed = Math.hypot(data.vx, data.vz);
       data.walkPhase += speed * dt * 2.5;
 
@@ -2813,7 +2820,7 @@ export class VoxelEngine {
       this.jumpBufferTimer = 0;
     }
 
-    const { landedSpeed } = stepBodyWithCollisions(p, dt, this.isSolidBlock, !p.isFlying, PLAYER_HALF_W, PLAYER_HEIGHT);
+    const { landedSpeed } = stepBodyWithCollisions(p, dt, this.isSolidBlock, !p.isFlying, PLAYER_HALF_W, PLAYER_HEIGHT, this.getBlockCollisionHeight);
     if (landedSpeed > 11 && this.world.settings.mode === 'survival' && !p.isFlying) {
       this.damagePlayer(Math.round((landedSpeed - 10) * 0.9));
     }
