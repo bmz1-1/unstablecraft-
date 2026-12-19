@@ -181,6 +181,7 @@ export class VoxelEngine {
   private hungerDrainAccum = 0;
   private autosaveAccum = 0;
   private weatherDropTimer = 0;
+  private sugarCaneGrowthTimer = 0;
   private heldKeyCached = '';
 
   private handTexMat!: THREE.MeshLambertMaterial;
@@ -1466,6 +1467,41 @@ export class VoxelEngine {
     this.callbacks.onInventoryChange();
   }
 
+  private updateSugarCaneGrowth(dt: number): void {
+    if (!this.world || this.world.settings.mode === 'creative') return;
+    this.sugarCaneGrowthTimer += dt;
+    if (this.sugarCaneGrowthTimer < 45) return;
+    this.sugarCaneGrowthTimer = 0;
+    const caneId = BLOCK_BY_KEY.sugar_cane.id;
+    const waterId = BLOCK_BY_KEY.water.id;
+    const candidates: { x: number; y: number; z: number }[] = [];
+    for (const chunk of this.chunks.values()) {
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+        for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+          for (let y = 1; y < CHUNK_HEIGHT - 1; y++) {
+            if (chunk.data[chunkIndex(lx, y, lz)] !== caneId || chunk.data[chunkIndex(lx, y - 1, lz)] === caneId) continue;
+            let topY = y;
+            while (topY + 1 < CHUNK_HEIGHT && chunk.data[chunkIndex(lx, topY + 1, lz)] === caneId) topY++;
+            if (topY - y >= 2) break;
+            const wx = chunk.cx * CHUNK_SIZE + lx;
+            const wz = chunk.cz * CHUNK_SIZE + lz;
+            if (this.getBlockAt(wx, topY + 1, wz) !== 0) break;
+            const besideWater = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) =>
+              this.getBlockAt(wx + dx, y - 1, wz + dz) === waterId ||
+              this.getBlockAt(wx + dx, y, wz + dz) === waterId
+            );
+            if (besideWater) candidates.push({ x: wx, y: topY + 1, z: wz });
+            break;
+          }
+        }
+      }
+    }
+    if (candidates.length === 0) return;
+    const selected = candidates[Math.floor(Math.random() * candidates.length)];
+    this.setBlockAt(selected.x, selected.y, selected.z, caneId);
+    this.sound.playBlockPlace('foliage');
+  }
+
   private updateDayNightAndWeather(dt: number): void {
     if (!this.world) return;
     const isPaused = this.smpSession?.paused;
@@ -2051,6 +2087,7 @@ export class VoxelEngine {
           this.updatePlayer(dt);
           this.updateEntities(dt);
           this.updateDayNightAndWeather(dt);
+          this.updateSugarCaneGrowth(dt);
         }
         this.updateParticles(dt);
 
