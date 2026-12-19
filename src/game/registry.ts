@@ -1264,6 +1264,23 @@ BLOCKS.push(
   { ...redstoneLampBlock, id: nextSignalStateId + 1, key: 'redstone_lamp_on', name: 'Redstone Lamp (Lit)', emissive: 15, drop: 'redstone_lamp' },
 );
 
+// Name-level block entry for the vanilla wheat crop; the inventory retains the separate wheat food item.
+const wheatBlockId = Math.max(...BLOCKS.map((block) => block.id)) + 1;
+BLOCKS.push({
+  id: wheatBlockId,
+  key: 'wheat',
+  name: 'Wheat',
+  category: 'plant',
+  hardness: 0.1,
+  transparent: true,
+  solid: false,
+  cutout: true,
+  cross: true,
+  sound: 'foliage',
+  textures: { top: 'wheat_crop', bottom: 'wheat_crop', side: 'wheat_crop' },
+  drop: 'wheat_seeds',
+});
+
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
 export const BLOCK_BY_KEY: Record<string, BlockDef> = {};
 for (const b of BLOCKS) {
@@ -1871,7 +1888,7 @@ const nonBlockItems: ItemDef[] = [
 ];
 
 export const ITEMS: ItemDef[] = [
-  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open') && !b.key.endsWith('_on')).map((b): ItemDef => ({
+  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'wheat' && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open') && !b.key.endsWith('_on')).map((b): ItemDef => ({
     key: b.key,
     name: b.name,
     category: b.category,
