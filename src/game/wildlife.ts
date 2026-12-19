@@ -9,7 +9,7 @@ export interface PassiveWildlifeProfile {
   maxHp: number;
 }
 
-const PROFILES: Record<EntityKind, PassiveWildlifeProfile> = {
+const PROFILES: Record<'cow' | 'sheep' | 'pig' | 'chicken', PassiveWildlifeProfile> = {
   cow: { kind: 'cow', name: 'Wild Cow', color: '#5c4232', accentColor: '#e3ded7', maxHp: 10 },
   sheep: { kind: 'sheep', name: 'Wild Sheep', color: '#e6e3dc', accentColor: '#c9c1b4', maxHp: 8 },
   pig: { kind: 'pig', name: 'Wild Pig', color: '#d49597', accentColor: '#c47c80', maxHp: 10 },
