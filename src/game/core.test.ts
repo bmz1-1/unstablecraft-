@@ -967,7 +967,7 @@ test('starvation timing preserves partial intervals and resets when food returns
 
 
 test('partial building blocks emit non-cube geometry', () => {
-  const keys = ['oak_pressure_plate', 'white_carpet', 'glass_pane', 'oak_button', 'rail', 'chain', 'oak_ladder', 'scaffolding'];
+  const keys = ['oak_pressure_plate', 'white_carpet', 'glass_pane', 'oak_button', 'rail', 'iron_chain', 'ladder', 'scaffolding'];
   for (const key of keys) {
     const block = BLOCK_BY_KEY[key];
     assert.ok(block, `missing block definition: ${key}`);
@@ -978,7 +978,6 @@ test('partial building blocks emit non-cube geometry', () => {
     const mesh = geometry.opaque ?? geometry.cutout;
     assert.ok(mesh, `expected geometry for ${key}`);
     assert.ok(mesh.getAttribute('position').count > 0);
-    mesh.dispose();
     geometry.opaque?.dispose();
     geometry.cutout?.dispose();
     geometry.water?.dispose();
