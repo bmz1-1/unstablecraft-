@@ -120,13 +120,23 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key.endsWith('_door_open')) { emitCuboid(b,x,y,z,0.4375,0,0,0.5625,1,1,uv); return true; }
+  if (key.endsWith('_trapdoor_open')) { emitCuboid(b,x,y,z,0,0,0.40625,1,1,0.59375,uv); return true; }
+  if (key.endsWith('_fence_gate_open')) {
+    emitCuboid(b,x,y,z,0.4375,0.375,0,0.5625,0.5,1,uv);
+    emitCuboid(b,x,y,z,0.4375,0.875,0,0.5625,1,1,uv);
+    emitCuboid(b,x,y,z,0.375,0,0.375,0.625,1.5,0.625,uv);
+    return true;
+  }
   if (key.endsWith('_stairs') || key === 'stone_stairs') {
     emitCuboid(b,x,y,z,0,0,0,1,0.5,1,uv); emitCuboid(b,x,y,z,0,0.5,0.5,1,1,1,uv); return true;
   }
   if (key.endsWith('_fence') && !key.endsWith('_fence_gate')) {
     emitCuboid(b,x,y,z,0.375,0,0.375,0.625,1.5,0.625,uv);
     emitCuboid(b,x,y,z,0.4375,0.375,0,0.5625,0.5,1,uv);
-    emitCuboid(b,x,y,z,0.4375,0.875,0,0.5625,1,1,uv); return true;
+    emitCuboid(b,x,y,z,0.4375,0.875,0,0.5625,1,1,uv);
+    emitCuboid(b,x,y,z,0,0.375,0.4375,1,0.5,0.5625,uv);
+    emitCuboid(b,x,y,z,0,0.875,0.4375,1,1,0.5625,uv); return true;
   }
   if (key.endsWith('_fence_gate')) {
     emitCuboid(b,x,y,z,0,0.375,0.4375,1,0.5,0.5625,uv);
