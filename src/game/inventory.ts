@@ -227,6 +227,23 @@ export function sortContainer(slots: (ItemStack | null)[]): (ItemStack | null)[]
   return out;
 }
 
+export function transformHeldItem(player: PlayerState, slot: number, newKey: string): boolean {
+  const held = player.hotbar[slot];
+  if (!held || !ITEM_BY_KEY[newKey]) return false;
+  const working: PlayerState = {
+    ...player,
+    hotbar: player.hotbar.map(cloneStack),
+    inventory: player.inventory.map(cloneStack),
+  };
+  const current = working.hotbar[slot]!;
+  if (current.count <= 1) working.hotbar[slot] = null;
+  else working.hotbar[slot] = { ...current, count: current.count - 1 };
+  if (addItemToPlayer(working, { key: newKey, count: 1, durability: ITEM_BY_KEY[newKey].durability }) > 0) return false;
+  player.hotbar = working.hotbar;
+  player.inventory = working.inventory;
+  return true;
+}
+
 export function damageToolDurability(stack: ItemStack | null): ItemStack | null {
   if (!stack) return null;
   const def = ITEM_BY_KEY[stack.key];
