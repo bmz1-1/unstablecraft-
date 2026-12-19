@@ -998,7 +998,7 @@ test('partial building blocks emit non-cube geometry', () => {
 
 
 test('passive wildlife spawn tables are biome-aware and deterministic', () => {
-  for (const biome of ['plains', 'forest', 'dark_forest', 'cherry_grove', 'meadow', 'savanna', 'jungle', 'swamp', 'mangrove_swamp', 'taiga', 'snowy'] as const) {
+  for (const biome of ['plains', 'forest', 'birch_forest', 'old_growth_birch_forest', 'flower_forest', 'sunflower_plains', 'dark_forest', 'cherry_grove', 'meadow', 'savanna', 'windswept_savanna', 'windswept_hills', 'windswept_forest', 'jungle', 'swamp', 'mangrove_swamp', 'taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'snowy', 'snowy_plains', 'ice_spikes', 'mountains'] as const) {
     const first = choosePassiveWildlife(biome, 0.42);
     const second = choosePassiveWildlife(biome, 0.42);
     assert.ok(first, `expected passive wildlife in ${biome}`);
