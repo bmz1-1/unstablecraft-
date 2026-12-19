@@ -41,6 +41,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 }) => {
   const [selectedSlot, setSelectedSlot] = useState<{ area: 'hotbar' | 'inv' | 'chest'; index: number } | null>(null);
   const [creativeSearch, setCreativeSearch] = useState('');
+  const [recipeSearch, setRecipeSearch] = useState('');
   const [tab, setTab] = useState<'main' | 'creative'>(isCreative && mode === 'inventory' ? 'creative' : 'main');
 
   const getSlot = (area: 'hotbar' | 'inv' | 'chest', idx: number): ItemStack | null => {
@@ -125,6 +126,17 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     () => RECIPES.filter((r) => r.station === 'hand' || (hasTable && r.station === 'crafting_table') || (hasSmithingTable && r.station === 'smithing_table')),
     [hasTable, hasSmithingTable]
   );
+  const filteredRecipes = useMemo(() => {
+    const query = recipeSearch.trim().toLowerCase();
+    const matching = query
+      ? availableRecipes.filter((recipe) => {
+          const outputName = ITEM_BY_KEY[recipe.result.key]?.name || recipe.result.key;
+          const ingredientNames = recipe.ingredients.map((item) => ITEM_BY_KEY[item.key]?.name || item.key).join(' ');
+          return `${outputName} ${ingredientNames}`.toLowerCase().includes(query);
+        })
+      : availableRecipes;
+    return matching.slice(0, 120);
+  }, [availableRecipes, recipeSearch]);
 
   const filteredCreative = useMemo(() => {
     const q = creativeSearch.trim().toLowerCase();
@@ -488,11 +500,22 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 ) : (
                   <>
                     <div className="flex items-center justify-between text-xs text-[#e8e3d9] font-medium">
-                      <span className="flex items-center gap-1.5"><Hammer className="w-3.5 h-3.5 text-[#75b568]" /> Crafting Recipes</span>
+                      <span className="flex items-center gap-1.5"><Hammer className="w-3.5 h-3.5 text-[#75b568]" /> Crafting Recipes <span className="text-[10px] text-[#849098]">({availableRecipes.length})</span></span>
                       {!hasTable && <span className="text-[11px] text-[#8d989f]">Use Workbench for more</span>}
                     </div>
+                    <input
+                      type="search"
+                      value={recipeSearch}
+                      onChange={(event) => setRecipeSearch(event.target.value)}
+                      placeholder="Search recipes or ingredients…"
+                      aria-label="Search crafting recipes"
+                      className="w-full bg-[#111719] border border-[#354047] px-2.5 py-2 text-xs text-[#e8e3d9] outline-none focus:border-[#75b568]"
+                    />
+                    <div className="text-[10px] text-[#849098]">
+                      Showing {filteredRecipes.length} of {availableRecipes.length} recipes{availableRecipes.length > 120 && !recipeSearch.trim() ? ' · search to find more' : ''}
+                    </div>
                     <div className="space-y-1.5 max-h-60 overflow-y-auto uc-scroll pr-1">
-                      {availableRecipes.map((r) => {
+                      {filteredRecipes.map((r) => {
                         const ok = canCraftRecipe(player, r.id, hasTable, hasSmithingTable);
                         const outName = ITEM_BY_KEY[r.result.key]?.name || r.result.key;
                         return (
