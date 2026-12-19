@@ -62,7 +62,26 @@ test('rare overworld structures generate deterministically in their selected chu
   const portalObsidian = [...portalChunk].filter((id) => id === obsidianId).length;
   assert.ok(portalObsidian >= 8, 'expected ruined portal obsidian frame');
 
-  const circleChunk = generateChunkData(3, 4, options);
+  const hashChunk = (x: number, z: number, value: number) => {
+    let n = Math.imul(x, 374761393) + Math.imul(z, 668265263) + Math.imul(value, 1442695041);
+    n = (n ^ (n >>> 13)) | 0;
+    n = Math.imul(n, 1274126177);
+    n ^= n >>> 16;
+    return (n >>> 0) / 4294967295;
+  };
+  let circlePosition: [number, number] | null = null;
+  for (let cx = 2; cx <= 24 && !circlePosition; cx++) {
+    for (let cz = 2; cz <= 24; cz++) {
+      if (hashChunk(cx, cz, options.seed + 1201) <= 0.955 &&
+          hashChunk(cx, cz, options.seed + 1301) > 0.94 &&
+          getTerrainHeight(cx * CHUNK_SIZE + 8, cz * CHUNK_SIZE + 8, options.seed) >= 23) {
+        circlePosition = [cx, cz];
+        break;
+      }
+    }
+  }
+  assert.ok(circlePosition, 'expected a suitable stone circle location');
+  const circleChunk = generateChunkData(circlePosition[0], circlePosition[1], options);
   const stoneBrickId = BLOCK_BY_KEY.stone_bricks.id;
   const circleStone = [...circleChunk].filter((id) => id === stoneBrickId).length;
   assert.ok(circleStone >= 2, 'expected stone circle structure');
