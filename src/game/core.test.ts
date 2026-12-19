@@ -1211,3 +1211,66 @@ test('new harnesses and safe utility equipment have source-backed crafting recip
   assert.equal(craftRecipe(player, 'mc_armor_stand_0', true), true);
   assert.equal(countItemInPlayer(player, 'armor_stand'), 1);
 });
+
+
+test('smokers cook food twice as fast and reject ores', () => {
+  const smoker = tickFurnace({
+    station: 'smoker',
+    input: { key: 'raw_beef', count: 1 },
+    fuel: { key: 'coal', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 0,
+  }, 1.5);
+  assert.deepEqual(smoker.output, { key: 'cooked_beef', count: 1 });
+  assert.equal(smoker.input, null);
+  assert.equal(smoker.station, 'smoker');
+
+  const rejectedOre = tickFurnace({
+    station: 'smoker',
+    input: { key: 'raw_iron', count: 1 },
+    fuel: { key: 'coal', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 0,
+  }, 2);
+  assert.equal(rejectedOre.progress, 0);
+  assert.equal(rejectedOre.fuelLeft, 0);
+  assert.equal(rejectedOre.input?.key, 'raw_iron');
+});
+
+test('blast furnaces smelt ores twice as fast and reject food', () => {
+  const blast = tickFurnace({
+    station: 'blast_furnace',
+    input: { key: 'raw_iron', count: 1 },
+    fuel: { key: 'coal', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 0,
+  }, 2);
+  assert.deepEqual(blast.output, { key: 'iron_ingot', count: 1 });
+  assert.equal(blast.input, null);
+  assert.equal(blast.station, 'blast_furnace');
+
+  const rejectedFood = tickFurnace({
+    station: 'blast_furnace',
+    input: { key: 'raw_beef', count: 1 },
+    fuel: { key: 'coal', count: 1 },
+    output: null,
+    progress: 0,
+    fuelLeft: 0,
+    fuelMax: 0,
+  }, 2);
+  assert.equal(rejectedFood.progress, 0);
+  assert.equal(rejectedFood.fuelLeft, 0);
+  assert.equal(rejectedFood.input?.key, 'raw_beef');
+});
+
+test('smoker and blast furnace blocks open the correct specialised workstation', () => {
+  assert.equal(BLOCK_BY_KEY.smoker.interactable, 'smoker');
+  assert.equal(BLOCK_BY_KEY.blast_furnace.interactable, 'blast_furnace');
+  assert.equal(BLOCK_BY_KEY.furnace.interactable, 'furnace');
+});
