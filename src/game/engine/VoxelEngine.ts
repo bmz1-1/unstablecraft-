@@ -7,6 +7,7 @@ import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
 import { getFishingBiteDelay, getFishingCatch } from '../fishing';
+import { getGrazingOutcome, getShearingYield } from '../grazing';
 import {
   EntityData,
   EntityKind,
@@ -1013,6 +1014,8 @@ export class VoxelEngine {
       wanderYaw: Math.random() * Math.PI * 2,
       walkPhase: 0,
     };
+    if (data.kind === 'cow' || data.kind === 'sheep') data.grazeTimer ??= 12 + Math.random() * 12;
+    if (data.kind === 'sheep') data.woolReady ??= true;
     const rig = createEntityRig(data);
     if (data.isBaby) rig.group.scale.setScalar(0.55);
     if (data.kind === 'chicken' && !data.isBaby) data.eggTimer = 22 + Math.random() * 28;
@@ -1026,6 +1029,8 @@ export class VoxelEngine {
   private restoreSavedEntity(saved: EntityData): void {
     const data: EntityData = { ...saved };
     if (!data.id || !Number.isFinite(data.x) || !Number.isFinite(data.y) || !Number.isFinite(data.z)) return;
+    if (data.kind === 'cow' || data.kind === 'sheep') data.grazeTimer ??= 12 + Math.random() * 12;
+    if (data.kind === 'sheep') data.woolReady ??= true;
     const rig = createEntityRig(data);
     if (data.isBaby) rig.group.scale.setScalar(0.55);
     rig.group.position.set(data.x, data.y, data.z);
@@ -1647,6 +1652,22 @@ export class VoxelEngine {
         return;
       }
       const heldForEntity = this.getHeldItem();
+      if (e?.data.kind === 'sheep' && heldForEntity?.key === 'shears') {
+        const woolCount = getShearingYield(e.data.woolReady !== false, Math.random());
+        if (woolCount <= 0) {
+          this.callbacks.onChatLog('This sheep needs to graze before its wool grows back.', 'info');
+          return;
+        }
+        e.data.woolReady = false;
+        this.spawnDroppedItem('white_wool', woolCount, e.data.x, e.data.y + 0.45, e.data.z);
+        if (this.world.settings.mode === 'survival') {
+          this.world.player.hotbar[this.world.player.selectedSlot] = damageToolDurability(heldForEntity);
+          this.callbacks.onInventoryChange();
+        }
+        this.sound.playChime();
+        this.callbacks.onChatLog(`Sheared ${woolCount} wool.`, 'info');
+        return;
+      }
       if (e && heldForEntity?.key === 'name_tag') {
         const name = window.prompt('Enter a name for this creature:', e.data.name);
         if (name && name.trim()) {
@@ -2736,6 +2757,25 @@ export class VoxelEngine {
         rig.group.position.set(data.x, data.y, data.z);
         rig.group.rotation.y = data.yaw;
         continue;
+      }
+
+      if (data.kind === 'cow' || data.kind === 'sheep') {
+        data.grazeTimer = Math.max(0, (data.grazeTimer ?? 12) - dt);
+        if (data.grazeTimer <= 0) {
+          const gx = Math.floor(data.x);
+          const gy = Math.floor(data.y) - 1;
+          const gz = Math.floor(data.z);
+          const groundKey = BLOCK_BY_ID[this.getBlockAt(gx, gy, gz)]?.key ?? '';
+          const outcome = getGrazingOutcome(data.kind, groundKey, data.woolReady !== false);
+          if (outcome) {
+            this.setBlockAt(gx, gy, gz, BLOCK_BY_KEY[outcome.blockKey].id);
+            data.woolReady = outcome.woolReady;
+            data.grazeTimer = 18 + Math.random() * 14;
+            this.emitParticles(data.x, data.y + 0.15, data.z, '#78a84d', 3, 0.7);
+          } else {
+            data.grazeTimer = 3 + Math.random() * 4;
+          }
+        }
       }
 
       if (data.kind === 'hawk') {
