@@ -295,11 +295,13 @@ test('ore drops respect pickaxe harvest tiers, including fast but weak gold tool
   const ancientDebris = BLOCK_BY_KEY.ancient_debris;
   const ironPick = { key: 'iron_pickaxe', count: 1 };
   const diamondPick = { key: 'diamond_pickaxe', count: 1 };
+  const netheritePick = { key: 'netherite_pickaxe', count: 1 };
   const goldPick = { key: 'gold_pickaxe', count: 1 };
   assert.equal(canHarvestBlock(diamondOre, null), false);
   assert.equal(canHarvestBlock(diamondOre, ironPick), true);
   assert.equal(canHarvestBlock(diamondOre, goldPick), false);
   assert.equal(canHarvestBlock(ancientDebris, diamondPick), true);
+  assert.equal(canHarvestBlock(ancientDebris, netheritePick), true);
   assert.equal(canHarvestBlock(ancientDebris, ironPick), false);
 });
 
