@@ -316,8 +316,10 @@ export default function App() {
       window.setTimeout(() => {
         const startWorld = async () => {
           try {
-            const engine = engineRef.current ?? await enginePromiseRef.current;
-            if (!engine) throw new Error('The game engine did not load.');
+            while (!engineRef.current && !enginePromiseRef.current) {
+              await new Promise<void>((resolve) => window.setTimeout(resolve, 16));
+            }
+            const engine = engineRef.current ?? await enginePromiseRef.current!;
             setActiveWorld(world);
             engine.loadWorldSession(world, smpEv, smpCfg);
             setScreen('playing');
@@ -556,6 +558,11 @@ export default function App() {
       {notice && (
         <div className="fixed top-4 right-4 z-50 px-4 py-2 bg-[#1c261d] border border-[#5fa052] text-xs font-medium text-[#e8f0e6]">
           {notice}
+        </div>
+      )}
+      {engineLoadFailed && (
+        <div role="alert" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-[#3b2422] border border-[#a75d50] text-xs font-medium text-[#f5ded8]">
+          The 3D engine failed to load. Reload the page and try again.
         </div>
       )}
 
