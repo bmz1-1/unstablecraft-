@@ -1798,7 +1798,7 @@ const nonBlockItems: ItemDef[] = [
 ];
 
 export const ITEMS: ItemDef[] = [
-  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && !b.key.startsWith('water_flow_') && !/_stage_\\d$/.test(b.key) && !b.key.endsWith('_open')).map((b): ItemDef => ({
+  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && !b.key.startsWith('water_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open')).map((b): ItemDef => ({
     key: b.key,
     name: b.name,
     category: b.category,
