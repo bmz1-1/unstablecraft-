@@ -13,7 +13,7 @@ const TREE_FAMILIES: Record<string, { log: string; leaves: string; height: numbe
   jungle_sapling: { log: 'jungle_log', leaves: 'jungle_leaves', height: 8, style: 'jungle' },
   acacia_sapling: { log: 'acacia_log', leaves: 'acacia_leaves', height: 5, style: 'flat' },
   dark_oak_sapling: { log: 'dark_oak_log', leaves: 'dark_oak_leaves', height: 7, style: 'jungle' },
-  mangrove_sapling: { log: 'mangrove_log', leaves: 'mangrove_leaves', height: 6, style: 'mangrove' },
+  mangrove_propagule: { log: 'mangrove_log', leaves: 'mangrove_leaves', height: 6, style: 'mangrove' },
   cherry_sapling: { log: 'cherry_log', leaves: 'cherry_leaves', height: 6, style: 'round' },
   pale_oak_sapling: { log: 'pale_oak_log', leaves: 'pale_oak_leaves', height: 7, style: 'pale' },
 };
