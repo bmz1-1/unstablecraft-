@@ -1,6 +1,7 @@
 import { ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 
 const RECIPE_BY_ID = new Map(RECIPES.map((recipe) => [recipe.id, recipe] as const));
+const FURNACE_RECIPE_BY_INPUT = new Map(RECIPES.filter((recipe) => recipe.station === 'furnace').map((recipe) => [recipe.ingredients[0]?.key, recipe] as const));
 import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from './types';
 
 export function findQuickSwapSlot(hotbar: (ItemStack | null)[], selectedSlot: number): number {
@@ -156,9 +157,7 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
     return next;
   }
 
-  const recipe = RECIPES.find(
-    (r) => r.station === 'furnace' && r.ingredients[0].key === next.input!.key
-  );
+  const recipe = FURNACE_RECIPE_BY_INPUT.get(next.input.key);
   if (!recipe) {
     next.progress = 0;
     return next;
