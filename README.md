@@ -6,7 +6,7 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 
 - 3D voxel world engine with procedural chunk generation across 33 biome types, including Birch/Flower forests, Ice Spikes, deep/frozen oceans, Windswept variants, Cherry Grove, Badlands, Mangrove Swamp, Mushroom Fields, Dark Forest, and Pale Garden; includes ruins, geodes, cave lava pockets, and pointed dripstone.
 - Singleplayer worlds with IndexedDB persistence plus localStorage fallback, 30-second autosaves, saved wildlife, passive aquatic fish, fishing with timed bites and collectible drops, farm-animal breeding and baby growth, cow/sheep grazing, sheep wool regrowth and shearing, species-aware sapling growth, and difficulty-aware hunger/starvation.
-- Inventory, transactional crafting, a searchable catalogue with 1,313 additional safe Java 1.21.11 recipe definitions, ordinary furnaces, food-only smokers, ore-only blast furnaces, four-slot fuel-free campfires, expanded fuel progression, chests, equipment, and HUD.
+- Inventory, transactional crafting, a searchable catalogue with 1,360 additional safe Java 1.21.11 recipe definitions, ordinary furnaces, food-only smokers, ore-only blast furnaces, four-slot fuel-free campfires, expanded fuel progression, chests, equipment, and HUD.
 - Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
 - UnstableSMP event lobby, named factions, local AI opponents, custom kits, and slash commands.
 - Nearby torch, lantern, glow-block and lava lighting using a bounded local-light pool; mobile controls and desktop keyboard/mouse support.
