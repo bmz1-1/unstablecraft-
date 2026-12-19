@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SoundEngine } from '../audio';
-import { addItemToPlayer, computeArmorPoints, damageToolDurability } from '../inventory';
+import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot } from '../inventory';
 import { BLOCK_BY_ID, ITEM_BY_KEY } from '../registry';
 import {
   EntityData,
@@ -1985,18 +1985,7 @@ export class VoxelEngine {
 
     // Quick-swap between a sword and mace in the hotbar (F key).
     if (e.code === 'KeyF' && this.world) {
-      const hotbar = this.world.player.hotbar;
-      const held = hotbar[this.world.player.selectedSlot];
-      const heldKind = held ? ITEM_BY_KEY[held.key]?.toolKind : undefined;
-      const wantedKind = heldKind === 'mace' ? 'sword' : 'mace';
-      let target = hotbar.findIndex((stack, index) =>
-        index !== this.world!.player.selectedSlot && !!stack && ITEM_BY_KEY[stack.key]?.toolKind === wantedKind
-      );
-      if (target < 0 && heldKind !== 'sword' && heldKind !== 'mace') {
-        target = hotbar.findIndex((stack, index) =>
-          index !== this.world!.player.selectedSlot && !!stack && ITEM_BY_KEY[stack.key]?.toolKind === 'sword'
-        );
-      }
+      const target = findQuickSwapSlot(this.world.player.hotbar, this.world.player.selectedSlot);
       if (target >= 0) {
         e.preventDefault();
         this.selectHotbarSlot(target);
