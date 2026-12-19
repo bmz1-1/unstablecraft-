@@ -27299,5 +27299,985 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
         "count": 1
       }
     ]
+  },
+  {
+    "id": "mc_white_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "white_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "white_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_white_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "white_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "white_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_orange_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "orange_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "orange_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_orange_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "orange_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "orange_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_magenta_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "magenta_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "magenta_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_magenta_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "magenta_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "magenta_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_light_blue_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "light_blue_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "light_blue_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_light_blue_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "light_blue_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "light_blue_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_yellow_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "yellow_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "yellow_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_yellow_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "yellow_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "yellow_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_lime_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "lime_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "lime_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_lime_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "lime_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "lime_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_pink_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "pink_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "pink_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_pink_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "pink_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "pink_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_gray_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "gray_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "gray_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_gray_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "gray_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "gray_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_light_gray_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "light_gray_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "light_gray_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_light_gray_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "light_gray_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "light_gray_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_cyan_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "cyan_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "cyan_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_cyan_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "cyan_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "cyan_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_purple_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "purple_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "purple_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_purple_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "purple_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "purple_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_blue_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "blue_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "blue_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_blue_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "blue_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "blue_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_brown_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "brown_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "brown_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_brown_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "brown_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "brown_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_green_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "green_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "green_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_green_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "green_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "green_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_red_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "red_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "red_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_red_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "red_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "red_dye",
+        "count": 1
+      },
+      {
+        "key": "black_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_black_harness_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "black_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 3
+      },
+      {
+        "key": "glass",
+        "count": 2
+      },
+      {
+        "key": "black_wool",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "BCB"
+    ]
+  },
+  {
+    "id": "mc_black_harness_1",
+    "station": "hand",
+    "result": {
+      "key": "black_harness",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "black_dye",
+        "count": 1
+      },
+      {
+        "key": "blue_harness",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_bowl_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cherry_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_1",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "bamboo_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_2",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "mangrove_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_3",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "warped_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_4",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "crimson_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_5",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "pale_oak_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_6",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "dark_oak_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_7",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "acacia_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_8",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "jungle_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_9",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "birch_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_10",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "spruce_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_bowl_11",
+    "station": "crafting_table",
+    "result": {
+      "key": "bowl",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "oak_planks",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_armor_stand_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "armor_stand",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "stick",
+        "count": 6
+      },
+      {
+        "key": "smooth_stone_slab",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      "AAA",
+      " A ",
+      "ABA"
+    ]
+  },
+  {
+    "id": "mc_turtle_helmet_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "turtle_helmet",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "turtle_scute",
+        "count": 5
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "A A"
+    ]
+  },
+  {
+    "id": "mc_leather_horse_armor_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "leather_horse_armor",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "leather",
+        "count": 7
+      }
+    ],
+    "pattern": [
+      "A A",
+      "AAA",
+      "A A"
+    ]
   }
 ];
