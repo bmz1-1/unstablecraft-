@@ -12,7 +12,7 @@ import { ITEMS, ITEM_BY_KEY, RECIPES, VILLAGER_TRADES } from '../game/registry';
 import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from '../game/types';
 import { ItemIcon } from './ItemIcon';
 
-export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
+export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
 
 interface InventoryModalProps {
   mode: StationMode;
@@ -121,6 +121,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   };
 
   const hasTable = mode === 'crafting_table';
+  const hasFurnace = mode === 'furnace' || mode === 'smoker' || mode === 'blast_furnace';
   const hasSmithingTable = mode === 'smithing_table';
   const availableRecipes = useMemo(
     () => RECIPES.filter((r) => r.station === 'hand' || (hasTable && r.station === 'crafting_table') || (hasSmithingTable && r.station === 'smithing_table')),
@@ -147,6 +148,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     inventory: 'Inventory & Crafting',
     crafting_table: 'Workbench (3×3 Recipes)',
     furnace: 'Furnace Smelting',
+    smoker: 'Smoker Cooking',
+    blast_furnace: 'Blast Furnace Smelting',
     chest: 'Storage Chest',
     anvil: 'Forging Anvil',
     smithing_table: 'Smithing Table',
@@ -366,13 +369,18 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       })}
                     </div>
                   </>
-                ) : mode === 'furnace' && furnace && onUpdateFurnace ? (
+                ) : hasFurnace && furnace && onUpdateFurnace ? (
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-xs text-[#e6e1d7] font-medium">
-                      <Flame className="w-4 h-4 text-[#e0933b]" /> Smelting Chamber
+                      <Flame className="w-4 h-4 text-[#e0933b]" />
+                      {mode === 'smoker' ? 'Food Cooking Chamber' : mode === 'blast_furnace' ? 'Ore Smelting Chamber' : 'Smelting Chamber'}
                     </div>
                     <p className="text-[11px] text-[#9aa5ac]">
-                      Smelt ores, raw metals, food, sand, clay, cactus, sponges and wood using coal, charcoal or wooden fuel.
+                      {mode === 'smoker'
+                        ? 'Cook food twice as fast as a regular furnace. Use coal, charcoal or wooden fuel.'
+                        : mode === 'blast_furnace'
+                        ? 'Smelt ores and raw metals twice as fast as a regular furnace. Use coal, charcoal or wooden fuel.'
+                        : 'Smelt ores, raw metals, food, sand, clay, cactus, sponges and wood using coal, charcoal or wooden fuel.'}
                     </p>
                     <div className="flex items-center gap-3">
                       <button
