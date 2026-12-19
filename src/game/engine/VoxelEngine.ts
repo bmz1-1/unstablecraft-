@@ -71,7 +71,7 @@ interface Particle {
   color: THREE.Color;
 }
 
-type ProjectileKind = 'arrow' | 'trident' | 'egg' | 'wind_charge';
+type ProjectileKind = 'arrow' | 'trident' | 'egg' | 'wind_charge' | 'firework';
 interface GameProjectile { kind: ProjectileKind; mesh: THREE.Mesh; velocity: THREE.Vector3; age: number; damage: number; returning: boolean; }
 interface PrimedTnt { x: number; y: number; z: number; fuse: number; mesh: THREE.Mesh; }
 interface CrystalObject { x: number; y: number; z: number; mesh: THREE.Group; phase: number; }
@@ -900,6 +900,11 @@ export class VoxelEngine {
   }
 
   private spawnInitialWildlife(titleOnly: boolean): void {
+    if (!titleOnly) {
+      for (const [x, z] of [[4, -8], [9, 4], [-11, 2]] as [number, number][]) {
+        this.spawnEntity({ kind: 'chicken', name: 'Chicken', behavior: 'passive', x, y: this.findSafeSurfaceY(x, z), z, hp: 4, maxHp: 4, isAi: true, color: '#eee9d9', accentColor: '#cda34b' });
+      }
+    }
     // Villager trader right outside starter cabin
     const vy = this.findSafeSurfaceY(7, 10);
     this.spawnEntity({ kind: 'villager', name: 'Frontier Trader', behavior: 'npc', x: 7.5, y: vy, z: 10.5, hp: 20, maxHp: 20, isAi: true, color: '#6b533e', accentColor: '#c99b4a' });
@@ -1301,6 +1306,10 @@ export class VoxelEngine {
     }
     const p = this.world.player, pd = Math.hypot(p.x - x, p.y + 0.9 - y, p.z - z);
     if (pd < radius && damage > 0) this.damagePlayer(damage * (1 - pd / radius), x, z);
+    else if (pd < radius && damage === 0) {
+      const dx = p.x - x, dz = p.z - z, len = Math.max(0.1, Math.hypot(dx, dz)), push = (1 - pd / radius) * 8;
+      p.vx += dx / len * push; p.vz += dz / len * push; p.vy = Math.max(p.vy, push * 0.65);
+    }
     if (breakBlocks) {
       const bx = Math.floor(x), by = Math.floor(y), bz = Math.floor(z);
       for (let ox = -Math.ceil(radius); ox <= Math.ceil(radius); ox++) for (let oy = -Math.ceil(radius); oy <= Math.ceil(radius); oy++) for (let oz = -Math.ceil(radius); oz <= Math.ceil(radius); oz++) {
@@ -1335,7 +1344,7 @@ export class VoxelEngine {
         if (q.kind === 'trident' && !q.returning) { q.returning = true; continue; }
         this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1); continue;
       }
-      if (q.kind !== 'wind_charge') q.velocity.y -= (q.kind === 'arrow' || q.kind === 'trident' ? 9.8 : 3.2) * dt;
+      if (q.kind !== 'wind_charge') q.velocity.y -= (q.kind === 'arrow' || q.kind === 'trident' ? 9.8 : q.kind === 'firework' ? -0.6 : 3.2) * dt;
       const old = q.mesh.position.clone(); q.mesh.position.addScaledVector(q.velocity, dt);
       const travel = q.mesh.position.distanceTo(old), dir = q.mesh.position.clone().sub(old).normalize();
       const blockHit = travel > 0.001 && !!raycastVoxels(old.x, old.y, old.z, dir.x, dir.y, dir.z, travel + 0.08, this.getBlockAt, id => id !== 0 && !!BLOCK_BY_ID[id] && !BLOCK_BY_ID[id].liquid);
@@ -1351,6 +1360,7 @@ export class VoxelEngine {
       }
       if (blockHit || target) {
         if (q.kind === 'wind_charge') this.explodeAt(q.mesh.position.x, q.mesh.position.y, q.mesh.position.z, 4, 0, false);
+        if (q.kind === 'firework') this.explodeAt(q.mesh.position.x, q.mesh.position.y, q.mesh.position.z, 2.5, 4, false);
         if (q.kind === 'trident' && !q.returning) { q.returning = true; continue; }
         this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); this.projectiles.splice(i, 1);
       }
