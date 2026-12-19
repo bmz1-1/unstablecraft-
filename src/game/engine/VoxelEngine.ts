@@ -1341,7 +1341,7 @@ export class VoxelEngine {
       return;
     }
 
-    // 3. Eat food or drink potion
+    // Wind charges create a short-range gust that launches nearby entities.\n    if (held.key === 'wind_charge') {\n      const originX = this.targetHit ? this.targetHit.x + 0.5 : p.x + Math.sin(p.yaw) * 3;\n      const originY = this.targetHit ? this.targetHit.y + 0.5 : p.y + 1;\n      const originZ = this.targetHit ? this.targetHit.z + 0.5 : p.z + Math.cos(p.yaw) * 3;\n      for (const entry of this.entities.values()) {\n        const dx = entry.data.x - originX;\n        const dy = entry.data.y + 0.8 - originY;\n        const dz = entry.data.z - originZ;\n        const distance = Math.hypot(dx, dy, dz);\n        if (distance > 5 || distance < 0.001) continue;\n        const strength = (1 - distance / 5) * 11;\n        entry.data.vx += (dx / distance) * strength;\n        entry.data.vy += Math.max(2.5, (dy / distance) * strength + 3);\n        entry.data.vz += (dz / distance) * strength;\n      }\n      if (this.world.settings.mode === 'survival') this.consumeHeldOne();\n      this.emitParticles(originX, originY, originZ, '#c8e7ec', 18, 5);\n      this.sound.playChime();\n      this.callbacks.onChatLog('Wind charge released.', 'info');\n      return;\n    }\n\n    // 3. Eat food or drink potion
     if (def.foodPoints && p.hunger < p.maxHunger) {
       p.hunger = Math.min(p.maxHunger, p.hunger + def.foodPoints);
       p.saturation = Math.min(10, p.saturation + (def.saturation ?? 2));
