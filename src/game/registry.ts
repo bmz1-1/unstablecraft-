@@ -1914,6 +1914,25 @@ const nonBlockItems: ItemDef[] = [
   { key: 'potion', name: 'Potion', category: 'potion', maxStack: 1, color: '#a65bca', iconKey: 'potion' },
   { key: 'dragon_breath', name: "Dragon's Breath", category: 'material', maxStack: 64, color: '#a46ac0', iconKey: 'dragon_breath' },
   { key: 'ominous_bottle', name: 'Ominous Bottle', category: 'potion', maxStack: 64, color: '#496b9c', iconKey: 'ominous_bottle' },
+
+  // Remaining Java 1.21.11 registry entries. These are inventory-only entries:
+  // no weapon damage, projectile launching, minecart detonation or explosive effects.
+  { key: 'tnt_minecart', name: 'TNT Minecart', category: 'utility', maxStack: 1, color: '#b94a42', iconKey: 'tnt_minecart' },
+  { key: 'wooden_sword', name: 'Wooden Sword', category: 'weapon', maxStack: 1, color: '#a8794f', iconKey: 'wooden_sword' },
+  { key: 'copper_sword', name: 'Copper Sword', category: 'weapon', maxStack: 1, color: '#c47b55', iconKey: 'copper_sword' },
+  { key: 'golden_sword', name: 'Golden Sword', category: 'weapon', maxStack: 1, color: '#e0b946', iconKey: 'golden_sword' },
+  { key: 'fire_charge', name: 'Fire Charge', category: 'material', maxStack: 64, color: '#e07835', iconKey: 'fire_charge' },
+  { key: 'firework_star', name: 'Firework Star', category: 'material', maxStack: 64, color: '#c76bce', iconKey: 'firework_star' },
+  { key: 'splash_potion', name: 'Splash Potion', category: 'potion', maxStack: 1, color: '#a65bca', iconKey: 'splash_potion' },
+  { key: 'tipped_arrow', name: 'Tipped Arrow', category: 'material', maxStack: 64, color: '#9b70b6', iconKey: 'tipped_arrow' },
+  { key: 'lingering_potion', name: 'Lingering Potion', category: 'potion', maxStack: 1, color: '#8e58b4', iconKey: 'lingering_potion' },
+  { key: 'wooden_spear', name: 'Wooden Spear', category: 'weapon', maxStack: 1, color: '#a8794f', iconKey: 'wooden_spear' },
+  { key: 'stone_spear', name: 'Stone Spear', category: 'weapon', maxStack: 1, color: '#858585', iconKey: 'stone_spear' },
+  { key: 'copper_spear', name: 'Copper Spear', category: 'weapon', maxStack: 1, color: '#c47b55', iconKey: 'copper_spear' },
+  { key: 'iron_spear', name: 'Iron Spear', category: 'weapon', maxStack: 1, color: '#c3c7c9', iconKey: 'iron_spear' },
+  { key: 'golden_spear', name: 'Golden Spear', category: 'weapon', maxStack: 1, color: '#e0b946', iconKey: 'golden_spear' },
+  { key: 'diamond_spear', name: 'Diamond Spear', category: 'weapon', maxStack: 1, color: '#55c8bd', iconKey: 'diamond_spear' },
+  { key: 'netherite_spear', name: 'Netherite Spear', category: 'weapon', maxStack: 1, color: '#51464c', iconKey: 'netherite_spear' },
 ];
 
 export const ITEMS: ItemDef[] = [
