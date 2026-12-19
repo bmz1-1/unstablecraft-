@@ -45,6 +45,7 @@ import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEMS, ITEM_BY_KEY, RECIPES, SMELT_
 import { calculateRedstoneNetwork, redstonePositionKey } from './redstone';
 import { addCompost, getCompostChance } from './composting';
 import { canSleepAtWorldTime, hasNearbyHostile } from './sleep';
+import { generateChunkData } from './worldgen';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
@@ -1534,4 +1535,35 @@ test('village residents remain non-hostile and respect their small population ca
   assert.equal(canSpawnVillageResident(true, 2), false);
   assert.equal(canSpawnVillageResident(false, 0), false);
   assert.equal(canSpawnVillageResident(true, -1), false);
+});
+
+
+test('Nether chunks use netherrack, bedrock boundaries, and dimension-specific terrain', () => {
+  const chunk = generateChunkData(0, 0, {
+    seed: 12345, caves: true, structures: false, flatWorld: false, dimension: 'nether',
+  });
+  const count = (key: string) => {
+    const id = BLOCK_BY_KEY[key]?.id;
+    assert.ok(id, `missing block ${key}`);
+    return chunk.reduce((total, blockId) => total + (blockId === id ? 1 : 0), 0);
+  };
+  assert.ok(count('netherrack') > 1000);
+  assert.ok(count('bedrock') > 0);
+  assert.ok(count('lava') > 0);
+  assert.equal(count('grass_block'), 0);
+});
+
+test('End central island generates end stone and fixed obsidian pillars over the void', () => {
+  const chunk = generateChunkData(0, 0, {
+    seed: 12345, caves: false, structures: false, flatWorld: false, dimension: 'end',
+  });
+  const count = (key: string) => {
+    const id = BLOCK_BY_KEY[key]?.id;
+    assert.ok(id, `missing block ${key}`);
+    return chunk.reduce((total, blockId) => total + (blockId === id ? 1 : 0), 0);
+  };
+  assert.ok(count('end_stone') > 100);
+  assert.ok(count('obsidian') > 20);
+  assert.equal(count('grass_block'), 0);
+  assert.equal(count('netherrack'), 0);
 });
