@@ -33,7 +33,7 @@ export type ItemCategory =
 export type SoundMaterial = 'grass' | 'stone' | 'wood' | 'sand' | 'glass' | 'metal' | 'water' | 'snow' | 'foliage';
 
 export type ArmorSlot = 'helmet' | 'chestplate' | 'leggings' | 'boots';
-export type ToolKind = 'pickaxe' | 'axe' | 'shovel' | 'sword' | 'hoe' | 'fishing_rod' | 'bow';
+export type ToolKind = 'pickaxe' | 'axe' | 'shovel' | 'sword' | 'mace' | 'hoe' | 'fishing_rod' | 'bow';
 
 export interface BlockDef {
   id: number;
