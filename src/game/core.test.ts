@@ -20,7 +20,7 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer } from './storage';
 import { getSmpEvent } from './smpData';
-import { BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
+import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
 import { findQuickSwapSlot } from './inventory';
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
@@ -204,6 +204,41 @@ test('mace is in the Null kit and F quick-swap selects the opposite weapon', () 
   assert.equal(findQuickSwapSlot(hotbar, 0), 1);
   assert.equal(findQuickSwapSlot(hotbar, 1), 0);
   assert.equal(findQuickSwapSlot(hotbar, 2), 0);
+});
+
+
+test('expanded vanilla content has unique block ids, valid items, and complete recipes', () => {
+  const addedBlocks = [
+    'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice',
+    'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block',
+    'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block',
+    'netherrack_bricks', 'end_rod_block', 'red_sand',
+  ];
+  const addedItems = [
+    'flint', 'nether_quartz', 'bone', 'bone_meal', 'rotten_flesh',
+    'raw_porkchop', 'cooked_porkchop', 'raw_chicken', 'cooked_chicken',
+    'raw_mutton', 'cooked_mutton', 'potato', 'baked_potato', 'carrot',
+    'gold_sword', 'netherite_pickaxe', 'netherite_axe', 'netherite_shovel',
+    'netherite_hoe', 'netherite_sword', 'netherite_helmet',
+    'netherite_chestplate', 'netherite_leggings', 'netherite_boots',
+  ];
+  for (const key of addedBlocks) assert.ok(BLOCK_BY_KEY[key], `missing block: ${key}`);
+  for (const key of addedItems) assert.ok(ITEM_BY_KEY[key], `missing item: ${key}`);
+  const recipeRequired = addedItems.filter((key) =>
+    !['flint', 'nether_quartz', 'bone', 'rotten_flesh', 'raw_porkchop', 'raw_chicken', 'raw_mutton', 'potato', 'carrot'].includes(key)
+  );
+  for (const key of recipeRequired) {
+    assert.ok(RECIPES.some((recipe) => recipe.id === key), `missing recipe: ${key}`);
+  }
+  assert.equal(new Set(BLOCKS.map((block) => block.id)).size, BLOCKS.length);
+  assert.equal(new Set(BLOCKS.map((block) => block.key)).size, BLOCKS.length);
+  assert.equal(new Set(RECIPES.map((recipe) => recipe.id)).size, RECIPES.length);
+  for (const recipe of RECIPES) {
+    assert.ok(ITEM_BY_KEY[recipe.result.key], `unknown output in ${recipe.id}`);
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(ITEM_BY_KEY[ingredient.key], `unknown ingredient ${ingredient.key} in ${recipe.id}`);
+    }
+  }
 });
 
 test('UnstableSMP commands enforce admin checks and handle team/kit/pause actions', () => {
