@@ -46,7 +46,7 @@ Current Unstablecraft registry counts include custom content. Vanilla-name match
 
 The following working subsets were added after the coverage figures above were generated. The name-count table is a point-in-time registry snapshot; these changes are behaviour additions and should not be read as proof of full vanilla parity.
 
-- **Survival:** starvation now applies difficulty-specific health limits; Peaceful refills hunger and restores health.
+- **Survival:** starvation now applies difficulty-specific health limits; Peaceful refills hunger and restores health. Beds can be used during the night when no hostile creature is nearby; successful sleep skips to morning and stores a respawn point that is validated when respawning.
 - **Overworld:** the procedural biome catalogue now includes 33 variants, with terrain and vegetation rules for the added birch, flower, snowy, old-growth taiga, deep/frozen ocean, stony shore, and windswept variants.
 - **Fishing and aquatic life:** passive fish spawn in water-biome families; the fishing rod can cast at water, show a bobber and line, receive timed bites, and produce collectible catches.
 - **Animal behaviour:** cows and sheep graze grass into dirt; sheep regain wool after grazing; shears have durability and create physical wool drops.
@@ -54,7 +54,7 @@ The following working subsets were added after the coverage figures above were g
 - **Cooking stations:** smokers accept food and cook it twice as fast; blast furnaces accept ores/raw metals and smelt them twice as fast; campfires have four independent saved cooking slots, need no fuel, and cook food over 30 seconds.
 - **Safe redstone building automation:** levers, timed buttons, occupied pressure plates, decaying wire signals, lamps, and ordinary doors/trapdoors/fence gates are connected. This does not implement the full redstone component set, and explosive/combat blocks are not circuit outputs.
 
-These systems have focused regression coverage. At the latest verified checkpoint, all 78 core tests, TypeScript checking, and the production build passed.
+These systems have focused regression coverage. At the latest verified checkpoint, all 80 core tests, TypeScript checking, and the production build passed.
 
 ## 1.21.11-specific content gaps
 
