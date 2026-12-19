@@ -78,6 +78,7 @@ export interface ItemDef {
   foodPoints?: number;
   saturation?: number;
   potionEffect?: 'swiftness' | 'healing' | 'strength' | 'regen' | 'night_vision';
+  projectileKind?: 'arrow' | 'trident' | 'egg' | 'wind_charge' | 'firework';
   spawnEntity?: EntityKind;
   iconKey?: string;
 }
@@ -203,6 +204,8 @@ export type EntityKind =
   | 'sentinel'
   | 'carp'
   | 'hawk'
+  | 'chicken'
+  | 'end_crystal'
   | 'villager'
   | 'fighter';
 
@@ -235,6 +238,8 @@ export interface EntityData {
   wanderTimer: number;
   wanderYaw: number;
   breedCooldown?: number;
+  eggTimer?: number;
+  customName?: string;
   tamed?: boolean;
   color: string;
   accentColor: string;
