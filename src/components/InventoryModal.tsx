@@ -10,10 +10,10 @@ import {
   canCookOnCampfire,
 } from '../game/inventory';
 import { ITEMS, ITEM_BY_KEY, RECIPES, VILLAGER_TRADES } from '../game/registry';
-import { ArmorSlot, CampfireState, FurnaceState, ItemStack, PlayerState } from '../game/types';
+import { ArmorSlot, CampfireState, FurnaceState, ItemStack, PlayerState, Recipe } from '../game/types';
 import { ItemIcon } from './ItemIcon';
 
-export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
+export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'stonecutter' | 'loom' | 'cartography_table' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
 
 interface InventoryModalProps {
   mode: StationMode;
@@ -128,9 +128,20 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   const hasTable = mode === 'crafting_table';
   const hasFurnace = mode === 'furnace' || mode === 'smoker' || mode === 'blast_furnace';
   const hasSmithingTable = mode === 'smithing_table';
+  const recipeStation: Recipe['station'] =
+    mode === 'stonecutter' || mode === 'loom' || mode === 'cartography_table'
+      ? mode
+      : mode === 'crafting_table' || mode === 'smithing_table'
+        ? mode
+        : 'hand';
   const availableRecipes = useMemo(
-    () => RECIPES.filter((r) => r.station === 'hand' || (hasTable && r.station === 'crafting_table') || (hasSmithingTable && r.station === 'smithing_table')),
-    [hasTable, hasSmithingTable]
+    () => RECIPES.filter((r) =>
+      r.station === 'hand' ||
+      (hasTable && r.station === 'crafting_table') ||
+      (hasSmithingTable && r.station === 'smithing_table') ||
+      r.station === recipeStation
+    ),
+    [hasTable, hasSmithingTable, recipeStation]
   );
   const filteredRecipes = useMemo(() => {
     const query = recipeSearch.trim().toLowerCase();
@@ -156,6 +167,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     smoker: 'Smoker Cooking',
     blast_furnace: 'Blast Furnace Smelting',
     campfire: 'Campfire Cooking',
+    stonecutter: 'Stonecutter',
+    loom: 'Loom Patterns',
+    cartography_table: 'Cartography Table',
     chest: 'Storage Chest',
     anvil: 'Forging Anvil',
     smithing_table: 'Smithing Table',
@@ -601,7 +615,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                     </div>
                     <div className="space-y-1.5 max-h-60 overflow-y-auto uc-scroll pr-1">
                       {filteredRecipes.map((r) => {
-                        const ok = canCraftRecipe(player, r.id, hasTable, hasSmithingTable);
+                        const ok = canCraftRecipe(player, r.id, hasTable, hasSmithingTable, recipeStation);
                         const outName = ITEM_BY_KEY[r.result.key]?.name || r.result.key;
                         return (
                           <button
@@ -609,7 +623,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             type="button"
                             disabled={!ok}
                             onClick={() => {
-                              if (craftRecipe(player, r.id, hasTable, hasSmithingTable)) onUpdatePlayer();
+                              if (craftRecipe(player, r.id, hasTable, hasSmithingTable, recipeStation)) onUpdatePlayer();
                             }}
                             className={`w-full flex items-center justify-between gap-2 p-1.5 text-left border ${
                               ok
