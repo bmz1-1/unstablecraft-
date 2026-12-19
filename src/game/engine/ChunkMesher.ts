@@ -137,11 +137,11 @@ function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: 
     emitCuboid(b,x,y,z,0.375,0.375,0,0.625,0.625,0.125,uv);
     return true;
   }
-  if (key === 'chain') {
+  if (key === 'iron_chain' || key.endsWith('_copper_chain')) {
     emitCuboid(b,x,y,z,0.4375,0,0.4375,0.5625,1,0.5625,uv);
     return true;
   }
-  if (key.endsWith('_ladder')) {
+  if (key === 'ladder' || key.endsWith('_ladder')) {
     emitCuboid(b,x,y,z,0.0625,0,0,0.9375,1,0.0625,uv);
     return true;
   }
