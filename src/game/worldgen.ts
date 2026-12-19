@@ -211,6 +211,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idTallGrass = B('tall_grass');
   const idFlowerRed = B('flower_red');
   const idFlowerGold = B('flower_gold');
+  const idSugarCane = B('sugar_cane');
 
   const set = (lx: number, y: number, lz: number, id: number) => {
     if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE || y < 0 || y >= CHUNK_HEIGHT) return;
@@ -316,6 +317,18 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         if (h < SEA_LEVEL || h > CHUNK_HEIGHT - 12) continue;
         const r = hash2D(wx, wz, opts.seed + 555);
 
+        // Sugar cane naturally grows in short clusters beside water on sand or grass.
+        if (r > 0.975 && (biome === 'swamp' || biome === 'jungle' || biome === 'beach' || biome === 'plains')) {
+          const adjacentWater = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => {
+            const nx=lx+dx, nz=lz+dz;
+            return nx>=0 && nx<CHUNK_SIZE && nz>=0 && nz<CHUNK_SIZE && data[chunkIndex(nx, SEA_LEVEL, nz)]===idWater;
+          });
+          const groundId=data[chunkIndex(lx,h,lz)];
+          if (adjacentWater && (groundId===idSand || groundId===idGrass || groundId===idDirt)) {
+            const height=1+(Math.floor(hash2D(wx,wz,opts.seed+1701)*3));
+            for(let cy=1;cy<=height;cy++) set(lx,h+cy,lz,idSugarCane);
+          }
+        }
         if (biome === 'desert' && r > 0.965) {
           const ch = 2 + (Math.floor(r * 100) % 2);
           for (let cy = 1; cy <= ch; cy++) set(lx, h + cy, lz, idCactus);
