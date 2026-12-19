@@ -27,7 +27,7 @@ import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
 import { getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
-import { choosePassiveWildlife } from './wildlife';
+import { canSpawnAquaticWildlife, choosePassiveWildlife } from './wildlife';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
 import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -1117,4 +1117,14 @@ test('partial block collision uses real surface heights', () => {
 
   const ladderHeight = (_x: number, _y: number, _z: number) => 0;
   assert.equal(aabbCollidesWorld(0.5, 0.2, 0.5, isFloor, 0.3, 1.78, ladderHeight), false);
+});
+
+
+test('aquatic wildlife only spawns in water-biome families', () => {
+  for (const biome of ['ocean', 'deep_ocean', 'frozen_ocean', 'river', 'swamp', 'mangrove_swamp'] as const) {
+    assert.equal(canSpawnAquaticWildlife(biome), true, `${biome} should allow fish`);
+  }
+  for (const biome of ['plains', 'forest', 'desert', 'savanna', 'meadow', 'flower_forest'] as const) {
+    assert.equal(canSpawnAquaticWildlife(biome), false, `${biome} should not allow fish`);
+  }
 });
