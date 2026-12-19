@@ -846,7 +846,7 @@ test('inventory item registry has unique keys and keeps wheat as an item', () =>
   assert.ok(ITEM_BY_KEY.oak_sapling);
   assert.equal(BLOCK_BY_KEY.wheat.solid, false);
   assert.equal(BLOCK_BY_KEY.wheat.cross, true);
-  assert.equal(ITEM_BY_KEY.wheat.category, 'food');
+  assert.equal(ITEM_BY_KEY.wheat.category, 'material');
   for (const color of ['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black']) {
     assert.ok(ITEM_BY_KEY[`${color}_harness`], `missing harness: ${color}`);
   }
