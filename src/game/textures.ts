@@ -89,7 +89,7 @@ export const TILE_NAMES = [
   'obsidian', 'cinder_rock', 'crimson_stone', 'end_stone', 'void_brick', 'spark_lamp', 'piston_top', 'piston_side',
   'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
   'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
-  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand'
+  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side'
 ];
 
 function drawTile(
@@ -888,6 +888,19 @@ function drawTile(
         if(r>0.76) px(x,y,'#d68a59');
         else if(r<0.18) px(x,y,'#985337');
       }
+      break;
+    }
+    case 'smithing_table_top': {
+      drawPlanks(['#8b623c','#a4774b','#67472e'], 149);
+      ctx.fillStyle='#3b3d3e'; ctx.fillRect(ox+2,oy+2,12,12);
+      ctx.fillStyle='#c0a16a'; ctx.fillRect(ox+4,oy+4,8,8);
+      ctx.fillStyle='#59636a'; ctx.fillRect(ox+6,oy+6,4,4);
+      break;
+    }
+    case 'smithing_table_side': {
+      drawPlanks(['#765235','#956943','#543a27'], 150);
+      ctx.fillStyle='#45494b'; ctx.fillRect(ox,oy+3,16,2);
+      ctx.fillStyle='#bd9b62'; ctx.fillRect(ox+3,oy+7,10,5);
       break;
     }
     default:
