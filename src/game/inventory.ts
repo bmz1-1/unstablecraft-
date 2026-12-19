@@ -228,6 +228,10 @@ export function tickFurnace(furnace: FurnaceState, dt: number): FurnaceState {
 
 const CAMPFIRE_INPUTS = new Set(SMOKER_INPUTS);
 
+export function canCookOnCampfire(itemKey: string): boolean {
+  return CAMPFIRE_INPUTS.has(itemKey);
+}
+
 export function createCampfireState(): CampfireState {
   return {
     slots: Array.from({ length: 4 }, (): CampfireSlot => ({
