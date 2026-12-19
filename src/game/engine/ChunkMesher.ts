@@ -120,6 +120,16 @@ function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: numbe
   }
 }
 function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key === 'redstone_wire') {
+    emitCuboid(b, x, y, z, 0.0625, 0.002, 0.0625, 0.9375, 0.035, 0.9375, uv);
+    return true;
+  }
+  if (key === 'lever' || key === 'lever_on') {
+    emitCuboid(b, x, y, z, 0.25, 0, 0.25, 0.75, 0.125, 0.75, uv);
+    emitCuboid(b, x, y, z, 0.4375, 0.125, 0.4375, 0.5625, 0.58, 0.5625, uv);
+    emitCuboid(b, x, y, z, 0.3125, 0.55, 0.3125, 0.6875, 0.75, 0.6875, uv);
+    return true;
+  }
   // Thin floor-mounted blocks.
   if (key.endsWith('_pressure_plate')) {
     emitCuboid(b,x,y,z,0.0625,0,0.0625,0.9375,0.0625,0.9375,uv);
