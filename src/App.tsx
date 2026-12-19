@@ -502,7 +502,10 @@ export default function App() {
   // Get active station container state cleanly
   const activeFurnace: FurnaceState | null =
     activeWorld && activeStationKey
-      ? activeWorld.furnaces[activeStationKey] || { input: null, fuel: null, output: null, progress: 0, fuelLeft: 0, fuelMax: 16 }
+      ? activeWorld.furnaces[activeStationKey] || {
+          input: null, fuel: null, output: null, progress: 0, fuelLeft: 0, fuelMax: 16,
+          station: stationMode === 'smoker' || stationMode === 'blast_furnace' ? stationMode : 'furnace',
+        }
       : null;
   const activeChest: (ItemStack | null)[] | null =
     activeWorld && activeStationKey
