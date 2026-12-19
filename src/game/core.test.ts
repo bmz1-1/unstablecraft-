@@ -17,6 +17,7 @@ import {
   craftRecipe,
   damageToolDurability,
   tickFurnace,
+  transformHeldItem,
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -266,6 +267,25 @@ test('inventory stacking, crafting, smelting, armor, and durability work correct
   // Durability breaks at 0
   const almostBroken = damageToolDurability({ key: 'wood_pickaxe', count: 1, durability: 1 });
   assert.equal(almostBroken, null);
+});
+
+test('bucket transformations preserve stack counts and fail safely when inventory is full', () => {
+  const p = createInitialPlayer('survival');
+  p.hotbar = new Array(9).fill(null);
+  p.inventory = new Array(27).fill(null);
+  p.hotbar[0] = { key: 'bucket', count: 4 };
+  assert.equal(transformHeldItem(p, 0, 'water_bucket'), true);
+  assert.equal(p.hotbar[0]?.key, 'bucket');
+  assert.equal(p.hotbar[0]?.count, 3);
+  assert.equal(countItemInPlayer(p, 'water_bucket'), 1);
+
+  const full = createInitialPlayer('survival');
+  full.hotbar = new Array(9).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
+  full.inventory = new Array(27).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
+  full.hotbar[0] = { key: 'bucket', count: 1 };
+  const before = JSON.stringify({ hotbar: full.hotbar, inventory: full.inventory });
+  assert.equal(transformHeldItem(full, 0, 'water_bucket'), false);
+  assert.equal(JSON.stringify({ hotbar: full.hotbar, inventory: full.inventory }), before);
 });
 
 test('crafting is transactional when the inventory has no output space', () => {
