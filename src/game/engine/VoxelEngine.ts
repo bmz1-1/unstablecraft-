@@ -157,6 +157,7 @@ export class VoxelEngine {
   private droppedItems: DroppedWorldItem[] = [];
   private crystals: CrystalObject[] = [];
   private fireTickTimer = 0;
+  private fallingBlockTimer = 0;
 
   private activeMode: 'title' | 'playing' | 'paused' | 'gameover' = 'title';
   private frameId = 0;
@@ -1759,6 +1760,63 @@ export class VoxelEngine {
     this.callbacks.onInventoryChange();
   }
 
+  // Vanilla-style gravity for ordinary falling terrain/building blocks.
+  // The scan is deliberately bounded around the player to keep frame cost predictable.
+  private updateFallingBlocks(dt: number): void {
+    if (!this.world) return;
+    this.fallingBlockTimer += dt;
+    if (this.fallingBlockTimer < 0.22) return;
+    this.fallingBlockTimer = 0;
+
+    const fallingKeys = [
+      'sand', 'red_sand', 'gravel',
+      'white_concrete_powder', 'orange_concrete_powder', 'magenta_concrete_powder',
+      'light_blue_concrete_powder', 'yellow_concrete_powder', 'lime_concrete_powder',
+      'pink_concrete_powder', 'gray_concrete_powder', 'light_gray_concrete_powder',
+      'cyan_concrete_powder', 'purple_concrete_powder', 'blue_concrete_powder',
+      'brown_concrete_powder', 'green_concrete_powder', 'red_concrete_powder',
+      'black_concrete_powder', 'anvil', 'chipped_anvil', 'damaged_anvil',
+    ];
+    const fallingIds = new Set(fallingKeys.map((key) => BLOCK_BY_KEY[key]?.id).filter((id): id is number => typeof id === 'number'));
+    if (fallingIds.size === 0) return;
+
+    const p = this.world.player;
+    const centerX = Math.floor(p.x);
+    const centerZ = Math.floor(p.z);
+    const radius = 12;
+    const minX = centerX - radius;
+    const maxX = centerX + radius;
+    const minZ = centerZ - radius;
+    const maxZ = centerZ + radius;
+    const minY = Math.max(1, Math.floor(p.y) - 12);
+    const maxY = Math.min(CHUNK_HEIGHT - 2, Math.floor(p.y) + 20);
+    let moved = 0;
+
+    // Descending scan lets a column settle naturally without moving a block twice.
+    for (let y = maxY; y >= minY && moved < 24; y--) {
+      for (let z = minZ; z <= maxZ && moved < 24; z++) {
+        for (let x = minX; x <= maxX && moved < 24; x++) {
+          const id = this.getBlockAt(x, y, z);
+          if (!fallingIds.has(id)) continue;
+          const belowY = y - 1;
+          const belowChunkKey = this.chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE));
+          if (!this.chunks.has(belowChunkKey) || this.getBlockAt(x, belowY, z) !== 0) continue;
+
+          // Do not let a falling block move into the player's occupied space.
+          const overlapsPlayer =
+            x + 1 > p.x - PLAYER_HALF_W && x < p.x + PLAYER_HALF_W &&
+            belowY + 1 > p.y && belowY < p.y + PLAYER_HEIGHT &&
+            z + 1 > p.z - PLAYER_HALF_W && z < p.z + PLAYER_HALF_W;
+          if (overlapsPlayer) continue;
+
+          this.setBlockAt(x, y, z, 0);
+          this.setBlockAt(x, belowY, z, id);
+          moved++;
+        }
+      }
+    }
+  }
+
   private updateSugarCaneGrowth(dt: number): void {
     if (!this.world || this.world.settings.mode === 'creative') return;
     this.sugarCaneGrowthTimer += dt;
@@ -2399,6 +2457,7 @@ export class VoxelEngine {
           this.updateDroppedItems(dt);
           this.updateDayNightAndWeather(dt);
           this.updateSugarCaneGrowth(dt);
+          this.updateFallingBlocks(dt);
         }
         this.updateParticles(dt);
 
