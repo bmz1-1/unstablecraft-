@@ -13,7 +13,7 @@ const BLAST_FURNACE_INPUTS = new Set([
   'ancient_debris',
   'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block',
 ]);
-import { ArmorSlot, CampfireSlot, CampfireState, FurnaceState, ItemStack, PlayerState } from './types';
+import { ArmorSlot, CampfireSlot, CampfireState, FurnaceState, ItemStack, PlayerState, Recipe } from './types';
 
 export function findQuickSwapSlot(hotbar: (ItemStack | null)[], selectedSlot: number): number {
   const held = hotbar[selectedSlot];
@@ -108,17 +108,33 @@ export function consumeItemFromPlayer(player: PlayerState, key: string, count: n
   return true;
 }
 
-export function canCraftRecipe(player: PlayerState, recipeId: string, hasTable: boolean, hasSmithingTable = false): boolean {
+export function canCraftRecipe(
+  player: PlayerState,
+  recipeId: string,
+  hasTable: boolean,
+  hasSmithingTable = false,
+  station?: Recipe['station']
+): boolean {
   const recipe = RECIPE_BY_ID.get(recipeId);
   if (!recipe || recipe.station === 'furnace') return false;
   if (recipe.station === 'crafting_table' && !hasTable) return false;
   if (recipe.station === 'smithing_table' && !hasSmithingTable) return false;
+  if (
+    (recipe.station === 'stonecutter' || recipe.station === 'loom' || recipe.station === 'cartography_table') &&
+    station !== recipe.station
+  ) return false;
   return recipe.ingredients.every((ing) => countItemInPlayer(player, ing.key) >= ing.count);
 }
 
-export function craftRecipe(player: PlayerState, recipeId: string, hasTable: boolean, hasSmithingTable = false): boolean {
+export function craftRecipe(
+  player: PlayerState,
+  recipeId: string,
+  hasTable: boolean,
+  hasSmithingTable = false,
+  station?: Recipe['station']
+): boolean {
   const recipe = RECIPE_BY_ID.get(recipeId);
-  if (!recipe || !canCraftRecipe(player, recipeId, hasTable, hasSmithingTable)) return false;
+  if (!recipe || !canCraftRecipe(player, recipeId, hasTable, hasSmithingTable, station)) return false;
 
   // Work on copies so a full inventory never consumes ingredients and loses the output.
   const workingPlayer: PlayerState = {
