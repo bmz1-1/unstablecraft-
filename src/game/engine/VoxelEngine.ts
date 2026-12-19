@@ -1316,7 +1316,9 @@ export class VoxelEngine {
       const dropKey = def.drop || def.key;
       const dropCount = def.dropCount || 1;
       if (canHarvestBlock(def, held) && ITEM_BY_KEY[dropKey]) {
-        addItemToPlayer(this.world.player, { key: dropKey, count: dropCount });
+        // Survival block drops appear in the world and are collected through the
+        // normal dropped-item update, rather than teleporting into the inventory.
+        this.spawnDroppedItem(dropKey, dropCount, x + 0.5, y + 0.55, z + 0.5);
       }
       const hDef = held ? ITEM_BY_KEY[held.key] : null;
       if (held && hDef?.toolKind && hDef.durability) {
