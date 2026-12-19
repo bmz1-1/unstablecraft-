@@ -31,7 +31,8 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 - UnstableSMP is currently **Local Test Mode**. NPCs are local simulations; other real players cannot join the same world yet.
 - This is not yet full Minecraft Java 1.21.11 parity. Nether and End dimensions, a complete vanilla-inspired registry, many item/block behaviours, and additional world systems remain unfinished.
 - It uses original code and textures; it does not contain Mojang's proprietary source code or game assets.
-- No public hosting or multiplayer backend is configured in this repository.
+- A free GitHub Pages deployment workflow is included; the repository owner must enable GitHub Pages with **GitHub Actions** as the source before the first deployment.
+- No multiplayer backend is configured in this repository.
 
 ## Development milestones
 
@@ -41,6 +42,15 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 4. Connect UnstableSMP to a real authoritative multiplayer backend with player identity, team state, server-side match rules, and persistence.
 5. Finish launcher/mod/resource-pack workflows and performance optimisation.
 6. Deploy a browser build on a free static host; separately verify the limits and cost of any multiplayer hosting tier.
+
+## Free GitHub Pages deployment
+
+1. Open the repository **Settings → Pages**.
+2. Set the build and deployment source to **GitHub Actions**.
+3. Push to `main` (or run the deployment workflow manually from the Actions tab).
+4. GitHub Pages publishes the browser build at `https://bmz1-1.github.io/unstablecraft-/` when the workflow succeeds.
+
+The workflow runs tests, TypeScript checks, and a production build before publishing.
 
 ## Tests
 
