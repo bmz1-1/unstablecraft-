@@ -94,16 +94,17 @@ export function consumeItemFromPlayer(player: PlayerState, key: string, count: n
   return true;
 }
 
-export function canCraftRecipe(player: PlayerState, recipeId: string, hasTable: boolean): boolean {
+export function canCraftRecipe(player: PlayerState, recipeId: string, hasTable: boolean, hasSmithingTable = false): boolean {
   const recipe = RECIPES.find((r) => r.id === recipeId);
   if (!recipe || recipe.station === 'furnace') return false;
   if (recipe.station === 'crafting_table' && !hasTable) return false;
+  if (recipe.station === 'smithing_table' && !hasSmithingTable) return false;
   return recipe.ingredients.every((ing) => countItemInPlayer(player, ing.key) >= ing.count);
 }
 
-export function craftRecipe(player: PlayerState, recipeId: string, hasTable: boolean): boolean {
+export function craftRecipe(player: PlayerState, recipeId: string, hasTable: boolean, hasSmithingTable = false): boolean {
   const recipe = RECIPES.find((r) => r.id === recipeId);
-  if (!recipe || !canCraftRecipe(player, recipeId, hasTable)) return false;
+  if (!recipe || !canCraftRecipe(player, recipeId, hasTable, hasSmithingTable)) return false;
 
   // Work on copies so a full inventory never consumes ingredients and loses the output.
   const workingPlayer: PlayerState = {
