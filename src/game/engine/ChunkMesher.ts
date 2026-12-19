@@ -110,7 +110,7 @@ export interface ChunkGeometries {
 export function buildChunkGeometry(
   cx: number,
   cz: number,
-  blocks: Uint8Array,
+  blocks: Uint16Array,
   uvMap: Record<string, [number, number, number, number]>,
   getWorldBlock: (wx: number, wy: number, wz: number) => number
 ): ChunkGeometries {
