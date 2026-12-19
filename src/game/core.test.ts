@@ -15,6 +15,7 @@ import {
   createCampfireState,
   tickCampfire,
   canCookOnCampfire,
+  repairAtGrindstone,
   canCraftRecipe,
   computeArmorPoints,
   countItemInPlayer,
@@ -1445,4 +1446,33 @@ test('loom and cartography recipes are restricted to their matching workstations
   assert.equal(craftRecipe(mapPlayer, 'cartography_empty_map', false, false, 'cartography_table'), true);
   assert.ok([...mapPlayer.hotbar, ...mapPlayer.inventory].some((item) => item?.key === 'map'));
   assert.equal(BLOCK_BY_KEY.cartography_table.interactable, 'cartography_table');
+});
+
+
+test('grindstone repairs matching non-combat tools with a five-percent bonus', () => {
+  const repaired = repairAtGrindstone(
+    { key: 'iron_pickaxe', count: 1, durability: 30 },
+    { key: 'iron_pickaxe', count: 1, durability: 40 }
+  );
+  assert.ok(repaired);
+  assert.equal(repaired.key, 'iron_pickaxe');
+  assert.equal(repaired.count, 1);
+  assert.equal(repaired.durability, 30 + 40 + Math.floor((ITEM_BY_KEY.iron_pickaxe?.durability ?? 0) * 0.05));
+  assert.ok(ITEM_BY_KEY.grindstone);
+  assert.equal(BLOCK_BY_KEY.grindstone.interactable, 'grindstone');
+});
+
+test('grindstone rejects mismatched, stacked, or combat items', () => {
+  assert.equal(repairAtGrindstone(
+    { key: 'iron_pickaxe', count: 1 },
+    { key: 'diamond_pickaxe', count: 1 }
+  ), null);
+  assert.equal(repairAtGrindstone(
+    { key: 'iron_pickaxe', count: 2 },
+    { key: 'iron_pickaxe', count: 1 }
+  ), null);
+  assert.equal(repairAtGrindstone(
+    { key: 'iron_sword', count: 1 },
+    { key: 'iron_sword', count: 1 }
+  ), null);
 });
