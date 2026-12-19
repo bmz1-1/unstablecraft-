@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SoundEngine } from '../audio';
-import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot } from '../inventory';
+import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot, transformHeldItem } from '../inventory';
 import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import {
   EntityData,
@@ -1308,8 +1308,8 @@ export class VoxelEngine {
 
     // Buckets collect source water and place it into an adjacent empty block.
     if (this.targetHit && held.key === 'bucket' && this.targetHit.blockId === BLOCK_BY_KEY.water.id) {
+      if (this.world.settings.mode === 'survival' && !transformHeldItem(p, p.selectedSlot, 'water_bucket')) return;
       this.setBlockAt(this.targetHit.x, this.targetHit.y, this.targetHit.z, 0);
-      if (this.world.settings.mode === 'survival') this.replaceHeldItem('water_bucket');
       this.sound.playChime();
       return;
     }
@@ -1318,8 +1318,8 @@ export class VoxelEngine {
       const wy = this.targetHit.y + this.targetHit.ny;
       const wz = this.targetHit.z + this.targetHit.nz;
       if (wy > 0 && wy < CHUNK_HEIGHT && this.getBlockAt(wx, wy, wz) === 0) {
+        if (this.world.settings.mode === 'survival' && !transformHeldItem(p, p.selectedSlot, 'bucket')) return;
         this.setBlockAt(wx, wy, wz, BLOCK_BY_KEY.water.id);
-        if (this.world.settings.mode === 'survival') this.replaceHeldItem('bucket');
         this.sound.playBlockPlace('water');
         return;
       }
@@ -1439,15 +1439,6 @@ export class VoxelEngine {
         this.consumeHeldOne();
       }
     }
-  }
-
-  private replaceHeldItem(key: string): void {
-    if (!this.world) return;
-    const slot = this.world.player.selectedSlot;
-    const def = ITEM_BY_KEY[key];
-    if (!def) return;
-    this.world.player.hotbar[slot] = { key, count: 1, durability: def.durability };
-    this.callbacks.onInventoryChange();
   }
 
   private consumeHeldOne(): void {
