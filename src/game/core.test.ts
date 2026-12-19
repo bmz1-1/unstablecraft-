@@ -653,3 +653,23 @@ test('root crops are non-solid plant blocks with food harvest drops', () => {
     assert.ok(ITEM_BY_KEY[drop]);
   }
 });
+
+
+test('fluid and crop growth states use unique registered block IDs', () => {
+  const ids = BLOCKS.map((block) => block.id);
+  assert.equal(new Set(ids).size, ids.length, 'block registry contains duplicate IDs');
+  for (let level = 1; level <= 7; level++) {
+    const flow = BLOCK_BY_KEY[`water_flow_${level}`];
+    assert.ok(flow);
+    assert.equal(flow.liquid, true);
+    assert.equal(flow.solid, false);
+  }
+  for (const crop of ['wheat_crop', 'carrots', 'potatoes', 'beetroots']) {
+    for (let stage = 1; stage <= 4; stage++) {
+      const grown = BLOCK_BY_KEY[`${crop}_stage_${stage}`];
+      assert.ok(grown, `missing ${crop} growth stage ${stage}`);
+      assert.equal(grown.cross, true);
+      assert.equal(grown.solid, false);
+    }
+  }
+});
