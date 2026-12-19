@@ -1,4 +1,5 @@
 import { ResourcePackId } from './types';
+import { BLOCKS } from './registry';
 
 // ---------------------------------------------------------------------------
 // Deterministic 16x16 Pixel-Art Texture Atlas Generator
@@ -9,7 +10,7 @@ import { ResourcePackId } from './types';
 
 export const TILE_SIZE = 16;
 export const ATLAS_COLS = 16;
-export const ATLAS_ROWS = 8; // 128 tile slots
+export const ATLAS_ROWS = 48; // atlas capacity for expanded block catalogue
 export const ATLAS_WIDTH = TILE_SIZE * ATLAS_COLS;
 export const ATLAS_HEIGHT = TILE_SIZE * ATLAS_ROWS;
 
@@ -79,7 +80,7 @@ export interface AtlasData {
   tileDataUrls: Record<string, string>;
 }
 
-export const TILE_NAMES = [
+const BASE_TILE_NAMES = [
   'grass_top', 'grass_side', 'dirt', 'stone', 'cobblestone', 'bedrock', 'sand', 'sandstone_top',
   'sandstone_side', 'gravel', 'water', 'oak_log_side', 'oak_log_top', 'oak_planks', 'oak_leaves', 'birch_leaves', 'birch_log_side',
   'birch_log_top', 'birch_planks', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'spruce_planks', 'glass', 'coal_ore',
@@ -92,6 +93,9 @@ export const TILE_NAMES = [
   'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side', 'ancient_debris',
   'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite', 'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone', 'polished_blackstone', 'basalt', 'crying_obsidian', 'sugar_cane', 'tnt_top', 'tnt_bottom', 'tnt_side', 'fire', 'budding_amethyst', 'amethyst_cluster'
 ];
+
+// Dedicated atlas slot for every expanded block texture.
+export const TILE_NAMES = [...BASE_TILE_NAMES, ...BLOCKS.filter((block) => block.id > 110).map((block) => block.key)];
 
 function drawTile(
   ctx: CanvasRenderingContext2D,
@@ -949,8 +953,24 @@ function drawTile(
       for (let y of [5, 10]) { for (let x = 5; x <= 10; x++) px(x, y, '#a6c85f'); }
       break;
     }
-    default:
-      drawStone(pal.stone, 7);
+    default: {
+      // Stable, per-block pixel pattern for added vanilla blocks.
+      let seed = 0;
+      for (let i = 0; i < name.length; i++) seed = (seed * 31 + name.charCodeAt(i)) | 0;
+      const hue = (seed >>> 0) % 360;
+      const base = `hsl(${hue}, 22%, 43%)`;
+      const light = `hsl(${hue}, 25%, 57%)`;
+      const dark = `hsl(${hue}, 20%, 29%)`;
+      fillAll(base);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const r = h(x, y, seed);
+        if (r > 0.82) px(x, y, light);
+        else if (r < 0.13) px(x, y, dark);
+        if ((name.includes('brick') || name.includes('tile') || name.includes('slab')) && (y % 4 === 0 || (x + (Math.floor(y / 4) % 2) * 4) % 8 === 0)) px(x, y, dark);
+        if ((name.includes('log') || name.includes('wood')) && x % 4 === 0) px(x, y, dark);
+      }
+      break;
+    }
   }
 }
 
