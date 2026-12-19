@@ -164,6 +164,7 @@ export interface ChunkGeometries {
   opaque: THREE.BufferGeometry | null;
   cutout: THREE.BufferGeometry | null;
   water: THREE.BufferGeometry | null;
+  lava: THREE.BufferGeometry | null;
 }
 
 export function buildChunkGeometry(
@@ -176,6 +177,7 @@ export function buildChunkGeometry(
   const opaque = createBuilder();
   const cutout = createBuilder();
   const water = createBuilder();
+  const lava = createBuilder();
 
   const baseX = cx * CHUNK_SIZE;
   const baseZ = cz * CHUNK_SIZE;
@@ -223,8 +225,10 @@ export function buildChunkGeometry(
         }
 
         const blockHeight = getBlockRenderHeight(def.key);
-        const isWater = !!def.liquid;
-        const target = isWater ? water : def.cutout ? cutout : opaque;
+        const isWater = def.key === 'water' || def.key.startsWith('water_flow_');
+        const isLava = def.key === 'lava' || def.key.startsWith('lava_flow_');
+        const isFluid = isWater || isLava;
+        const target = isWater ? water : isLava ? lava : def.cutout ? cutout : opaque;
         const shapeUv = uvMap[def.textures.side] || uvMap['stone'];
         if (emitSpecialShape(target, def.key, wx, y, wz, shapeUv)) continue;
 
@@ -237,9 +241,9 @@ export function buildChunkGeometry(
           const nId = ny < 0 ? 5 : ny >= CHUNK_HEIGHT ? 0 : getWorldBlock(nx, ny, nz);
           if (nId !== 0) {
             const nDef = BLOCK_BY_ID[nId];
-            if (isWater) {
-              // Cull water faces against solid or other water
-              if (nId === id || (nDef && !nDef.transparent)) continue;
+            if (isFluid) {
+              const sameFluid = !!nDef?.liquid && ((isWater && (nDef.key === 'water' || nDef.key.startsWith('water_flow_'))) || (isLava && (nDef.key === 'lava' || nDef.key.startsWith('lava_flow_'))));
+              if (sameFluid || (nDef && !nDef.transparent)) continue;
             } else if (def.cutout) {
               // Cull glass against glass; let leaves show depth slightly
               if (def.key === 'glass' && nId === id) continue;
@@ -258,7 +262,7 @@ export function buildChunkGeometry(
 
           for (let ci = 0; ci < 4; ci++) {
             const [cxOff, cyOff, czOff] = face.corners[ci];
-            const py = isWater && cyOff === 1 && nId === 0 && face.dir[1] === 1 ? y + 0.86 : y + cyOff * blockHeight;
+            const py = isFluid && cyOff === 1 && nId === 0 && face.dir[1] === 1 ? y + (isWater ? 0.86 : 0.94) : y + cyOff * blockHeight;
             target.pos.push(wx + cxOff, py, wz + czOff);
             target.norm.push(face.dir[0], face.dir[1], face.dir[2]);
 
@@ -267,7 +271,7 @@ export function buildChunkGeometry(
 
             // Smooth corner ambient occlusion for opaque solid blocks
             let ao = 1.0;
-            if (!isWater && !def.emissive) {
+            if (!isFluid && !def.emissive) {
               const sx = cxOff === 0 ? -1 : 1;
               const sy = cyOff === 0 ? -1 : 1;
               const sz = czOff === 0 ? -1 : 1;
