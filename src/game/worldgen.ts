@@ -5,7 +5,7 @@ export const CHUNK_SIZE = 16;
 export const CHUNK_HEIGHT = 64;
 export const SEA_LEVEL = 22;
 
-export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle' | 'cherry_grove' | 'meadow' | 'badlands' | 'mangrove_swamp' | 'dark_forest' | 'mushroom_fields';
+export type BiomeId = 'plains' | 'forest' | 'desert' | 'snowy' | 'mountains' | 'ocean' | 'river' | 'beach' | 'taiga' | 'savanna' | 'swamp' | 'jungle' | 'cherry_grove' | 'meadow' | 'badlands' | 'mangrove_swamp' | 'dark_forest' | 'mushroom_fields' | 'pale_garden';
 
 export const BIOME_LABELS: Record<BiomeId, string> = {
   plains: 'Grasslands',
@@ -26,6 +26,7 @@ export const BIOME_LABELS: Record<BiomeId, string> = {
   mangrove_swamp: 'Mangrove Swamp',
   dark_forest: 'Dark Forest',
   mushroom_fields: 'Mushroom Fields',
+  pale_garden: 'Pale Garden',
 };
 
 export function hashStringSeed(seedStr: string): number {
@@ -128,6 +129,8 @@ export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
   if (river < 0.022 && cont > 0.35 && cont < 0.65) return 'river';
   if (cont > 0.71) return 'mountains';
   const rare = fbm2D(wx * 0.004, wz * 0.004, seed + 271, 2);
+  const pale = fbm2D(wx * 0.0045, wz * 0.0045, seed + 283, 2);
+  if (pale > 0.86 && cont > 0.40 && cont < 0.67 && temp > 0.36 && temp < 0.63 && moist > 0.46) return 'pale_garden';
   if (rare > 0.84 && cont > 0.36 && cont < 0.62 && moist > 0.55) return 'mushroom_fields';
   if (temp < 0.34) return 'snowy';
   if (temp < 0.43 && moist > 0.48) return 'taiga';
@@ -158,6 +161,7 @@ export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld
   if (biome === 'meadow' || biome === 'cherry_grove') h += 2.0;
   if (biome === 'badlands') h += (detail - 0.5) * 12 + 4;
   if (biome === 'mushroom_fields') h += 1.5;
+  if (biome === 'pale_garden') h += 0.8;
   if (cont < 0.34) {
     h -= (0.34 - cont) * 32;
   } else if (cont > 0.68) {
@@ -241,6 +245,13 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idRedMushroom = B('red_mushroom');
   const idPinkPetals = B('pink_petals');
   const idMangroveRoots = B('mangrove_roots');
+  const idPaleOakLog = B('pale_oak_log');
+  const idPaleOakLeaves = B('pale_oak_leaves');
+  const idCreakingHeart = B('creaking_heart');
+  const idPaleMoss = B('pale_moss_block');
+  const idEyeblossomClosed = B('closed_eyeblossom');
+  const idEyeblossomOpen = B('open_eyeblossom');
+  const idHangingRoots = B('hanging_roots');
   const idVine = B('vine');
   const idCactus = B('cactus');
   const idTallGrass = B('tall_grass');
@@ -302,6 +313,8 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
               set(lx, y, lz, idRedSand);
             } else if (biome === 'mushroom_fields') {
               set(lx, y, lz, idMycelium);
+            } else if (biome === 'pale_garden') {
+              set(lx, y, lz, idPaleMoss);
             } else if (biome === 'desert' || biome === 'beach') {
               set(lx, y, lz, idSand);
             } else if (biome === 'snowy' || (biome === 'mountains' && h > 36)) {
@@ -459,6 +472,21 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
           }
         } else if (biome === 'mushroom_fields' && r > 0.78) {
           set(lx, h + 1, lz, hash2D(wx, wz, opts.seed + 709) > 0.5 ? idRedMushroom : idBrownMushroom);
+        } else if (biome === 'pale_garden' && r > 0.86) {
+          const trunkH = 5 + Math.floor(hash2D(wx, wz, opts.seed + 711) * 2);
+          for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, idPaleOakLog);
+          // Pale oak heart is embedded in the trunk; its glowing face is handled by its atlas tile.
+          set(lx, h + Math.floor(trunkH / 2), lz, idCreakingHeart);
+          for (let dy = -1; dy <= 2; dy++) {
+            const rad = dy >= 1 ? 2 : 1;
+            for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) === rad && Math.abs(dz) === rad && hash2D(wx + dx, wz + dz, opts.seed + dy + 712) > 0.38) continue;
+              if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) set(lx + dx, h + trunkH + dy, lz + dz, idPaleOakLeaves);
+            }
+          }
+          if (r > 0.94) set(lx, h + 1, lz, idEyeblossomClosed);
+          else if (r > 0.91) set(lx, h + 1, lz, idEyeblossomOpen);
+          if (r > 0.965) for (let vy = 1; vy <= 2; vy++) set(lx + 1, h + trunkH - vy, lz, idHangingRoots);
         } else if ((biome === 'forest' && r > 0.915) || (biome === 'swamp' && r > 0.965) || (biome === 'plains' && r > 0.985)) {
           const isBirch = hash2D(wx, wz, opts.seed + 612) > 0.72;
           const trunkId = isBirch ? idBirchLog : idOakLog;
@@ -491,7 +519,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
             }
           }
           set(lx, h + trunkH + 2, lz, idSnow);
-        } else if (['plains', 'forest', 'savanna', 'swamp', 'jungle', 'cherry_grove', 'meadow', 'mangrove_swamp', 'dark_forest'].includes(biome) && data[chunkIndex(lx, h + 1, lz)] === 0) {
+        } else if (['plains', 'forest', 'savanna', 'swamp', 'jungle', 'cherry_grove', 'meadow', 'mangrove_swamp', 'dark_forest', 'pale_garden'].includes(biome) && data[chunkIndex(lx, h + 1, lz)] === 0) {
           const grassChance = biome === 'jungle' ? 0.20 : biome === 'savanna' ? 0.035 : biome === 'swamp' || biome === 'mangrove_swamp' ? 0.055 : 0.08;
           if (biome === 'cherry_grove' && r < 0.12) set(lx, h + 1, lz, idPinkPetals);
           else if (r < grassChance) set(lx, h + 1, lz, idTallGrass);
