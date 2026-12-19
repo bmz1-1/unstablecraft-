@@ -89,7 +89,8 @@ export const TILE_NAMES = [
   'obsidian', 'cinder_rock', 'crimson_stone', 'end_stone', 'void_brick', 'spark_lamp', 'piston_top', 'piston_side',
   'cactus_top', 'cactus_side', 'tall_grass', 'flower_red', 'flower_gold', 'farmland', 'wheat_crop', 'iron_block',
   'gold_block', 'diamond_block', 'clay', 'mossy_cobble', 'wool_crimson', 'wool_obsidian', 'wool_royal', 'wool_emerald',
-  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side', 'ancient_debris'
+  'moss_block', 'podzol', 'coarse_dirt', 'mycelium', 'packed_ice', 'blue_ice', 'netherrack', 'soul_sand', 'soul_soil', 'magma_block', 'quartz_block', 'prismarine', 'terracotta', 'pumpkin', 'melon', 'hay_block', 'netherrack_bricks', 'purpur_block', 'red_sand', 'smithing_table_top', 'smithing_table_side', 'ancient_debris',
+  'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite', 'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block', 'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone', 'polished_blackstone', 'basalt', 'crying_obsidian'
 ];
 
 function drawTile(
@@ -908,6 +909,27 @@ function drawTile(
       ctx.fillStyle='#bd9b62'; ctx.fillRect(ox+3,oy+7,10,5);
       break;
     }
+
+    case 'andesite': drawStone(['#777b7e','#898e91','#a0a4a5','#666a6d'], 161); break;
+    case 'diorite': { fillAll('#bdbdb8'); for(let y=0;y<16;y++) for(let x=0;x<16;x++){const r=h(x,y,162);if(r>0.78)px(x,y,'#777b7c');else if(r<0.22)px(x,y,'#e0ded7');else if(r<0.34)px(x,y,'#a3a4a1');} break; }
+    case 'polished_granite': drawStone(['#805b4c','#a47765','#bd907b','#68483d'],163); break;
+    case 'polished_diorite': drawStone(['#9b9c98','#c4c4bd','#e0ded7','#777a79'],164); break;
+    case 'polished_andesite': drawStone(['#74797c','#969b9d','#b2b6b6','#5d6265'],165); break;
+    case 'calcite': drawStone(['#d1cec5','#e5e1d7','#f0ede4','#b9b7b0'],166); break;
+    case 'tuff': drawStone(['#666d67','#858c82','#9da294','#4d554f'],167); break;
+    case 'dripstone_block': { drawStone(['#815b48','#a77a60','#bd9274','#644637'],168); for(let x=2;x<15;x+=5){px(x,3,'#d0a17b');px(x+1,4,'#6c4939');px(x,12,'#6c4939');} break; }
+    case 'amethyst_block': { fillAll('#553b79'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(h(x,y,169)>0.66)px(x,y,'#815db0'); [[3,3],[4,3],[4,4],[10,2],[11,2],[11,3],[7,9],[8,9],[8,10],[12,13],[13,13]].forEach(([x,y])=>px(x,y,'#d8b5f4')); break; }
+    case 'copper_block': drawStone(['#8b4f35','#b76d49','#d18a61','#633b2c'],170); break;
+    case 'raw_iron_block': drawOre('#b58b70','#d1ad91','#80614e',171); break;
+    case 'raw_copper_block': drawOre('#b96845','#d28a61','#7f4937',172); break;
+    case 'raw_gold_block': drawOre('#c29a36','#e2c35b','#86651f',173); break;
+    case 'mossy_stone_bricks': { fillAll('#626a58'); for(let row=0;row<4;row++)for(let x=0;x<16;x++)for(let y=row*4;y<row*4+3;y++){const seam=y===row*4+2||((x+(row%2)*4)%8===0);px(x,y,seam?'#42483f':h(x,y,174)>0.82?'#718b4d':h(x,y,175)>0.55?'#858b79':'#777e70');} for(let x=1;x<15;x+=4)px(x,2,'#8ea65a'); break; }
+    case 'cracked_stone_bricks': { fillAll('#55595b'); for(let row=0;row<4;row++)for(let x=0;x<16;x++)for(let y=row*4;y<row*4+3;y++)px(x,y,(y===row*4+2||(x+(row%2)*4)%8===0)?'#424649':h(x,y,176)>0.55?'#85898a':'#73787a'); [[3,2],[4,3],[5,4],[10,9],[9,10],[8,11]].forEach(([x,y])=>px(x,y,'#34383a')); break; }
+    case 'chiseled_stone_bricks': { fillAll('#62676a'); for(let y=0;y<16;y++)for(let x=0;x<16;x++){const edge=Math.min(x,y,15-x,15-y);px(x,y,edge===0||edge===5||edge===10?'#454a4d':edge===1||edge===6||edge===11?'#a0a3a2':'#777c7e');} break; }
+    case 'blackstone': drawStone(['#25272b','#393b40','#4b4d52','#191b1f'],177); break;
+    case 'polished_blackstone': drawStone(['#303238','#44474d','#5a5d63','#222429'],178); break;
+    case 'basalt': { for(let y=0;y<16;y++)for(let x=0;x<16;x++){const band=Math.floor((x+Math.sin(y*0.5)*1.5)/4);px(x,y,band%3===0?'#34383b':band%3===1?'#555a5d':'#44494c');} for(let y=1;y<16;y+=5)for(let x=0;x<16;x++)if(h(x,y,179)>0.55)px(x,y,'#686d70'); break; }
+    case 'crying_obsidian': { fillAll('#201b35'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(h(x,y,180)>0.7)px(x,y,'#393052'); [[3,3],[4,3],[4,4],[11,2],[12,2],[12,3],[7,9],[8,9],[8,10],[2,13],[3,13]].forEach(([x,y])=>px(x,y,'#8c62c9')); [[4,5],[12,4],[8,11],[3,14]].forEach(([x,y])=>px(x,y,'#c29af0')); break; }
     default:
       drawStone(pal.stone, 7);
   }
