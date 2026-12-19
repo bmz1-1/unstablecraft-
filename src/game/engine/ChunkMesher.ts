@@ -101,6 +101,44 @@ const FACES: FaceDef[] = [
   },
 ];
 
+function emitCuboid(b: MeshBuilder, x: number, y: number, z: number, minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number, uv: [number, number, number, number]): void {
+  const faces: [number[], number[]][] = [
+    [[minX,minY,maxZ,maxX,minY,maxZ,maxX,maxY,maxZ,minX,maxY,maxZ],[0,0,1]],
+    [[maxX,minY,minZ,minX,minY,minZ,minX,maxY,minZ,maxX,maxY,minZ],[0,0,-1]],
+    [[maxX,minY,maxZ,maxX,minY,minZ,maxX,maxY,minZ,maxX,maxY,maxZ],[1,0,0]],
+    [[minX,minY,minZ,minX,minY,maxZ,minX,maxY,maxZ,minX,maxY,minZ],[-1,0,0]],
+    [[minX,maxY,maxZ,maxX,maxY,maxZ,maxX,maxY,minZ,minX,maxY,minZ],[0,1,0]],
+    [[minX,minY,minZ,maxX,minY,minZ,maxX,minY,maxZ,minX,minY,maxZ],[0,-1,0]],
+  ];
+  const [u0,v0,u1,v1]=uv;
+  for (const [coords,n] of faces) {
+    const start=b.pos.length/3;
+    for(let i=0;i<4;i++) { b.pos.push(x+coords[i*3],y+coords[i*3+1],z+coords[i*3+2]); b.norm.push(n[0],n[1],n[2]); }
+    b.uv.push(u0,v0,u1,v0,u1,v1,u0,v1);
+    for(let i=0;i<4;i++) b.col.push(0.92,0.92,0.92);
+    b.idx.push(start,start+1,start+2,start,start+2,start+3);
+  }
+}
+function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: number, uv: [number,number,number,number]): boolean {
+  if (key.endsWith('_stairs') || key === 'stone_stairs') {
+    emitCuboid(b,x,y,z,0,0,0,1,0.5,1,uv); emitCuboid(b,x,y,z,0,0.5,0.5,1,1,1,uv); return true;
+  }
+  if (key.endsWith('_fence') && !key.endsWith('_fence_gate')) {
+    emitCuboid(b,x,y,z,0.375,0,0.375,0.625,1.5,0.625,uv);
+    emitCuboid(b,x,y,z,0.4375,0.375,0,0.5625,0.5,1,uv);
+    emitCuboid(b,x,y,z,0.4375,0.875,0,0.5625,1,1,uv); return true;
+  }
+  if (key.endsWith('_fence_gate')) {
+    emitCuboid(b,x,y,z,0,0.375,0.4375,1,0.5,0.5625,uv);
+    emitCuboid(b,x,y,z,0,0.875,0.4375,1,1,0.5625,uv);
+    emitCuboid(b,x,y,z,0.0625,0.375,0.4375,0.1875,1,0.5625,uv);
+    emitCuboid(b,x,y,z,0.8125,0.375,0.4375,0.9375,1,0.5625,uv); return true;
+  }
+  if (key.endsWith('_door')) { emitCuboid(b,x,y,z,0,0,0.4375,1,1,0.5625,uv); return true; }
+  if (key.endsWith('_trapdoor')) { emitCuboid(b,x,y,z,0,0,0,1,0.1875,1,uv); return true; }
+  return false;
+}
+
 /** Height of a simple half-block shape. Stair geometry is handled separately. */
 export function getBlockRenderHeight(blockKey: string): number {
   if (blockKey.endsWith('_slab') || blockKey === 'stone_slab' || blockKey === 'smooth_stone_slab') return 0.5;
@@ -171,6 +209,8 @@ export function buildChunkGeometry(
         const blockHeight = getBlockRenderHeight(def.key);
         const isWater = !!def.liquid;
         const target = isWater ? water : def.cutout ? cutout : opaque;
+        const shapeUv = uvMap[def.textures.side] || uvMap['stone'];
+        if (emitSpecialShape(target, def.key, wx, y, wz, shapeUv)) continue;
 
         for (let fi = 0; fi < FACES.length; fi++) {
           const face = FACES[fi];
