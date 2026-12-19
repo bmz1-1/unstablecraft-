@@ -930,6 +930,10 @@ function drawTile(
     case 'polished_blackstone': drawStone(['#303238','#44474d','#5a5d63','#222429'],178); break;
     case 'basalt': { for(let y=0;y<16;y++)for(let x=0;x<16;x++){const band=Math.floor((x+Math.sin(y*0.5)*1.5)/4);px(x,y,band%3===0?'#34383b':band%3===1?'#555a5d':'#44494c');} for(let y=1;y<16;y+=5)for(let x=0;x<16;x++)if(h(x,y,179)>0.55)px(x,y,'#686d70'); break; }
     case 'crying_obsidian': { fillAll('#201b35'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(h(x,y,180)>0.7)px(x,y,'#393052'); [[3,3],[4,3],[4,4],[11,2],[12,2],[12,3],[7,9],[8,9],[8,10],[2,13],[3,13]].forEach(([x,y])=>px(x,y,'#8c62c9')); [[4,5],[12,4],[8,11],[3,14]].forEach(([x,y])=>px(x,y,'#c29af0')); break; }
+    case 'tnt_top': { fillAll('#b9b5a8'); ctx.fillStyle='#ded9c9'; ctx.fillRect(ox+2,oy+2,12,12); ctx.fillStyle='#b33b32'; ctx.fillRect(ox+4,oy+5,8,6); ctx.fillStyle='#f1e8d0'; ctx.fillRect(ox+5,oy+6,6,3); break; }
+    case 'tnt_bottom': { fillAll('#6d5540'); for(let x=1;x<16;x+=4){px(x,2,'#8d7154');px(x,13,'#4c3a2d');} break; }
+    case 'tnt_side': { fillAll('#b6b1a4'); for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(y<3||y>12)px(x,y,'#78604a'); ctx.fillStyle='#b83c32'; ctx.fillRect(ox+1,oy+5,14,6); ctx.fillStyle='#f2e8d2'; ctx.font='bold 5px monospace'; ctx.textAlign='center'; ctx.fillText('TNT',ox+8,oy+10); break; }
+    case 'fire': { fillAll('rgba(0,0,0,0)'); for(let y=3;y<16;y++){const w=Math.max(1,Math.floor((y-2)*0.55));for(let x=8-w;x<=8+w;x++){if(x>=0&&x<16)px(x,y,y<8?'#fff0a0':y<12?'#ff9b28':'#d94b18');}} [[7,7],[8,5],[9,8],[6,11],[10,12]].forEach(([x,y])=>px(x,y,'#fff4c4')); break; }
     case 'sugar_cane': {
       fillAll('rgba(0,0,0,0)');
       for (let x of [5, 6, 7, 8, 9, 10]) {
