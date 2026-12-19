@@ -552,7 +552,7 @@ export class VoxelEngine {
       world.player.onGround = true;
     }
 
-    for (const item of this.world.droppedItems) this.spawnDroppedItem(item.key, item.count, item.x, item.y, item.z, true);
+    for (const item of [...this.world.droppedItems]) this.spawnDroppedItem(item.key, item.count, item.x, item.y, item.z, item);
 
     if (smpEvent && smpSession) {
       this.spawnSmpEntities(smpEvent, smpSession);
@@ -1361,16 +1361,16 @@ export class VoxelEngine {
     this.primedTnt.push({ x: x + 0.5, y: y + 0.5, z: z + 0.5, fuse: 4, mesh, vy: 0 });
   }
 
-  private spawnDroppedItem(key: string, count: number, x: number, y: number, z: number, restoring = false): void {
+  private spawnDroppedItem(key: string, count: number, x: number, y: number, z: number, savedData?: { x: number; y: number; z: number; key: string; count: number }): void {
     if (!this.world || count <= 0 || !ITEM_BY_KEY[key]) return;
-    const data = { x, y, z, key, count };
+    const data = savedData ?? { x, y, z, key, count };
     const color = ITEM_BY_KEY[key].color || '#d9d1c2';
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshLambertMaterial({ color }));
     mesh.position.set(x, y, z);
     mesh.rotation.set(Math.random() * 0.4, Math.random() * Math.PI * 2, Math.random() * 0.4);
     this.scene.add(mesh);
     this.droppedItems.push({ data, mesh, velocity: new THREE.Vector3((Math.random() - 0.5) * 1.8, 1.8 + Math.random() * 0.7, (Math.random() - 0.5) * 1.8), age: 0 });
-    if (!restoring) {
+    if (!savedData) {
       this.world.droppedItems ??= [];
       this.world.droppedItems.push(data);
     }
@@ -1398,7 +1398,7 @@ export class VoxelEngine {
       item.velocity.y -= 18 * dt;
       item.mesh.position.addScaledVector(item.velocity, dt);
       const x = Math.floor(item.mesh.position.x), z = Math.floor(item.mesh.position.z);
-      const belowY = Math.floor(item.mesh.position.y - 0.12);
+      const belowY = Math.floor(item.mesh.position.y - 0.25);
       if (this.isSolidBlock(x, belowY, z)) {
         item.mesh.position.y = belowY + 1.12;
         item.velocity.y = Math.max(0, -item.velocity.y * 0.22);
@@ -1410,7 +1410,6 @@ export class VoxelEngine {
         item.velocity.y = Math.max(item.velocity.y, 0.15);
       }
       item.mesh.rotation.y += dt * 1.8;
-      item.mesh.position.y += Math.sin(item.age * 3.2) * dt * 0.035;
       item.data.x = item.mesh.position.x;
       item.data.y = item.mesh.position.y;
       item.data.z = item.mesh.position.z;
