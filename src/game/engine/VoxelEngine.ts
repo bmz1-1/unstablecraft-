@@ -1984,7 +1984,7 @@ export class VoxelEngine {
     }
 
     // Quick-swap between a sword and mace in the hotbar (F key).
-    if (e.code === 'KeyF' && this.world) {
+    if (e.code === 'KeyF' && !e.repeat && this.world) {
       const target = findQuickSwapSlot(this.world.player.hotbar, this.world.player.selectedSlot);
       if (target >= 0) {
         e.preventDefault();
