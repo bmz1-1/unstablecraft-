@@ -193,6 +193,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idOakLog = B('oak_log');
   const idOakLeaves = B('oak_leaves');
   const idBirchLog = B('birch_log');
+  const idBirchLeaves = B('oak_leaves');
   const idSpruceLog = B('spruce_log');
   const idSpruceLeaves = B('spruce_leaves');
   const idCactus = B('cactus');
@@ -317,7 +318,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
                 if (dx === 0 && dz === 0 && dy < 1) continue;
                 if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && hash2D(wx + dx, wz + dz, dy + 3) > 0.45) continue;
                 if (data[chunkIndex(lx + dx, h + trunkH + dy, lz + dz)] === 0) {
-                  set(lx + dx, h + trunkH + dy, lz + dz, idOakLeaves);
+                  set(lx + dx, h + trunkH + dy, lz + dz, leavesId);
                 }
               }
             }
