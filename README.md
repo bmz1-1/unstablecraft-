@@ -45,10 +45,9 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 
 ## Free GitHub Pages deployment
 
-1. Open the repository **Settings → Pages**.
-2. Set the build and deployment source to **GitHub Actions**.
-3. Push to `main` (or run the deployment workflow manually from the Actions tab).
-4. GitHub Pages publishes the browser build at `https://bmz1-1.github.io/unstablecraft-/` when the workflow succeeds.
+1. Push to `main` (or run the deployment workflow manually from the Actions tab).
+2. The workflow attempts to enable GitHub Pages automatically and publish the browser build at `https://bmz1-1.github.io/unstablecraft-/`.
+3. If GitHub blocks automatic enablement, open repository **Settings → Pages** and set the source to **GitHub Actions**, then rerun the workflow.
 
 The workflow runs tests, TypeScript checks, and a production build before publishing.
 
