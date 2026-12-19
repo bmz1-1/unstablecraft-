@@ -1,8 +1,7 @@
 import { Recipe } from './types';
 
-// Deterministically generated from PrismarineJS minecraft-data Java 1.21.11.
-// Only safe building, decoration, food, material and utility recipes are included.
-// Recipe types requiring special equipment/state are intentionally not synthesized.
+// Generated from PrismarineJS minecraft-data Java 1.21.11.
+// This subset contains safe building, decoration, food, material and utility recipes only.
 export const VANILLA_SAFE_RECIPES: Recipe[] = [
   {
     "id": "mc_granite_0",
@@ -54,6 +53,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       }
     ],
     "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_tuff_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "tuff_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "tuff",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
       "AAA"
     ]
   },
@@ -129,6 +147,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_polished_tuff_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_tuff_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_tuff",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_polished_tuff_wall_0",
     "station": "crafting_table",
     "result": {
@@ -178,6 +215,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       }
     ],
     "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_tuff_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "tuff_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "tuff_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
       "AAA"
     ]
   },
@@ -600,6 +656,82 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_exposed_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "exposed_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "exposed_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_weathered_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "weathered_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "weathered_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_oxidized_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "oxidized_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_cut_copper_slab_0",
     "station": "crafting_table",
     "result": {
@@ -665,6 +797,654 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ],
     "pattern": [
       "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_block_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_block",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_block",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_chiseled_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "waxed_cut_copper_slab",
+        "count": 2
+      }
+    ],
+    "pattern": [
+      "A",
+      "A"
+    ]
+  },
+  {
+    "id": "mc_waxed_chiseled_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "chiseled_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_chiseled_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "waxed_exposed_cut_copper_slab",
+        "count": 2
+      }
+    ],
+    "pattern": [
+      "A",
+      "A"
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_chiseled_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_chiseled_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_chiseled_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "waxed_weathered_cut_copper_slab",
+        "count": 2
+      }
+    ],
+    "pattern": [
+      "A",
+      "A"
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_chiseled_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_chiseled_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_chiseled_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "waxed_oxidized_cut_copper_slab",
+        "count": 2
+      }
+    ],
+    "pattern": [
+      "A",
+      "A"
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_chiseled_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_chiseled_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_chiseled_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_cut_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_cut_copper",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_copper_block",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      "AA",
+      "AA"
+    ]
+  },
+  {
+    "id": "mc_waxed_cut_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_cut_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "cut_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_cut_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_cut_copper",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_exposed_copper",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      "AA",
+      "AA"
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_cut_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_cut_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_cut_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_cut_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_cut_copper",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_weathered_copper",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      "AA",
+      "AA"
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_cut_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_cut_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_cut_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_cut_copper_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_cut_copper",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_oxidized_copper",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      "AA",
+      "AA"
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_cut_copper_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_cut_copper",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_cut_copper",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_cut_copper_stairs_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_cut_copper_stairs",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "cut_copper_stairs",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_exposed_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_exposed_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_cut_copper_stairs_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_cut_copper_stairs",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_cut_copper_stairs",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_weathered_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_weathered_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_cut_copper_stairs_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_cut_copper_stairs",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_cut_copper_stairs",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_cut_copper_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_oxidized_cut_copper_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_oxidized_cut_copper",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_cut_copper_stairs_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_cut_copper_stairs",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_cut_copper_stairs",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_cut_copper_slab_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_cut_copper_slab",
+      "count": 6
+    },
+    "ingredients": [
+      {
+        "key": "waxed_cut_copper",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_cut_copper_slab_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_cut_copper_slab",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "cut_copper_slab",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_cut_copper_slab_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_exposed_cut_copper_slab",
+      "count": 6
+    },
+    "ingredients": [
+      {
+        "key": "waxed_exposed_cut_copper",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_cut_copper_slab_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_cut_copper_slab",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_cut_copper_slab",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_cut_copper_slab_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_weathered_cut_copper_slab",
+      "count": 6
+    },
+    "ingredients": [
+      {
+        "key": "waxed_weathered_cut_copper",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_cut_copper_slab_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_cut_copper_slab",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_cut_copper_slab",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_cut_copper_slab_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_oxidized_cut_copper_slab",
+      "count": 6
+    },
+    "ingredients": [
+      {
+        "key": "waxed_oxidized_cut_copper",
+        "count": 3
+      }
+    ],
+    "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_cut_copper_slab_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_cut_copper_slab",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_cut_copper_slab",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
     ]
   },
   {
@@ -2745,6 +3525,44 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_purpur_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "purpur_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "purpur_pillar",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_purpur_stairs_1",
+    "station": "crafting_table",
+    "result": {
+      "key": "purpur_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "purpur_block",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_creaking_heart_0",
     "station": "crafting_table",
     "result": {
@@ -2784,6 +3602,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       "A A",
       "AAA",
       "A A"
+    ]
+  },
+  {
+    "id": "mc_cobblestone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "cobblestone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cobblestone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
     ]
   },
   {
@@ -3690,6 +4527,78 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_waxed_copper_bars_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_bars",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_bars",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_bars_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_bars",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_bars",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_bars_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_bars",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_bars",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_bars_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_bars",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_bars",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
     "id": "mc_iron_chain_0",
     "station": "crafting_table",
     "result": {
@@ -3733,6 +4642,78 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       "A",
       "B",
       "A"
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_chain_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_chain",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_chain",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_chain_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_chain",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_chain",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_chain_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_chain",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_chain",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_chain_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_chain",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_chain",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
     ]
   },
   {
@@ -3819,6 +4800,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_resin_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "resin_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "resin_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_resin_brick_slab_0",
     "station": "crafting_table",
     "result": {
@@ -3869,6 +4869,63 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     "pattern": [
       "A",
       "A"
+    ]
+  },
+  {
+    "id": "mc_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_stone_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "stone_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "stone_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_mud_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "mud_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "mud_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
     ]
   },
   {
@@ -3930,6 +4987,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_nether_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "nether_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "nether_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_enchanting_table_0",
     "station": "crafting_table",
     "result": {
@@ -3975,6 +5051,63 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_sandstone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cut_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_sandstone_stairs_1",
+    "station": "crafting_table",
+    "result": {
+      "key": "sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "chiseled_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_sandstone_stairs_2",
+    "station": "crafting_table",
+    "result": {
+      "key": "sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_ender_chest_0",
     "station": "crafting_table",
     "result": {
@@ -4013,6 +5146,253 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     "pattern": [
       "AAA",
       "AAA",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_oak_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "oak_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "oak_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_spruce_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "spruce_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "spruce_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_birch_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "birch_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "birch_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_jungle_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "jungle_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "jungle_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_acacia_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "acacia_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "acacia_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_cherry_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "cherry_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cherry_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_dark_oak_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "dark_oak_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "dark_oak_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_pale_oak_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "pale_oak_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "pale_oak_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_mangrove_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "mangrove_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "mangrove_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_bamboo_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "bamboo_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "bamboo_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_bamboo_mosaic_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "bamboo_mosaic_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "bamboo_mosaic",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_crimson_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "crimson_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "crimson_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_warped_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "warped_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "warped_planks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
       "AAA"
     ]
   },
@@ -4514,6 +5894,63 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     "pattern": [
       "A",
       "A"
+    ]
+  },
+  {
+    "id": "mc_quartz_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "quartz_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "quartz_pillar",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_quartz_stairs_1",
+    "station": "crafting_table",
+    "result": {
+      "key": "quartz_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "quartz_block",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_quartz_stairs_2",
+    "station": "crafting_table",
+    "result": {
+      "key": "quartz_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "chiseled_quartz_block",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
     ]
   },
   {
@@ -6524,6 +7961,63 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_prismarine_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "prismarine_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "prismarine",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_prismarine_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "prismarine_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "prismarine_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_dark_prismarine_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "dark_prismarine_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "dark_prismarine",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_red_sandstone_0",
     "station": "hand",
     "result": {
@@ -6575,6 +8069,63 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     "pattern": [
       "AA",
       "AA"
+    ]
+  },
+  {
+    "id": "mc_red_sandstone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "red_sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cut_red_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_red_sandstone_stairs_1",
+    "station": "crafting_table",
+    "result": {
+      "key": "red_sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "chiseled_red_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_red_sandstone_stairs_2",
+    "station": "crafting_table",
+    "result": {
+      "key": "red_sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "red_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
     ]
   },
   {
@@ -7082,6 +8633,348 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     "pattern": [
       "AAA",
       "ABA",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_polished_granite_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_granite_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_granite",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_smooth_red_sandstone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "smooth_red_sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "smooth_red_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_mossy_stone_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "mossy_stone_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "mossy_stone_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_polished_diorite_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_diorite_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_diorite",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_mossy_cobblestone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "mossy_cobblestone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "mossy_cobblestone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_end_stone_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "end_stone_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "end_stone_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_stone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "stone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "stone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_smooth_sandstone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "smooth_sandstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "smooth_sandstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_smooth_quartz_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "smooth_quartz_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "smooth_quartz",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_granite_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "granite_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "granite",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_andesite_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "andesite_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "andesite",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_red_nether_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "red_nether_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "red_nether_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_polished_andesite_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_andesite_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_andesite",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_diorite_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "diorite_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "diorite",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_cobbled_deepslate_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "cobbled_deepslate_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "cobbled_deepslate",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_polished_deepslate_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_deepslate_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_deepslate",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_deepslate_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "deepslate_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "deepslate_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_deepslate_tile_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "deepslate_tile_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "deepslate_tiles",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
       "AAA"
     ]
   },
@@ -8347,6 +10240,78 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       "A",
       "A",
       "A"
+    ]
+  },
+  {
+    "id": "mc_waxed_lightning_rod_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_lightning_rod",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "lightning_rod",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_lightning_rod_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_lightning_rod",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_lightning_rod",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_lightning_rod_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_lightning_rod",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_lightning_rod",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_lightning_rod_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_lightning_rod",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_lightning_rod",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
     ]
   },
   {
@@ -10071,6 +12036,78 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_waxed_copper_door_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_door",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_door",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_door_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_door",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_door",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_door_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_door",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_door",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_door_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_door",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_door",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
     "id": "mc_iron_trapdoor_0",
     "station": "hand",
     "result": {
@@ -10320,6 +12357,78 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     "pattern": [
       "AA",
       "AA"
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_trapdoor_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_trapdoor",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_trapdoor",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_trapdoor_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_trapdoor",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_trapdoor",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_trapdoor_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_trapdoor",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_trapdoor",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_trapdoor_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_trapdoor",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_trapdoor",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
     ]
   },
   {
@@ -21226,6 +23335,78 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_waxed_copper_lantern_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_lantern",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_lantern",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_lantern_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_lantern",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_lantern",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_lantern_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_lantern",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_lantern",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_lantern_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_lantern",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_lantern",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
     "id": "mc_campfire_0",
     "station": "crafting_table",
     "result": {
@@ -23954,6 +26135,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_blackstone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "blackstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "blackstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
+      "AAA"
+    ]
+  },
+  {
     "id": "mc_polished_blackstone_slab_0",
     "station": "crafting_table",
     "result": {
@@ -23967,6 +26167,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       }
     ],
     "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_polished_blackstone_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_blackstone_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_blackstone",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
       "AAA"
     ]
   },
@@ -24020,6 +26239,25 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       }
     ],
     "pattern": [
+      "AAA"
+    ]
+  },
+  {
+    "id": "mc_polished_blackstone_brick_stairs_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "polished_blackstone_brick_stairs",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "polished_blackstone_bricks",
+        "count": 6
+      }
+    ],
+    "pattern": [
+      "A  ",
+      "AA ",
       "AAA"
     ]
   },
@@ -24460,6 +26698,154 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_waxed_copper_grate_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_copper_grate",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_copper_block",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      " A ",
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_grate_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_grate",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_grate",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_grate_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_exposed_copper_grate",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_exposed_copper",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      " A ",
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_grate_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_grate",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_grate",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_grate_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_weathered_copper_grate",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_weathered_copper",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      " A ",
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_grate_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_grate",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_grate",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_grate_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_oxidized_copper_grate",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_oxidized_copper",
+        "count": 4
+      }
+    ],
+    "pattern": [
+      " A ",
+      "A A",
+      " A "
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_grate_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_grate",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_grate",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
     "id": "mc_copper_bulb_0",
     "station": "crafting_table",
     "result": {
@@ -24568,6 +26954,186 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
     ]
   },
   {
+    "id": "mc_waxed_copper_bulb_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_copper_bulb",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_copper_block",
+        "count": 3
+      },
+      {
+        "key": "blaze_rod",
+        "count": 1
+      },
+      {
+        "key": "redstone",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      " A ",
+      "ABA",
+      " C "
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_bulb_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_bulb",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_bulb",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_bulb_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_exposed_copper_bulb",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_exposed_copper",
+        "count": 3
+      },
+      {
+        "key": "blaze_rod",
+        "count": 1
+      },
+      {
+        "key": "redstone",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      " A ",
+      "ABA",
+      " C "
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_bulb_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_bulb",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_bulb",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_bulb_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_weathered_copper_bulb",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_weathered_copper",
+        "count": 3
+      },
+      {
+        "key": "blaze_rod",
+        "count": 1
+      },
+      {
+        "key": "redstone",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      " A ",
+      "ABA",
+      " C "
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_bulb_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_bulb",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_bulb",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_bulb_0",
+    "station": "crafting_table",
+    "result": {
+      "key": "waxed_oxidized_copper_bulb",
+      "count": 4
+    },
+    "ingredients": [
+      {
+        "key": "waxed_oxidized_copper",
+        "count": 3
+      },
+      {
+        "key": "blaze_rod",
+        "count": 1
+      },
+      {
+        "key": "redstone",
+        "count": 1
+      }
+    ],
+    "pattern": [
+      " A ",
+      "ABA",
+      " C "
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_bulb_1",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_bulb",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_bulb",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
     "id": "mc_copper_chest_0",
     "station": "crafting_table",
     "result": {
@@ -24588,6 +27154,150 @@ export const VANILLA_SAFE_RECIPES: Recipe[] = [
       "AAA",
       "ABA",
       "AAA"
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_chest_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_chest",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_chest",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_chest_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_chest",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_chest",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_chest_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_chest",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_chest",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_chest_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_chest",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_chest",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_copper_golem_statue_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_copper_golem_statue",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "copper_golem_statue",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_exposed_copper_golem_statue_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_exposed_copper_golem_statue",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "exposed_copper_golem_statue",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_weathered_copper_golem_statue_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_weathered_copper_golem_statue",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "weathered_copper_golem_statue",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mc_waxed_oxidized_copper_golem_statue_0",
+    "station": "hand",
+    "result": {
+      "key": "waxed_oxidized_copper_golem_statue",
+      "count": 1
+    },
+    "ingredients": [
+      {
+        "key": "oxidized_copper_golem_statue",
+        "count": 1
+      },
+      {
+        "key": "honeycomb",
+        "count": 1
+      }
     ]
   }
 ];
