@@ -193,7 +193,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   const idOakLog = B('oak_log');
   const idOakLeaves = B('oak_leaves');
   const idBirchLog = B('birch_log');
-  const idBirchLeaves = B('oak_leaves');
+  const idBirchLeaves = B('birch_leaves');
   const idSpruceLog = B('spruce_log');
   const idSpruceLeaves = B('spruce_leaves');
   const idCactus = B('cactus');
