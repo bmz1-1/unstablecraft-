@@ -83,8 +83,8 @@ export function createEntityRig(data: EntityData): EntityRig {
   let wingL: THREE.Object3D | undefined;
   let wingR: THREE.Object3D | undefined;
 
-  if (data.kind === 'sheep' || data.kind === 'cow' || data.kind === 'pig') {
-    const scaleY = data.kind === 'pig' ? 0.8 : 1.0;
+  if (data.kind === 'sheep' || data.kind === 'cow' || data.kind === 'pig' || data.kind === 'chicken') {
+    const scaleY = data.kind === 'pig' ? 0.8 : data.kind === 'chicken' ? 0.48 : 1.0;
     const bodyMat = addM(data.color, 0.9, 0.0);
     const skinMat = addM(data.accentColor, 0.65, 0.05);
     const eyeMat = addM('#17171a', 0.3, 0.05);
@@ -96,27 +96,27 @@ export function createEntityRig(data: EntityData): EntityRig {
 
     head = new THREE.Group();
     head.position.set(0, 0.86 * scaleY, 0.58);
-    const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.44), skinMat);
+    const headBox = new THREE.Mesh(new THREE.BoxGeometry(data.kind === 'chicken' ? 0.22 : 0.42, data.kind === 'chicken' ? 0.22 : 0.4, data.kind === 'chicken' ? 0.22 : 0.44), skinMat);
     headBox.castShadow = true;
     head.add(headBox);
 
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.14), addM(data.kind === 'pig' ? '#d98f92' : '#c9c2b8', 0.7));
-    snout.position.set(0, -0.06, 0.25);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(data.kind === 'chicken' ? 0.12 : 0.24, data.kind === 'chicken' ? 0.08 : 0.16, data.kind === 'chicken' ? 0.12 : 0.14), addM(data.kind === 'pig' ? '#d98f92' : data.kind === 'chicken' ? '#d6a52d' : '#c9c2b8', 0.7));
+    snout.position.set(0, -0.06, data.kind === 'chicken' ? 0.13 : 0.25);
     head.add(snout);
 
     for (const sx of [-0.11, 0.11]) {
       const eye = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.04), eyeMat);
-      eye.position.set(sx, 0.06, 0.22);
+      eye.position.set(sx, 0.06, data.kind === 'chicken' ? 0.105 : 0.22);
       head.add(eye);
     }
     group.add(head);
 
-    const legGeo = new THREE.BoxGeometry(0.18, 0.44 * scaleY, 0.18);
+    const legGeo = new THREE.BoxGeometry(data.kind === 'chicken' ? 0.07 : 0.18, (data.kind === 'chicken' ? 0.22 : 0.44) * scaleY, data.kind === 'chicken' ? 0.07 : 0.18);
     const mkLeg = (x: number, z: number) => {
       const p = new THREE.Group();
-      p.position.set(x, 0.44 * scaleY, z);
+      p.position.set(x, (data.kind === 'chicken' ? 0.22 : 0.44) * scaleY, z);
       const m = new THREE.Mesh(legGeo, skinMat);
-      m.position.y = -0.22 * scaleY;
+      m.position.y = (data.kind === 'chicken' ? -0.11 : -0.22) * scaleY;
       p.add(m);
       group.add(p);
       return p;
