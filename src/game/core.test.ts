@@ -24,6 +24,7 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { getMatureCropDrops } from './crops';
+import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
 import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
@@ -882,4 +883,19 @@ test('fuel can smelt multiple items across consecutive fuel items without over-b
   assert.equal(furnace.output?.count, 1);
   assert.equal(furnace.input?.count, 1);
   assert.equal(furnace.fuel, null);
+});
+
+
+test('farm animals accept their correct breeding foods', () => {
+  assert.equal(canFeedAnimalForBreeding('cow', 'wheat'), true);
+  assert.equal(canFeedAnimalForBreeding('sheep', 'wheat'), true);
+  assert.equal(canFeedAnimalForBreeding('pig', 'carrot'), true);
+  assert.equal(canFeedAnimalForBreeding('pig', 'potato'), true);
+  assert.equal(canFeedAnimalForBreeding('pig', 'beetroot'), true);
+  assert.equal(canFeedAnimalForBreeding('chicken', 'wheat_seeds'), true);
+  assert.equal(canFeedAnimalForBreeding('cow', 'carrot'), false);
+  assert.equal(canFeedAnimalForBreeding('villager', 'wheat'), false);
+  assert.equal(canBreedTogether('cow', 'cow'), true);
+  assert.equal(canBreedTogether('cow', 'sheep'), false);
+  assert.equal(canBreedTogether('hawk', 'hawk'), false);
 });
