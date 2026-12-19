@@ -269,6 +269,49 @@ test('inventory stacking, crafting, smelting, armor, and durability work correct
   assert.equal(almostBroken, null);
 });
 
+test('new block recipes craft their exact outputs with the correct ingredient counts', () => {
+  const recipeIds = [
+    'andesite', 'diorite', 'polished_granite', 'polished_diorite',
+    'polished_andesite', 'amethyst_block', 'copper_block',
+    'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks',
+  ];
+  for (const id of recipeIds) {
+    const recipe = RECIPES.find((entry) => entry.id === id);
+    assert.ok(recipe, `missing recipe: ${id}`);
+    const p = createInitialPlayer('survival');
+    p.hotbar = new Array(9).fill(null);
+    p.inventory = new Array(27).fill(null);
+    for (const ingredient of recipe.ingredients) {
+      assert.equal(addItemToPlayer(p, { key: ingredient.key, count: ingredient.count }), 0);
+    }
+    assert.equal(craftRecipe(p, id, true), true, `could not craft ${id}`);
+    assert.equal(countItemInPlayer(p, recipe.result.key), recipe.result.count);
+  }
+});
+
+test('raw metal blocks and cracked stone bricks smelt into their intended outputs', () => {
+  const cases = [
+    ['raw_iron_block', 'iron_ingot', 9],
+    ['raw_copper_block', 'copper_ingot', 9],
+    ['raw_gold_block', 'gold_ingot', 9],
+    ['stone_bricks', 'cracked_stone_bricks', 1],
+  ] as const;
+  for (const [input, output, count] of cases) {
+    let furnace: import('./types').FurnaceState = {
+      input: { key: input, count: 1 },
+      fuel: { key: 'coal', count: 1 },
+      output: null,
+      progress: 0,
+      fuelLeft: 0,
+      fuelMax: 16,
+    };
+    for (let i = 0; i < 80; i++) furnace = tickFurnace(furnace, 0.25);
+    assert.equal(furnace.input, null, `${input} did not smelt`);
+    assert.equal(furnace.output?.key, output);
+    assert.equal(furnace.output?.count, count);
+  }
+});
+
 test('bucket transformations preserve stack counts and fail safely when inventory is full', () => {
   const p = createInitialPlayer('survival');
   p.hotbar = new Array(9).fill(null);
