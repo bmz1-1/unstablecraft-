@@ -514,7 +514,6 @@ export const RECIPES: Recipe[] = [
   { id: 'sugar', station: 'crafting_table', result: { key: 'sugar', count: 1 }, ingredients: [{ key: 'sugar_cane', count: 1 }] },
   { id: 'paper', station: 'crafting_table', result: { key: 'paper', count: 3 }, ingredients: [{ key: 'sugar_cane', count: 3 }] },
   { id: 'book', station: 'crafting_table', result: { key: 'book', count: 1 }, ingredients: [{ key: 'paper', count: 3 }, { key: 'leather', count: 1 }] },
-  { id: 'flint_and_steel', station: 'crafting_table', result: { key: 'flint_and_steel', count: 1 }, ingredients: [{ key: 'flint', count: 1 }, { key: 'iron_ingot', count: 1 }] },
   { id: 'compass', station: 'crafting_table', result: { key: 'compass', count: 1 }, ingredients: [{ key: 'iron_ingot', count: 4 }, { key: 'spark_dust', count: 1 }] },
   { id: 'clock', station: 'crafting_table', result: { key: 'clock', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 4 }, { key: 'spark_dust', count: 1 }] },
   { id: 'arrow', station: 'crafting_table', result: { key: 'arrow', count: 4 }, ingredients: [{ key: 'flint', count: 1 }, { key: 'stick', count: 1 }, { key: 'feather', count: 1 }] },
