@@ -28,7 +28,7 @@ import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
-import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
+import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEMS, ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
@@ -829,4 +829,13 @@ test('expanded furnace progression smelts ores, food, and building materials', (
   assert.equal(furnace.input, null);
   assert.equal(furnace.output?.key, 'iron_ingot');
   assert.equal(furnace.output?.count, 1);
+});
+
+
+test('inventory item registry has unique keys and keeps wheat as an item', () => {
+  const keys = ITEMS.map((item) => item.key);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.ok(ITEM_BY_KEY.wheat);
+  assert.ok(ITEM_BY_KEY.oak_sapling);
+  assert.equal(BLOCK_BY_KEY.wheat, undefined);
 });
