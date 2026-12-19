@@ -21,8 +21,8 @@ import {
   transformHeldItem,
   canHarvestBlock,
 } from './inventory';
-import { raycastVoxels, stepBodyWithCollisions } from './physics';
-import { buildChunkGeometry, getBlockRenderHeight } from './engine/ChunkMesher';
+import { aabbCollidesWorld, raycastVoxels, stepBodyWithCollisions } from './physics';
+import { buildChunkGeometry, getBlockCollisionHeight, getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
 import { getMatureCropDrops } from './crops';
@@ -1091,4 +1091,30 @@ test('redstone powered block states are internal and wire is rendered as a non-s
   assert.equal(ITEM_BY_KEY.lever?.blockId, BLOCK_BY_KEY.lever.id);
   assert.equal(BLOCK_BY_KEY.redstone_wire.solid, false);
   assert.equal(BLOCK_BY_KEY.redstone_wire.cutout, true);
+});
+
+
+test('partial block collision uses real surface heights', () => {
+  assert.equal(getBlockCollisionHeight('stone_slab'), 0.5);
+  assert.equal(getBlockCollisionHeight('oak_pressure_plate'), 0.0625);
+  assert.equal(getBlockCollisionHeight('white_carpet'), 0.0625);
+  assert.equal(getBlockCollisionHeight('snow'), 0.125);
+  assert.equal(getBlockCollisionHeight('rail'), 0.09);
+  assert.equal(getBlockCollisionHeight('oak_fence'), 1.5);
+  assert.equal(getBlockCollisionHeight('ladder'), 0);
+
+  const isFloor = (_x: number, y: number, _z: number) => y === 0;
+  const slabHeight = (_x: number, y: number, _z: number) => y === 0 ? 0.5 : 1;
+  assert.equal(aabbCollidesWorld(0.5, 0.6, 0.5, isFloor, 0.3, 1.78, slabHeight), false);
+  assert.equal(aabbCollidesWorld(0.5, 0.4, 0.5, isFloor, 0.3, 1.78, slabHeight), true);
+
+  const body = { x: 0.5, y: 1.2, z: 0.5, vx: 0, vy: 0, vz: 0, onGround: false };
+  for (let index = 0; index < 50; index++) {
+    stepBodyWithCollisions(body, 0.04, isFloor, true, 0.3, 1.78, slabHeight);
+  }
+  assert.equal(body.onGround, true);
+  assert.ok(body.y >= 0.5 && body.y < 0.51, `expected slab surface at 0.5, got ${body.y}`);
+
+  const ladderHeight = (_x: number, _y: number, _z: number) => 0;
+  assert.equal(aabbCollidesWorld(0.5, 0.2, 0.5, isFloor, 0.3, 1.78, ladderHeight), false);
 });
