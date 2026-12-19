@@ -5,8 +5,8 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 ## Current project foundation
 
 - 3D voxel world engine with procedural chunk generation and original 16×16 pixel-art texture atlas.
-- Singleplayer worlds with local persistence, survival/creative/spectator modes, and world settings.
-- Inventory, crafting, furnaces, chests, tools, weapons, armor, and HUD.
+- Singleplayer worlds with IndexedDB persistence, 30-second autosaves, survival/creative/spectator modes, and world settings.
+- Inventory, transactional crafting, furnaces, chests, tools, equipment, and HUD.
 - Launcher panels for worlds, skins, resource packs, mods, settings, and updates.
 - UnstableSMP event lobby, named factions, local AI opponents, custom kits, and slash commands.
 - Mobile controls and desktop keyboard/mouse support.
@@ -36,21 +36,20 @@ A free browser-based voxel sandbox built with React, Three.js, and TypeScript.
 
 1. Stabilise and test the existing voxel engine, movement, collisions, block interactions, and mobile controls.
 2. Expand vanilla-inspired 1.21.11 content and mechanics in verified batches, including correct item behaviour and recipes.
-3. Complete PvP combat mechanics, including sword/mace switching and timing.
+3. Complete and verify the remaining world, inventory, entity, and survival systems.
 4. Connect UnstableSMP to a real authoritative multiplayer backend with player identity, team state, server-side match rules, and persistence.
 5. Finish launcher/mod/resource-pack workflows and performance optimisation.
 6. Deploy a browser build on a free static host; separately verify the limits and cost of any multiplayer hosting tier.
 
 ## Tests
 
-Run the core test suite with:
+Install dependencies with Bun, then run the core test suite and production build:
 
 ```sh
-npm test
+bun install --frozen-lockfile
+bun run test
+bun run lint
+bun run build
 ```
 
-Run the production build with:
-
-```sh
-npm run build
-```
+GitHub Actions runs these checks automatically on pushes to `main` and pull requests.
