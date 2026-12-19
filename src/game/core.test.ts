@@ -28,7 +28,7 @@ import { aabbCollidesWorld, raycastVoxels, stepBodyWithCollisions } from './phys
 import { buildChunkGeometry, getBlockCollisionHeight, getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { tickStarvation } from './survival';
-import { getBoneMealGrowth, getMatureCropDrops } from './crops';
+import { getBoneMealGrowth, getBoneMealSugarCaneHeight, getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from './wildlife';
 import { getFishingBiteDelay, getFishingCatch } from './fishing';
@@ -1355,4 +1355,13 @@ test('bone meal advances planted crops by one or two stages and stops at maturit
   assert.equal(getBoneMealGrowth('grass_block', 0.5), null);
   assert.equal(BLOCK_BY_KEY.bone_meal, undefined);
   assert.ok(ITEM_BY_KEY.bone_meal);
+});
+
+
+test('bone meal sugar cane growth respects the three-block height limit', () => {
+  assert.equal(getBoneMealSugarCaneHeight(1), 2);
+  assert.equal(getBoneMealSugarCaneHeight(2), 3);
+  assert.equal(getBoneMealSugarCaneHeight(3), null);
+  assert.equal(getBoneMealSugarCaneHeight(0), null);
+  assert.equal(getBoneMealSugarCaneHeight(1.5), null);
 });
