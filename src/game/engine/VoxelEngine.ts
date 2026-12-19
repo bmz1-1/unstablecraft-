@@ -6,6 +6,7 @@ import { getMatureCropDrops } from '../crops';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
+import { getFishingBiteDelay, getFishingCatch } from '../fishing';
 import {
   EntityData,
   EntityKind,
@@ -99,6 +100,7 @@ interface GameProjectile { kind: ProjectileKind; mesh: THREE.Mesh; velocity: THR
 interface PrimedTnt { x: number; y: number; z: number; fuse: number; mesh: THREE.Mesh; vy: number; }
 interface DroppedWorldItem { data: { x: number; y: number; z: number; key: string; count: number }; mesh: THREE.Mesh; velocity: THREE.Vector3; age: number; }
 interface CrystalObject { x: number; y: number; z: number; mesh: THREE.Group; phase: number; }
+interface FishingBobber { x: number; y: number; z: number; elapsed: number; biteAt: number; biteTimer: number; hasBite: boolean; mesh: THREE.Mesh; line: THREE.Line; }
 
 export interface EngineCallbacks {
   onHudUpdate: (snap: PlayerHudSnapshot) => void;
@@ -189,6 +191,7 @@ export class VoxelEngine {
   private redstoneTickAccum = 0;
   private buttonPressTimers = new Map<string, number>();
   private redstonePoweredDevices = new Set<string>();
+  private fishingBobber: FishingBobber | null = null;
 
   private activeMode: 'title' | 'playing' | 'paused' | 'gameover' = 'title';
   private frameId = 0;
@@ -773,6 +776,7 @@ export class VoxelEngine {
   }
 
   private clearWorld(): void {
+    this.removeFishingBobber();
     for (const ch of this.chunks.values()) {
       if (ch.opaqueMesh) {
         this.scene.remove(ch.opaqueMesh);
@@ -1629,6 +1633,11 @@ export class VoxelEngine {
   private handleRightClickAction(): void {
     if (!this.world) return;
     const p = this.world.player;
+    const initialHeld = this.getHeldItem();
+    if (initialHeld?.key === 'fishing_rod') {
+      this.useFishingRod(initialHeld);
+      return;
+    }
 
     // 1. Check nearby entity interactions.
     if (this.targetEntityId) {
@@ -1985,6 +1994,113 @@ export class VoxelEngine {
         this.consumeHeldOne();
       }
     }
+  }
+
+  private useFishingRod(held: ItemStack): void {
+    if (!this.world) return;
+    if (!this.fishingBobber) {
+      const target = this.targetHit;
+      const targetKey = target ? BLOCK_BY_ID[target.blockId]?.key ?? '' : '';
+      if (!target || (targetKey !== 'water' && !targetKey.startsWith('water_flow_'))) {
+        this.callbacks.onChatLog('Aim at a water surface to cast your fishing line.', 'info');
+        return;
+      }
+
+      const x = target.x + 0.5;
+      const y = target.y + 0.92;
+      const z = target.z + 0.5;
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 8, 6),
+        new THREE.MeshLambertMaterial({ color: '#d95b4c' })
+      );
+      mesh.position.set(x, y, z);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        this.camera.position.clone(),
+        new THREE.Vector3(x, y, z),
+      ]);
+      const line = new THREE.Line(
+        geometry,
+        new THREE.LineBasicMaterial({ color: '#ded5be', transparent: true, opacity: 0.82 })
+      );
+      line.frustumCulled = false;
+      this.scene.add(line);
+      this.scene.add(mesh);
+      this.fishingBobber = {
+        x, y, z,
+        elapsed: 0,
+        biteAt: getFishingBiteDelay(Math.random()),
+        biteTimer: 0,
+        hasBite: false,
+        mesh,
+        line,
+      };
+      this.callbacks.onChatLog('Fishing line cast. Watch for a bite, then reel in.', 'info');
+      return;
+    }
+
+    const bobber = this.fishingBobber;
+    const caught = bobber.hasBite ? getFishingCatch(Math.random()) : null;
+    this.removeFishingBobber();
+
+    if (caught) {
+      this.spawnDroppedItem(caught.key, caught.count, bobber.x, bobber.y + 0.3, bobber.z);
+      const itemName = ITEM_BY_KEY[caught.key]?.name ?? caught.key;
+      this.callbacks.onChatLog(`Caught ${caught.count > 1 ? `${caught.count} ` : ''}${itemName}.`, 'info');
+      this.sound.playChime();
+    } else {
+      this.callbacks.onChatLog('No bite this time. Cast again to try another spot.', 'info');
+    }
+
+    if (this.world.settings.mode === 'survival') {
+      this.world.player.hotbar[this.world.player.selectedSlot] = damageToolDurability(held);
+      this.callbacks.onInventoryChange();
+    }
+  }
+
+  private updateFishing(dt: number): void {
+    const bobber = this.fishingBobber;
+    if (!bobber || !this.world || this.activeMode !== 'playing') return;
+
+    if (!bobber.hasBite) {
+      bobber.elapsed += Math.max(0, dt);
+      if (bobber.elapsed >= bobber.biteAt) {
+        bobber.hasBite = true;
+        bobber.biteTimer = 1.5;
+        this.sound.playChime();
+        this.emitParticles(bobber.x, bobber.y, bobber.z, '#d9e8f2', 6, 1.1);
+        this.callbacks.onChatLog('A fish is biting! Reel in now.', 'info');
+      }
+    } else {
+      bobber.biteTimer -= Math.max(0, dt);
+      if (bobber.biteTimer <= 0) {
+        bobber.hasBite = false;
+        bobber.elapsed = 0;
+        bobber.biteAt = getFishingBiteDelay(Math.random());
+      }
+    }
+
+    const bobY = bobber.y + (bobber.hasBite ? -0.16 : Math.sin(bobber.elapsed * 2.4) * 0.025);
+    bobber.mesh.position.set(bobber.x, bobY, bobber.z);
+    const linePositions = bobber.line.geometry.getAttribute('position') as THREE.BufferAttribute;
+    linePositions.setXYZ(0, this.camera.position.x, this.camera.position.y - 0.18, this.camera.position.z);
+    linePositions.setXYZ(1, bobber.x, bobY, bobber.z);
+    linePositions.needsUpdate = true;
+    bobber.line.geometry.computeBoundingSphere();
+  }
+
+  private removeFishingBobber(): void {
+    const bobber = this.fishingBobber;
+    if (!bobber) return;
+    this.scene.remove(bobber.mesh);
+    bobber.mesh.geometry.dispose();
+    (bobber.mesh.material as THREE.Material).dispose();
+    this.scene.remove(bobber.line);
+    bobber.line.geometry.dispose();
+    (bobber.line.material as THREE.Material).dispose();
+    this.fishingBobber = null;
   }
 
   private consumeHeldOne(): void {
@@ -3211,6 +3327,7 @@ export class VoxelEngine {
           this.updateWaterFlow(dt);
           this.updateLavaFlow(dt);
           this.updateRedstoneNetworks(dt);
+          this.updateFishing(dt);
         }
         this.updateParticles(dt);
 
