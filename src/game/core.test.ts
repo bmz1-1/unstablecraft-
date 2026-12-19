@@ -224,7 +224,7 @@ test('expanded vanilla content has unique block ids, valid items, and complete r
   ];
   for (const key of addedBlocks) assert.ok(BLOCK_BY_KEY[key], `missing block: ${key}`);
   for (const key of addedItems) assert.ok(ITEM_BY_KEY[key], `missing item: ${key}`);
-  const recipeRequired = ['bone_meal', 'baked_potato', 'cooked_porkchop', 'cooked_chicken', 'cooked_mutton', 'gold_sword'];
+  const recipeRequired = ['bone_meal', 'baked_potato', 'cook_porkchop', 'cook_chicken', 'cook_mutton', 'gold_sword'];
   for (const key of recipeRequired) {
     assert.ok(RECIPES.some((recipe) => recipe.id === key), `missing recipe: ${key}`);
   }
