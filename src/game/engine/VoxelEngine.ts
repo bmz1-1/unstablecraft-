@@ -1419,7 +1419,7 @@ export class VoxelEngine {
       const { x, y, z } = this.targetHit;
       const groundId = this.getBlockAt(x, y, z);
       const placeY = y + 1;
-      const adjacentWater = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => this.getBlockAt(x+dx,y,z+dz) === BLOCK_BY_KEY.water.id);
+      const adjacentWater = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => (this.getBlockAt(x+dx,y,z+dz) === BLOCK_BY_KEY.water.id || this.getBlockAt(x+dx,y+1,z+dz) === BLOCK_BY_KEY.water.id));
       const validGround = ['sand','grass_block','dirt','coarse_dirt','podzol'].includes(BLOCK_BY_ID[groundId]?.key || '');
       if (validGround && adjacentWater && this.getBlockAt(x,placeY,z)===0 && placeY<CHUNK_HEIGHT) {
         this.setBlockAt(x,placeY,z,BLOCK_BY_KEY.sugar_cane.id);
