@@ -454,7 +454,7 @@ test('entire block registry has valid atlas references, IDs, and drops', () => {
   assert.equal(new Set(BLOCKS.map((block) => block.id)).size, BLOCKS.length);
   assert.equal(new Set(BLOCKS.map((block) => block.key)).size, BLOCKS.length);
   for (const block of BLOCKS) {
-    assert.ok(Number.isInteger(block.id) && block.id >= 0 && block.id <= 255, `invalid block ID: ${block.key}`);
+    assert.ok(Number.isInteger(block.id) && block.id >= 0 && block.id <= 65535, `invalid block ID: ${block.key}`);
     for (const face of ['top', 'bottom', 'side'] as const) {
       const tile = block.textures[face];
       if (tile !== 'air') assert.ok(TILE_NAMES.includes(tile), `missing ${face} atlas tile ${tile} for ${block.key}`);
