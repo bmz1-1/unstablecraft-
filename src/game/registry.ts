@@ -326,6 +326,7 @@ const nonBlockItems: ItemDef[] = [
   { key: 'spawn_sentinel', name: 'Spawn Sentinel', category: 'spawn', maxStack: 16, color: '#9ea5a8', spawnEntity: 'sentinel' },
   { key: 'amethyst_shard', name: 'Amethyst Shard', category: 'mineral', maxStack: 64, color: '#a77bd1' },
   { key: 'egg', name: 'Egg', category: 'material', maxStack: 16, color: '#e6dfc8' },
+  { key: 'sugar_cane', name: 'Sugar Cane', category: 'plant', maxStack: 64, color: '#7ba85a' },
   { key: 'sugar', name: 'Sugar', category: 'material', maxStack: 64, color: '#f0eee6' },
   { key: 'paper', name: 'Paper', category: 'material', maxStack: 64, color: '#e8e3d2' },
   { key: 'book', name: 'Book', category: 'material', maxStack: 64, color: '#8c553b' },
@@ -483,7 +484,8 @@ export const RECIPES: Recipe[] = [
   { id: 'raw_copper_block_unpack', station: 'hand', result: { key: 'raw_copper', count: 9 }, ingredients: [{ key: 'raw_copper_block', count: 1 }] },
   { id: 'raw_gold_block_unpack', station: 'hand', result: { key: 'raw_gold', count: 9 }, ingredients: [{ key: 'raw_gold_block', count: 1 }] },
   { id: 'amethyst_shard_block_unpack', station: 'hand', result: { key: 'amethyst_shard', count: 4 }, ingredients: [{ key: 'amethyst_block', count: 1 }] },
-  { id: 'paper', station: 'crafting_table', result: { key: 'paper', count: 3 }, ingredients: [{ key: 'sugar', count: 3 }] },
+  { id: 'sugar', station: 'crafting_table', result: { key: 'sugar', count: 1 }, ingredients: [{ key: 'sugar_cane', count: 1 }] },
+  { id: 'paper', station: 'crafting_table', result: { key: 'paper', count: 3 }, ingredients: [{ key: 'sugar_cane', count: 3 }] },
   { id: 'book', station: 'crafting_table', result: { key: 'book', count: 1 }, ingredients: [{ key: 'paper', count: 3 }, { key: 'leather', count: 1 }] },
   { id: 'flint_and_steel', station: 'crafting_table', result: { key: 'flint_and_steel', count: 1 }, ingredients: [{ key: 'flint', count: 1 }, { key: 'iron_ingot', count: 1 }] },
   { id: 'compass', station: 'crafting_table', result: { key: 'compass', count: 1 }, ingredients: [{ key: 'iron_ingot', count: 4 }, { key: 'spark_dust', count: 1 }] },
@@ -492,6 +494,9 @@ export const RECIPES: Recipe[] = [
   { id: 'lead', station: 'crafting_table', result: { key: 'lead', count: 2 }, ingredients: [{ key: 'string', count: 4 }, { key: 'slime_ball', count: 1 }] },
   { id: 'bucket', station: 'crafting_table', result: { key: 'bucket', count: 1 }, ingredients: [{ key: 'iron_ingot', count: 3 }] },
   { id: 'smelt_copper_block', station: 'furnace', result: { key: 'copper_ingot', count: 9 }, ingredients: [{ key: 'copper_block', count: 1 }], cookTime: 8 },
+  { id: 'smelt_raw_iron_block', station: 'furnace', result: { key: 'iron_ingot', count: 9 }, ingredients: [{ key: 'raw_iron_block', count: 1 }], cookTime: 8 },
+  { id: 'smelt_raw_copper_block', station: 'furnace', result: { key: 'copper_ingot', count: 9 }, ingredients: [{ key: 'raw_copper_block', count: 1 }], cookTime: 8 },
+  { id: 'smelt_raw_gold_block', station: 'furnace', result: { key: 'gold_ingot', count: 9 }, ingredients: [{ key: 'raw_gold_block', count: 1 }], cookTime: 8 },
 ];
 
 export const SMELT_FUELS: Record<string, number> = {
