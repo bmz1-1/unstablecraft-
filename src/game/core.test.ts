@@ -24,6 +24,7 @@ import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
 import { getMatureCropDrops } from './crops';
+import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
@@ -744,4 +745,24 @@ test('Pale Garden content uses pale oak and valid flower geometry', () => {
   assert.equal(BLOCK_BY_KEY.closed_eyeblossom.cross, true);
   assert.equal(BLOCK_BY_KEY.open_eyeblossom.solid, false);
   assert.equal(BLOCK_BY_KEY.open_eyeblossom.cross, true);
+});
+
+
+test('expanded vanilla crafting recipes have valid safe inputs and outputs', () => {
+  assert.ok(VANILLA_SAFE_RECIPES.length >= 1000);
+  const ids = VANILLA_SAFE_RECIPES.map((recipe) => recipe.id);
+  assert.equal(new Set(ids).size, ids.length, 'generated recipe IDs must be unique');
+  const restricted = /(sword|mace|bow|crossbow|trident|shield|helmet|chestplate|leggings|boots|pickaxe|axe|shovel|hoe|spear|arrow|firework|tnt|end_crystal|wind_charge|potion|elytra|fire_charge|flint_and_steel|air)/i;
+  for (const recipe of VANILLA_SAFE_RECIPES) {
+    assert.ok(ITEM_BY_KEY[recipe.result.key], `missing recipe output item: ${recipe.result.key}`);
+    assert.ok(recipe.result.count > 0);
+    assert.equal(restricted.test(recipe.result.key), false, `restricted output was included: ${recipe.result.key}`);
+    assert.ok(recipe.ingredients.length > 0);
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(ITEM_BY_KEY[ingredient.key], `missing recipe ingredient: ${ingredient.key}`);
+      assert.ok(ingredient.count > 0);
+      assert.equal(restricted.test(ingredient.key), false, `restricted ingredient was included: ${ingredient.key}`);
+    }
+    assert.ok(recipe.station === 'hand' || recipe.station === 'crafting_table');
+  }
 });
