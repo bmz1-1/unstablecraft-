@@ -807,7 +807,7 @@ export class VoxelEngine {
     const probes = [
       [Math.floor(player.x), Math.floor(player.y), Math.floor(player.z)],
       [Math.floor(player.x), Math.floor(player.y - 0.35), Math.floor(player.z)],
-      [Math.floor(player.x), Math.floor(player.y + 0.25), Math.floor(player.z)],
+      [Math.floor(player.x), Math.floor(player.y + 1), Math.floor(player.z)],
     ];
     let portalKey = '';
     for (const [x, y, z] of probes) {
@@ -906,13 +906,13 @@ export class VoxelEngine {
       player.yaw = saved.playerPosition.yaw;
       player.pitch = saved.playerPosition.pitch;
     } else if (destination === 'nether') {
-      player.x = current === 'overworld' ? player.x / 8 : 8.5;
-      player.y = 32;
-      player.z = current === 'overworld' ? player.z / 8 : 8.5;
+      player.x = 5.5;
+      player.y = 30;
+      player.z = 5.5;
     } else if (destination === 'end') {
-      player.x = 8.5;
+      player.x = 5.5;
       player.y = 32;
-      player.z = 8.5;
+      player.z = 5.5;
     } else {
       player.x = 8.5;
       player.y = 70;
