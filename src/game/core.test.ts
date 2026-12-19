@@ -22,6 +22,7 @@ import {
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { getBlockRenderHeight } from './engine/ChunkMesher';
+import { getFluidContactResult } from './fluids';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
@@ -680,5 +681,34 @@ test('openable building blocks have internal open states but no duplicate invent
     assert.ok(BLOCK_BY_KEY[key]);
     assert.ok(BLOCK_BY_KEY[`${key}_open`]);
     assert.equal(ITEM_BY_KEY[`${key}_open`], undefined);
+  }
+});
+
+
+test('lava is a non-solid fluid with separately registered flow levels and bucket support', () => {
+  assert.equal(BLOCK_BY_KEY.lava.liquid, true);
+  assert.equal(BLOCK_BY_KEY.lava.solid, false);
+  assert.ok(ITEM_BY_KEY.lava_bucket);
+  for (let level = 1; level <= 7; level++) {
+    const flow = BLOCK_BY_KEY[`lava_flow_${level}`];
+    assert.ok(flow, `missing lava flow level ${level}`);
+    assert.equal(flow.liquid, true);
+    assert.equal(flow.solid, false);
+  }
+});
+
+test('water and lava source contacts produce the correct solid block', () => {
+  assert.equal(getFluidContactResult(true, true), 'obsidian');
+  assert.equal(getFluidContactResult(false, true), 'cobblestone');
+  assert.equal(getFluidContactResult(true, false), 'cobblestone');
+  assert.equal(getFluidContactResult(false, false), 'cobblestone');
+});
+
+test('expanded overworld biome labels and terrain profiles are registered', () => {
+  const addedBiomes = ['cherry_grove', 'meadow', 'badlands', 'mangrove_swamp', 'dark_forest', 'mushroom_fields'] as const;
+  for (const biome of addedBiomes) {
+    assert.ok(BIOME_LABELS[biome]);
+    const height = getTerrainHeight(512, -768, 12345, false, biome);
+    assert.ok(height >= 6 && height < 64, `invalid terrain height for ${biome}`);
   }
 });
