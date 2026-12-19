@@ -311,5 +311,6 @@ export function buildChunkGeometry(
     opaque: toGeometry(opaque),
     cutout: toGeometry(cutout),
     water: toGeometry(water),
+    lava: toGeometry(lava),
   };
 }
