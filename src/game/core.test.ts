@@ -40,6 +40,7 @@ import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importB
 import { getSmpEvent } from './smpData';
 import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEMS, ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 import { calculateRedstoneNetwork, redstonePositionKey } from './redstone';
+import { addCompost, getCompostChance } from './composting';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
 
@@ -1366,4 +1367,28 @@ test('bone meal sugar cane growth respects the three-block height limit', () => 
   assert.equal(getBoneMealSugarCaneHeight(3), null);
   assert.equal(getBoneMealSugarCaneHeight(0), null);
   assert.equal(getBoneMealSugarCaneHeight(1.5), null);
+});
+
+
+test('composter accepts plant and food items with their configured success chances', () => {
+  assert.equal(getCompostChance('wheat_seeds'), 0.3);
+  assert.equal(getCompostChance('dandelion'), 0.5);
+  assert.equal(getCompostChance('bread'), 0.65);
+  assert.equal(getCompostChance('iron_ingot'), 0);
+  assert.deepEqual(addCompost(0, 'wheat_seeds', 0.1), { nextLevel: 1, becameReady: false });
+  assert.deepEqual(addCompost(1, 'bread', 0.5), { nextLevel: 2, becameReady: false });
+  assert.deepEqual(addCompost(2, 'wheat_seeds', 0.9), { nextLevel: 2, becameReady: false });
+  assert.equal(addCompost(2, 'iron_ingot', 0.1), null);
+});
+
+test('eighth successful compost level becomes ready for bone meal collection', () => {
+  assert.deepEqual(addCompost(7, 'bread', 0.1), { nextLevel: 8, becameReady: true });
+  assert.equal(addCompost(8, 'bread', 0.1), null);
+  assert.equal(addCompost(-1, 'bread', 0.1), null);
+  assert.equal(BLOCK_BY_KEY.composter_level_1?.drop, 'composter');
+  assert.equal(BLOCK_BY_KEY.composter_level_7?.drop, 'composter');
+  assert.equal(BLOCK_BY_KEY.composter_ready?.drop, 'composter');
+  assert.equal(ITEM_BY_KEY.composter_level_1, undefined);
+  assert.equal(ITEM_BY_KEY.composter_ready, undefined);
+  assert.ok(ITEM_BY_KEY.bone_meal);
 });
