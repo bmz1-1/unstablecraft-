@@ -40,6 +40,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   chestSlots,
   onUpdatePlayer,
   onUpdateFurnace,
+  onUpdateCampfire,
   onUpdateChest,
   onClose,
 }) => {
