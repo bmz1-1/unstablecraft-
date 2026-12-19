@@ -43,6 +43,7 @@ import {
 import { buildChunkGeometry } from './ChunkMesher';
 import { getFluidContactResult } from '../fluids';
 import { tickStarvation } from '../survival';
+import { calculateRedstoneNetwork, redstonePositionKey } from '../redstone';
 import { EntityRig, createEntityRig } from './entities3d';
 
 // Ordinary blocks affected by gravity; intentionally excludes explosive/combat objects.
@@ -184,6 +185,9 @@ export class VoxelEngine {
   private fallingBlockTimer = 0;
   private waterFlowTimer = 0;
   private lavaFlowTimer = 0;
+  private redstoneTickAccum = 0;
+  private buttonPressTimers = new Map<string, number>();
+  private redstonePoweredDevices = new Set<string>();
 
   private activeMode: 'title' | 'playing' | 'paused' | 'gameover' = 'title';
   private frameId = 0;
@@ -788,6 +792,9 @@ export class VoxelEngine {
     }
     this.chunks.clear();
     this.dirtyChunks.clear();
+    this.buttonPressTimers.clear();
+    this.redstonePoweredDevices.clear();
+    this.redstoneTickAccum = 0;
     this.clearEntities();
     for (const q of this.projectiles) { this.scene.remove(q.mesh); (q.mesh.material as THREE.Material).dispose(); q.mesh.geometry.dispose(); }
     this.projectiles = [];
@@ -1708,6 +1715,25 @@ export class VoxelEngine {
       }
     }
 
+    // Switches and buttons power safe building circuits.
+    if (this.targetHit) {
+      const { x, y, z } = this.targetHit;
+      const targetKey = BLOCK_BY_ID[this.targetHit.blockId]?.key ?? '';
+      if (targetKey === 'lever' || targetKey === 'lever_on') {
+        const nextKey = targetKey === 'lever' ? 'lever_on' : 'lever';
+        this.setBlockAt(x, y, z, BLOCK_BY_KEY[nextKey].id);
+        this.sound.playBlockPlace('stone');
+        this.updateRedstoneNetworks(0, true);
+        return;
+      }
+      if (targetKey.endsWith('_button')) {
+        this.buttonPressTimers.set(redstonePositionKey(x, y, z), 1);
+        this.sound.playBlockPlace('stone');
+        this.updateRedstoneNetworks(0, true);
+        return;
+      }
+    }
+
     // 2. Interact with workbench / furnace / chest / anvil
     if (this.targetHit) {
       const bDef = BLOCK_BY_ID[this.targetHit.blockId];
@@ -1961,6 +1987,95 @@ export class VoxelEngine {
     if (held.count <= 1) this.world.player.hotbar[slot] = null;
     else this.world.player.hotbar[slot] = { ...held, count: held.count - 1 };
     this.callbacks.onInventoryChange();
+  }
+
+  // Local redstone network simulation for lamps and ordinary openable building blocks.
+  // Signal propagation intentionally has no destructive or explosive targets.
+  private updateRedstoneNetworks(dt: number, force = false): void {
+    if (!this.world) return;
+
+    for (const [position, remaining] of this.buttonPressTimers) {
+      const next = remaining - Math.max(0, dt);
+      if (next <= 0) this.buttonPressTimers.delete(position);
+      else this.buttonPressTimers.set(position, next);
+    }
+
+    this.redstoneTickAccum += Math.max(0, dt);
+    if (!force && this.redstoneTickAccum < 0.35) return;
+    this.redstoneTickAccum = 0;
+
+    const p = this.world.player;
+    const minX = Math.floor(p.x) - 16;
+    const maxX = Math.floor(p.x) + 16;
+    const minZ = Math.floor(p.z) - 16;
+    const maxZ = Math.floor(p.z) + 16;
+    const minY = Math.max(1, Math.floor(p.y) - 16);
+    const maxY = Math.min(CHUNK_HEIGHT - 2, Math.floor(p.y) + 16);
+    const actors = [
+      { x: p.x, y: p.y, z: p.z },
+      ...Array.from(this.entities.values())
+        .filter(({ data }) => data.hp > 0 && data.koTimer <= 0)
+        .map(({ data }) => ({ x: data.x, y: data.y, z: data.z })),
+    ];
+    const cells: Array<{ x: number; y: number; z: number; key: string; activeSource?: boolean }> = [];
+
+    for (let y = minY; y <= maxY; y++) {
+      for (let z = minZ; z <= maxZ; z++) {
+        for (let x = minX; x <= maxX; x++) {
+          const def = BLOCK_BY_ID[this.getBlockAt(x, y, z)];
+          if (!def) continue;
+          const key = def.key;
+          const position = redstonePositionKey(x, y, z);
+          const baseKey = key.endsWith('_open') ? key.slice(0, -5) : key;
+          const isOpenable = baseKey.endsWith('_door') ||
+            baseKey.endsWith('_trapdoor') ||
+            baseKey.endsWith('_fence_gate');
+          const isLamp = baseKey === 'redstone_lamp';
+          const isWire = key === 'redstone_wire';
+          const isButton = key.endsWith('_button');
+          const isPlate = key.endsWith('_pressure_plate');
+          const isSource = key === 'lever_on' ||
+            key === 'redstone_block' ||
+            key === 'redstone_torch' ||
+            key === 'redstone_wall_torch';
+          if (!isOpenable && !isLamp && !isWire && !isButton && !isPlate && !isSource) continue;
+
+          const buttonPressed = isButton && this.buttonPressTimers.has(position);
+          const platePressed = isPlate && actors.some((actor) =>
+            Math.abs(actor.x - (x + 0.5)) <= 0.48 &&
+            Math.abs(actor.z - (z + 0.5)) <= 0.48 &&
+            Math.abs(actor.y - (y + 1)) <= 0.2
+          );
+          cells.push({
+            x, y, z, key,
+            activeSource: isSource || buttonPressed || platePressed,
+          });
+        }
+      }
+    }
+
+    const network = calculateRedstoneNetwork(cells);
+    const nextPoweredDevices = new Set(network.poweredDevices);
+    for (const cell of cells) {
+      const position = redstonePositionKey(cell.x, cell.y, cell.z);
+      const wasPowered = this.redstonePoweredDevices.has(position);
+      const isPowered = nextPoweredDevices.has(position);
+      const baseKey = cell.key.endsWith('_open') ? cell.key.slice(0, -5) : cell.key;
+      let nextKey: string | null = null;
+
+      if (baseKey === 'redstone_lamp') {
+        nextKey = isPowered ? 'redstone_lamp_on' : 'redstone_lamp';
+      } else if (isOpenableKey(baseKey)) {
+        if (isPowered) nextKey = `${baseKey}_open`;
+        else if (wasPowered) nextKey = baseKey;
+      }
+
+      if (nextKey && nextKey !== cell.key) {
+        const nextBlock = BLOCK_BY_KEY[nextKey];
+        if (nextBlock) this.setBlockAt(cell.x, cell.y, cell.z, nextBlock.id);
+      }
+    }
+    this.redstonePoweredDevices = nextPoweredDevices;
   }
 
   // Bounded source/flow water simulation. Flow levels are separate block states.
@@ -3001,6 +3116,7 @@ export class VoxelEngine {
           this.updateFallingBlocks(dt);
           this.updateWaterFlow(dt);
           this.updateLavaFlow(dt);
+          this.updateRedstoneNetworks(dt);
         }
         this.updateParticles(dt);
 
