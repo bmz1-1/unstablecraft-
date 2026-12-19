@@ -105,14 +105,26 @@ export function craftRecipe(player: PlayerState, recipeId: string, hasTable: boo
   const recipe = RECIPES.find((r) => r.id === recipeId);
   if (!recipe || !canCraftRecipe(player, recipeId, hasTable)) return false;
 
+  // Work on copies so a full inventory never consumes ingredients and loses the output.
+  const workingPlayer: PlayerState = {
+    ...player,
+    hotbar: player.hotbar.map(cloneStack),
+    inventory: player.inventory.map(cloneStack),
+  };
+
   for (const ing of recipe.ingredients) {
-    consumeItemFromPlayer(player, ing.key, ing.count);
+    if (!consumeItemFromPlayer(workingPlayer, ing.key, ing.count)) return false;
   }
-  addItemToPlayer(player, {
+
+  const remaining = addItemToPlayer(workingPlayer, {
     key: recipe.result.key,
     count: recipe.result.count,
     durability: ITEM_BY_KEY[recipe.result.key]?.durability,
   });
+  if (remaining > 0) return false;
+
+  player.hotbar = workingPlayer.hotbar;
+  player.inventory = workingPlayer.inventory;
   return true;
 }
 
