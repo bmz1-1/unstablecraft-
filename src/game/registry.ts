@@ -936,7 +936,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 903, key: 'redstone_lamp', name: 'Redstone Lamp', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'redstone_lamp', bottom: 'redstone_lamp', side: 'redstone_lamp' }, drop: 'redstone_lamp' },
   { id: 904, key: 'redstone_torch', name: 'Redstone Torch', category: 'lighting', solid: false, transparent: true, cutout: true, sound: 'glass', emissive: 12, hardness: 0.2, textures: { top: 'redstone_torch', bottom: 'redstone_torch', side: 'redstone_torch' }, drop: 'redstone_torch' },
   { id: 905, key: 'redstone_wall_torch', name: 'Redstone Wall Torch', category: 'lighting', solid: false, transparent: true, cutout: true, sound: 'glass', emissive: 12, hardness: 0.2, textures: { top: 'redstone_wall_torch', bottom: 'redstone_wall_torch', side: 'redstone_wall_torch' }, drop: 'redstone_wall_torch' },
-  { id: 906, key: 'redstone_wire', name: 'Redstone Wire', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'redstone_wire', bottom: 'redstone_wire', side: 'redstone_wire' }, drop: 'redstone_wire' },
+  { id: 906, key: 'redstone_wire', name: 'Redstone Wire', category: 'building', solid: false, transparent: true, cutout: true, sound: 'stone', preferredTool: 'pickaxe', hardness: 0, textures: { top: 'redstone_wire', bottom: 'redstone_wire', side: 'redstone_wire' }, drop: 'redstone_wire' },
   { id: 907, key: 'reinforced_deepslate', name: 'Reinforced Deepslate', category: 'mineral', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: -1, textures: { top: 'reinforced_deepslate', bottom: 'reinforced_deepslate', side: 'reinforced_deepslate' }, drop: 'reinforced_deepslate' },
   { id: 908, key: 'repeater', name: 'Repeater', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'repeater', bottom: 'repeater', side: 'repeater' }, drop: 'repeater' },
   { id: 909, key: 'repeating_command_block', name: 'Repeating Command Block', category: 'building', solid: true, transparent: false, sound: 'stone', preferredTool: 'pickaxe', hardness: 1.2, textures: { top: 'repeating_command_block', bottom: 'repeating_command_block', side: 'repeating_command_block' }, drop: 'repeating_command_block' },
@@ -1254,6 +1254,15 @@ BLOCKS.push(...Array.from({ length: 7 }, (_, index) => ({
   sound: 'water' as const,
   textures: { top: 'lava', bottom: 'lava', side: 'lava' },
 })));
+
+const nextSignalStateId = Math.max(...BLOCKS.map((block) => block.id)) + 1;
+const leverBlock = BLOCKS.find((block) => block.key === 'lever');
+const redstoneLampBlock = BLOCKS.find((block) => block.key === 'redstone_lamp');
+if (!leverBlock || !redstoneLampBlock) throw new Error('Missing redstone state base blocks');
+BLOCKS.push(
+  { ...leverBlock, id: nextSignalStateId, key: 'lever_on', name: 'Lever (On)', drop: 'lever' },
+  { ...redstoneLampBlock, id: nextSignalStateId + 1, key: 'redstone_lamp_on', name: 'Redstone Lamp (Lit)', emissive: 15, drop: 'redstone_lamp' },
+);
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
 export const BLOCK_BY_KEY: Record<string, BlockDef> = {};
@@ -1811,7 +1820,7 @@ const nonBlockItems: ItemDef[] = [
 ];
 
 export const ITEMS: ItemDef[] = [
-  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open')).map((b): ItemDef => ({
+  ...BLOCKS.filter((b) => b.id > 0 && b.key !== 'water' && b.key !== 'lava' && !b.key.startsWith('water_flow_') && !b.key.startsWith('lava_flow_') && !/_stage_\d$/.test(b.key) && !b.key.endsWith('_open') && !b.key.endsWith('_on')).map((b): ItemDef => ({
     key: b.key,
     name: b.name,
     category: b.category,
