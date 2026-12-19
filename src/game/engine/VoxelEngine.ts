@@ -1059,6 +1059,12 @@ export class VoxelEngine {
       addPart(0.18, 0.042, 0.05, 0, -0.07, 0, '#c09348');
       addPart(0.068, 0.34, 0.028, 0, 0.12, 0, headCol);
       addPart(0.042, 0.06, 0.024, 0, 0.31, 0, headCol);
+    } else if (kind === 'mace') {
+      this.handToolGroup.position.set(-0.06, 0.13, 0.06);
+      addPart(0.045, 0.34, 0.045, 0, -0.02, 0, woodDark);
+      addPart(0.12, 0.10, 0.12, 0, 0.17, 0, headCol);
+      addPart(0.17, 0.08, 0.17, 0, 0.25, 0, headCol);
+      addPart(0.10, 0.05, 0.10, 0, 0.315, 0, '#d7dadd');
     } else if (kind === 'shovel') {
       addPart(0.04, 0.32, 0.04, 0, -0.04, 0, wood);
       addPart(0.11, 0.13, 0.036, 0, 0.16, 0, headCol);
