@@ -9,6 +9,8 @@ import {
   getBiomeAt,
   getTerrainHeight,
   hashStringSeed,
+  SEA_LEVEL,
+  shouldGenerateVillageHamlet,
 } from './worldgen';
 import {
   addItemToPlayer,
@@ -1475,4 +1477,52 @@ test('grindstone rejects mismatched, stacked, or combat items', () => {
     { key: 'iron_sword', count: 1 },
     { key: 'iron_sword', count: 1 }
   ), null);
+});
+
+
+test('village sites are deterministic and generate usable houses, a farm, a well, and work blocks', () => {
+  const seed = 12345;
+  let found: { cx: number; cz: number } | null = null;
+  const villageBiomes = new Set([
+    'plains', 'sunflower_plains', 'forest', 'birch_forest',
+    'old_growth_birch_forest', 'flower_forest', 'taiga',
+    'old_growth_pine_taiga', 'old_growth_spruce_taiga',
+    'savanna', 'snowy', 'snowy_plains', 'meadow',
+  ]);
+  for (let cx = -120; cx <= 120 && !found; cx++) {
+    for (let cz = -120; cz <= 120; cz++) {
+      if (!shouldGenerateVillageHamlet(cx, cz, seed)) continue;
+      const heights: number[] = [];
+      for (let z = 0; z < CHUNK_SIZE; z++) {
+        for (let x = 0; x < CHUNK_SIZE; x++) {
+          heights.push(getTerrainHeight(cx * CHUNK_SIZE + x, cz * CHUNK_SIZE + z, seed));
+        }
+      }
+      const biome = getBiomeAt(cx * CHUNK_SIZE + 8, cz * CHUNK_SIZE + 8, seed);
+      if (Math.min(...heights) >= SEA_LEVEL &&
+          Math.max(...heights) - Math.min(...heights) <= 5 &&
+          villageBiomes.has(biome)) {
+        found = { cx, cz };
+        break;
+      }
+    }
+  }
+  assert.ok(found, 'seed should contain at least one suitable settlement chunk');
+  assert.equal(shouldGenerateVillageHamlet(found!.cx, found!.cz, seed), true);
+  assert.equal(shouldGenerateVillageHamlet(found!.cx, found!.cz, seed), true);
+
+  const chunk = generateChunkData(found!.cx, found!.cz, {
+    seed, caves: true, structures: true, flatWorld: false,
+  });
+  const count = (key: string) => {
+    const id = BLOCK_BY_KEY[key]?.id;
+    assert.ok(id, `missing block registry entry for ${key}`);
+    return chunk.reduce((total, value) => total + (value === id ? 1 : 0), 0);
+  };
+  assert.ok(count('oak_log') >= 8);
+  assert.ok(count('farmland') >= 8);
+  assert.ok(count('wheat_crop') >= 8);
+  assert.ok(count('water') >= 1);
+  assert.ok(count('composter') >= 1);
+  assert.ok(count('barrel') >= 1);
 });
