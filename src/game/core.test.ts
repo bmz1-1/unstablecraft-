@@ -1566,3 +1566,24 @@ test('End central island generates end stone and fixed obsidian pillars over the
   assert.equal(count('grass_block'), 0);
   assert.equal(count('netherrack'), 0);
 });
+
+
+test('Overworld generation places a usable Nether portal and an active End portal', () => {
+  const netherGate = generateChunkData(2, 0, {
+    seed: 12345, caves: true, structures: true, flatWorld: false, dimension: 'overworld',
+  });
+  const endGate = generateChunkData(6, 6, {
+    seed: 12345, caves: true, structures: true, flatWorld: false, dimension: 'overworld',
+  });
+  const count = (chunk: Uint16Array, key: string) => {
+    const id = BLOCK_BY_KEY[key]?.id;
+    assert.ok(id, `missing portal block ${key}`);
+    return chunk.reduce((total, blockId) => total + (blockId === id ? 1 : 0), 0);
+  };
+  assert.ok(count(netherGate, 'obsidian') >= 10);
+  assert.ok(count(netherGate, 'nether_portal') >= 6);
+  assert.ok(count(endGate, 'end_portal_frame') >= 16);
+  assert.ok(count(endGate, 'end_portal') >= 9);
+  assert.equal(BLOCK_BY_KEY.nether_portal.solid, false);
+  assert.equal(BLOCK_BY_KEY.end_portal.solid, false);
+});
