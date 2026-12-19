@@ -134,6 +134,11 @@ function emitSpecialShape(b: MeshBuilder, key: string, x: number, y: number, z: 
     emitCuboid(b,x,y,z,0.0625,0.375,0.4375,0.1875,1,0.5625,uv);
     emitCuboid(b,x,y,z,0.8125,0.375,0.4375,0.9375,1,0.5625,uv); return true;
   }
+  if (key.endsWith('_wall')) {
+    emitCuboid(b,x,y,z,0.25,0,0.25,0.75,1.5,0.75,uv);
+    emitCuboid(b,x,y,z,0,0.375,0.375,1,1.125,0.625,uv);
+    emitCuboid(b,x,y,z,0.375,0.375,0,0.625,1.125,1,uv); return true;
+  }
   if (key.endsWith('_door')) { emitCuboid(b,x,y,z,0,0,0.4375,1,1,0.5625,uv); return true; }
   if (key.endsWith('_trapdoor')) { emitCuboid(b,x,y,z,0,0,0,1,0.1875,1,uv); return true; }
   return false;
