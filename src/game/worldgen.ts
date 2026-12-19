@@ -131,7 +131,7 @@ export function getBiomeAt(wx: number, wz: number, seed: number): BiomeId {
   return 'plains';
 }
 
-export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld = false): number {
+export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld = false, biomeOverride?: BiomeId): number {
   if (flatWorld) return 24;
   const distFromOrigin = Math.hypot(wx, wz);
   const cont = fbm2D(wx * 0.011, wz * 0.011, seed + 5, 3);
@@ -139,7 +139,7 @@ export function getTerrainHeight(wx: number, wz: number, seed: number, flatWorld
   const river = Math.abs(fbm2D(wx * 0.012, wz * 0.012, seed + 199, 2) - 0.5);
 
   let h = 23 + (cont - 0.45) * 26 + (detail - 0.5) * 8;
-  const biome = getBiomeAt(wx, wz, seed);
+  const biome = biomeOverride ?? getBiomeAt(wx, wz, seed);
   if (biome === 'swamp') h -= 3.5;
   if (biome === 'savanna') h += 1.5;
   if (cont < 0.34) {
@@ -231,7 +231,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
       const wx = baseX + lx;
       const wz = baseZ + lz;
       const biome = opts.flatWorld ? 'plains' : getBiomeAt(wx, wz, opts.seed);
-      const h = getTerrainHeight(wx, wz, opts.seed, opts.flatWorld);
+      const h = getTerrainHeight(wx, wz, opts.seed, opts.flatWorld, biome);
       heights[lz * CHUNK_SIZE + lx] = h;
       biomes[lz * CHUNK_SIZE + lx] = biome;
 
