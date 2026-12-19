@@ -1308,6 +1308,9 @@ test('shearing produces one to three wool and prevents repeat shearing until reg
 
 
 test('campfires expose four independent slots and cook food without fuel in 30 seconds', () => {
+  assert.equal(BLOCK_BY_KEY.campfire.emissive, 12);
+  assert.equal(BLOCK_BY_KEY.soul_campfire.emissive, 12);
+  assert.equal(BLOCK_BY_KEY.campfire.interactable, 'campfire');
   const empty = createCampfireState();
   assert.equal(empty.slots.length, 4);
   assert.ok(empty.slots.every((slot) => !slot.input && !slot.output && slot.progress === 0));
