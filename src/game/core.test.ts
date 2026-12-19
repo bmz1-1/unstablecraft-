@@ -584,13 +584,14 @@ test('sugar cane is a registered plant with a dedicated atlas tile and valid pla
 
 test('sugar cane generates deterministically beside water in suitable biomes', () => {
   const caneId = BLOCK_BY_KEY.sugar_cane.id;
-  let generated: Uint8Array | null = null;
-  for (let cx = -24; cx <= 24 && !generated; cx++) {
+  let location: [number, number] | null = null;
+  for (let cx = -24; cx <= 24 && !location; cx++) {
     for (let cz = -24; cz <= 24; cz++) {
       const chunk = generateChunkData(cx, cz, { seed: 12345, caves: false, structures: false, flatWorld: false });
-      if (chunk.includes(caneId)) { generated = chunk; break; }
+      if (chunk.includes(caneId)) { location = [cx, cz]; break; }
     }
   }
-  assert.ok(generated, 'expected sugar cane in the explored chunk sample');
-  assert.deepEqual(generated, generated.slice());
+  assert.ok(location, 'expected sugar cane in the explored chunk sample');
+  const options = { seed: 12345, caves: false, structures: false, flatWorld: false };
+  assert.deepEqual(generateChunkData(location![0], location![1], options), generateChunkData(location![0], location![1], options));
 });
