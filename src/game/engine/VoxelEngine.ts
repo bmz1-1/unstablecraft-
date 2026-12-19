@@ -37,6 +37,7 @@ import {
   hashStringSeed,
 } from '../worldgen';
 import { buildChunkGeometry } from './ChunkMesher';
+import { getFluidContactResult } from '../fluids';
 import { EntityRig, createEntityRig } from './entities3d';
 
 // Ordinary blocks affected by gravity; intentionally excludes explosive/combat objects.
@@ -849,6 +850,27 @@ export class VoxelEngine {
     const lx = ((wx % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
     const lz = ((wz % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
     ch.data[chunkIndex(lx, wy, lz)] = blockId;
+
+    // Water hardens adjacent lava into obsidian (source-to-source) or cobblestone.
+    const placedDef = BLOCK_BY_ID[blockId];
+    const isWater = placedDef?.key === 'water' || !!placedDef?.key.startsWith('water_flow_');
+    const isLava = placedDef?.key === 'lava' || !!placedDef?.key.startsWith('lava_flow_');
+    if (isWater || isLava) {
+      for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = wx + dx, nz = wz + dz;
+        const neighborId = this.getBlockAt(nx, wy, nz);
+        const neighborDef = BLOCK_BY_ID[neighborId];
+        const neighborWater = neighborDef?.key === 'water' || !!neighborDef?.key.startsWith('water_flow_');
+        const neighborLava = neighborDef?.key === 'lava' || !!neighborDef?.key.startsWith('lava_flow_');
+        if (!(isWater && neighborLava) && !(isLava && neighborWater)) continue;
+        const waterDef = isWater ? placedDef : neighborDef;
+        const lavaDef = isLava ? placedDef : neighborDef;
+        const lavaX = isLava ? wx : nx;
+        const lavaZ = isLava ? wz : nz;
+        const resultKey = getFluidContactResult(waterDef?.key === 'water', lavaDef?.key === 'lava');
+        this.setBlockAt(lavaX, wy, lavaZ, BLOCK_BY_KEY[resultKey].id);
+      }
+    }
 
     if (this.world) {
       this.world.modifications[`${wx},${wy},${wz}`] = blockId;
