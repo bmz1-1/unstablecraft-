@@ -847,6 +847,7 @@ export class VoxelEngine {
       caves: this.world?.settings.caves ?? true,
       structures: this.world?.settings.structures ?? true,
       flatWorld: this.world?.settings.flatWorld ?? false,
+      dimension: this.world?.settings.dimension ?? 'overworld',
       richOres: this.settings.enabledMods.includes('vein_miner_rule'),
       smpEvent: this.smpEvent,
     });
