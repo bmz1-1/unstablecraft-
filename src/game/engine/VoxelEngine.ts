@@ -172,6 +172,7 @@ export class VoxelEngine {
   private crystals: CrystalObject[] = [];
   private fireTickTimer = 0;
   private fallingBlockTimer = 0;
+  private waterFlowTimer = 0;
 
   private activeMode: 'title' | 'playing' | 'paused' | 'gameover' = 'title';
   private frameId = 0;
@@ -1794,6 +1795,60 @@ export class VoxelEngine {
     this.callbacks.onInventoryChange();
   }
 
+  // Bounded source/flow water simulation. Flow levels are separate block states.
+  private updateWaterFlow(dt: number): void {
+    if (!this.world) return;
+    this.waterFlowTimer += dt;
+    if (this.waterFlowTimer < 0.35) return;
+    this.waterFlowTimer = 0;
+    const sourceId = BLOCK_BY_KEY.water.id;
+    const flowIds = Array.from({ length: 7 }, (_, i) => BLOCK_BY_KEY[`water_flow_${i + 1}`].id);
+    const levelById = new Map<number, number>(flowIds.map((id, i) => [id, i + 1]));
+    const p = this.world.player;
+    const minX = Math.floor(p.x) - 12, maxX = Math.floor(p.x) + 12;
+    const minZ = Math.floor(p.z) - 12, maxZ = Math.floor(p.z) + 12;
+    const minY = Math.max(1, Math.floor(p.y) - 10), maxY = Math.min(CHUNK_HEIGHT - 2, Math.floor(p.y) + 12);
+    const snapshot: { x: number; y: number; z: number; id: number; level: number }[] = [];
+    for (const chunk of this.chunks.values()) {
+      const bx = chunk.cx * CHUNK_SIZE, bz = chunk.cz * CHUNK_SIZE;
+      if (bx > maxX || bx + CHUNK_SIZE - 1 < minX || bz > maxZ || bz + CHUNK_SIZE - 1 < minZ) continue;
+      for (let y = minY; y <= maxY; y++) for (let z = 0; z < CHUNK_SIZE; z++) for (let x = 0; x < CHUNK_SIZE; x++) {
+        const id = chunk.data[chunkIndex(x, y, z)];
+        if (id === sourceId || levelById.has(id)) snapshot.push({ x: bx + x, y, z: bz + z, id, level: levelById.get(id) ?? 0 });
+      }
+    }
+    const changes = new Map<string, { x: number; y: number; z: number; id: number }>();
+    const queue = (x: number, y: number, z: number, id: number) => {
+      if (y <= 0 || y >= CHUNK_HEIGHT) return;
+      const key = `${x},${y},${z}`;
+      if (!changes.has(key)) changes.set(key, { x, y, z, id });
+    };
+    for (const cell of snapshot) {
+      if (changes.size >= 32) break;
+      if (cell.level > 0) {
+        const above = this.getBlockAt(cell.x, cell.y + 1, cell.z);
+        const supportedAbove = above === sourceId || levelById.has(above);
+        const supportedSide = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => {
+          const n = this.getBlockAt(cell.x + dx, cell.y, cell.z + dz);
+          return n === sourceId || (levelById.get(n) ?? 99) < cell.level;
+        });
+        if (!supportedAbove && !supportedSide) { queue(cell.x, cell.y, cell.z, 0); continue; }
+      }
+      const nextLevel = cell.level === 0 ? 1 : cell.level + 1;
+      if (nextLevel > 7) continue;
+      const nextId = flowIds[nextLevel - 1];
+      const below = this.getBlockAt(cell.x, cell.y - 1, cell.z);
+      if (below === 0) { queue(cell.x, cell.y - 1, cell.z, nextId); continue; }
+      if (BLOCK_BY_ID[below]?.liquid) continue;
+      for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = cell.x + dx, nz = cell.z + dz;
+        if (this.getBlockAt(nx, cell.y, nz) === 0) queue(nx, cell.y, nz, nextId);
+        if (changes.size >= 32) break;
+      }
+    }
+    for (const change of changes.values()) this.setBlockAt(change.x, change.y, change.z, change.id);
+  }
+
   // Vanilla-style gravity for ordinary falling terrain/building blocks.
   // The scan is deliberately bounded around the player to keep frame cost predictable.
   private updateFallingBlocks(dt: number): void {
@@ -2482,6 +2537,7 @@ export class VoxelEngine {
           this.updateDayNightAndWeather(dt);
           this.updateSugarCaneGrowth(dt);
           this.updateFallingBlocks(dt);
+          this.updateWaterFlow(dt);
         }
         this.updateParticles(dt);
 
