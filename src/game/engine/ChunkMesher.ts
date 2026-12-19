@@ -221,6 +221,23 @@ export function getBlockRenderHeight(blockKey: string): number {
   return 1;
 }
 
+/** Approximate collision height for common partial blocks. Zero means non-blocking. */
+export function getBlockCollisionHeight(blockKey: string): number {
+  if (blockKey === 'ladder' || blockKey.endsWith('_ladder')) return 0;
+  if (blockKey.endsWith('_slab') || blockKey === 'stone_slab' || blockKey === 'smooth_stone_slab') return 0.5;
+  if (blockKey.endsWith('_pressure_plate') || blockKey.endsWith('_carpet') || blockKey === 'moss_carpet' || blockKey === 'pale_moss_carpet') return 0.0625;
+  if (blockKey === 'snow') return 0.125;
+  if (keyIsRail(blockKey)) return 0.09;
+  if (blockKey.endsWith('_button')) return 0.125;
+  if (blockKey === 'iron_chain' || blockKey.endsWith('_copper_chain')) return 0.125;
+  if (blockKey.endsWith('_fence') || blockKey.endsWith('_fence_gate') || blockKey.endsWith('_wall')) return 1.5;
+  return 1;
+}
+
+function keyIsRail(key: string): boolean {
+  return key === 'rail' || key === 'powered_rail' || key === 'detector_rail' || key === 'activator_rail';
+}
+
 export interface ChunkGeometries {
   opaque: THREE.BufferGeometry | null;
   cutout: THREE.BufferGeometry | null;
