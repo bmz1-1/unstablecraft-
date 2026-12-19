@@ -2,15 +2,15 @@
   "name": "Unstablecraft",
   "short_name": "Unstablecraft",
   "description": "A free browser-based voxel sandbox.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#111517",
   "theme_color": "#111517",
   "orientation": "landscape",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
