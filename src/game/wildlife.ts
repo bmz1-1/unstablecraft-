@@ -44,6 +44,14 @@ const SPAWN_TABLES: Partial<Record<BiomeId, readonly [PassiveAnimalKind, number]
   mountains: [['sheep', 0.60], ['cow', 0.25], ['chicken', 0.15]],
 };
 
+const AQUATIC_BIOMES = new Set<BiomeId>([
+  'ocean', 'deep_ocean', 'frozen_ocean', 'river', 'swamp', 'mangrove_swamp',
+]);
+
+export function canSpawnAquaticWildlife(biome: BiomeId): boolean {
+  return AQUATIC_BIOMES.has(biome);
+}
+
 export function choosePassiveWildlife(biome: BiomeId, roll = Math.random()): PassiveWildlifeProfile | null {
   const table = SPAWN_TABLES[biome];
   if (!table?.length) return null;
