@@ -372,7 +372,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                       <Flame className="w-4 h-4 text-[#e0933b]" /> Smelting Chamber
                     </div>
                     <p className="text-[11px] text-[#9aa5ac]">
-                      Place raw iron, raw copper, raw gold, sand, cobble, or logs with coal/planks to smelt.
+                      Smelt ores, raw metals, food, sand, clay, cactus, sponges and wood using coal, charcoal or wooden fuel.
                     </p>
                     <div className="flex items-center gap-3">
                       <button
