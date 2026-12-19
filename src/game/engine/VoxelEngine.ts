@@ -1123,7 +1123,7 @@ export class VoxelEngine {
             ? 'torch'
             : def.key === 'bread' || def.category === 'food'
             ? 'bread'
-            : def.toolKind === 'pickaxe' || def.toolKind === 'axe' || def.toolKind === 'sword' || def.toolKind === 'shovel'
+            : def.toolKind === 'pickaxe' || def.toolKind === 'axe' || def.toolKind === 'sword' || def.toolKind === 'mace' || def.toolKind === 'shovel'
             ? def.toolKind
             : 'generic';
         this.rebuildToolMesh(kind, def.color);
