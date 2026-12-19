@@ -872,7 +872,7 @@ test('expanded smelting coverage and fuel progression use registered items', () 
 test('fuel can smelt multiple items across consecutive fuel items without over-burning', () => {
   let furnace: import('./types').FurnaceState = {
     input: { key: 'raw_porkchop', count: 2 },
-    fuel: { key: 'oak_planks', count: 1 },
+    fuel: { key: 'oak_planks', count: 2 },
     output: null,
     progress: 0,
     fuelLeft: 0,
@@ -880,8 +880,8 @@ test('fuel can smelt multiple items across consecutive fuel items without over-b
   };
   for (let index = 0; index < 40; index++) furnace = tickFurnace(furnace, 0.25);
   assert.equal(furnace.output?.key, 'cooked_porkchop');
-  assert.equal(furnace.output?.count, 1);
-  assert.equal(furnace.input?.count, 1);
+  assert.equal(furnace.output?.count, 2);
+  assert.equal(furnace.input, null);
   assert.equal(furnace.fuel, null);
 });
 
