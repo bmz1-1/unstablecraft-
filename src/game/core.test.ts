@@ -998,7 +998,7 @@ test('starvation timing preserves partial intervals and resets when food returns
 
 
 test('partial building blocks emit non-cube geometry', () => {
-  const keys = ['oak_pressure_plate', 'white_carpet', 'glass_pane', 'oak_button', 'rail', 'iron_chain', 'ladder', 'scaffolding'];
+  const keys = ['oak_pressure_plate', 'white_carpet', 'glass_pane', 'oak_button', 'rail', 'iron_chain', 'ladder', 'scaffolding', 'campfire', 'soul_campfire'];
   for (const key of keys) {
     const block = BLOCK_BY_KEY[key];
     assert.ok(block, `missing block definition: ${key}`);
@@ -1124,6 +1124,8 @@ test('redstone powered block states are internal and wire is rendered as a non-s
 
 test('partial block collision uses real surface heights', () => {
   assert.equal(getBlockCollisionHeight('stone_slab'), 0.5);
+  assert.equal(getBlockCollisionHeight('campfire'), 0.4375);
+  assert.equal(getBlockCollisionHeight('soul_campfire'), 0.4375);
   assert.equal(getBlockCollisionHeight('oak_pressure_plate'), 0.0625);
   assert.equal(getBlockCollisionHeight('white_carpet'), 0.0625);
   assert.equal(getBlockCollisionHeight('snow'), 0.125);
