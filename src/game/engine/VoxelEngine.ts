@@ -832,8 +832,12 @@ export class VoxelEngine {
     const current = world.settings.dimension ?? 'overworld';
     const player = world.player;
     const runtimeEntities = Array.from(this.entities.values()).map(({ data }) => ({ ...data }));
+    const dimensionWorld = world as typeof world & {
+      droppedItems?: NonNullable<DimensionSavedState['droppedItems']>;
+    };
     const currentState: DimensionSavedState = {
       modifications: { ...world.modifications },
+      droppedItems: dimensionWorld.droppedItems?.map((item) => ({ ...item })) ?? [],
       chests: Object.fromEntries(Object.entries(world.chests).map(([key, slots]) => [
         key,
         slots.map((item) => item ? { ...item } : null),
@@ -895,6 +899,7 @@ export class VoxelEngine {
         ]))
       : {};
     world.entities = saved?.entities?.map((entity) => ({ ...entity })) ?? [];
+    dimensionWorld.droppedItems = saved?.droppedItems?.map((item) => ({ ...item })) ?? [];
     world.spawnPoint = saved?.spawnPoint ? { ...saved.spawnPoint } : undefined;
     world.settings.worldTime = saved?.worldTime ?? (destination === 'end' ? 6000 : 1000);
     world.settings.weather = saved?.weather ?? 'clear';
