@@ -339,7 +339,7 @@ test('bucket transformations preserve stack counts and fail safely when inventor
   const full = createInitialPlayer('survival');
   full.hotbar = new Array(9).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
   full.inventory = new Array(27).fill(null).map(() => ({ key: 'cobblestone', count: 64 }));
-  full.hotbar[0] = { key: 'bucket', count: 1 };
+  full.hotbar[0] = { key: 'bucket', count: 2 };
   const before = JSON.stringify({ hotbar: full.hotbar, inventory: full.inventory });
   assert.equal(transformHeldItem(full, 0, 'water_bucket'), false);
   assert.equal(JSON.stringify({ hotbar: full.hotbar, inventory: full.inventory }), before);
