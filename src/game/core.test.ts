@@ -391,7 +391,7 @@ test('physics collision stops player on floor and DDA raycast hits target block'
   assert.equal(hit?.ny, 1);
 });
 
-test('mace is in the Null kit and F quick-swap selects the opposite weapon', () => {
+test('PvP equipment registry includes shield, totem, wind charge, trident, crossbow and crystal', () => {\n  for (const key of ['shield','totem_of_undying','wind_charge','trident','crossbow','end_crystal','firework_rocket','spectral_arrow','golden_carrot','enchanted_golden_apple']) {\n    assert.ok(ITEM_BY_KEY[key], `missing PvP item ${key}`);\n  }\n  for (const id of ['shield','crossbow','end_crystal','firework_rocket','golden_carrot']) {\n    assert.ok(RECIPES.some((recipe) => recipe.id === id), `missing recipe ${id}`);\n  }\n});\n\ntest('mace is in the Null kit and F quick-swap selects the opposite weapon', () => {
   const nullKit = DEFAULT_KITS.find((kit) => kit.id === 'kit_null');
   assert.ok(nullKit?.items.some((item) => item.key === 'mace'));
   assert.equal(ITEM_BY_KEY.mace?.toolKind, 'mace');
