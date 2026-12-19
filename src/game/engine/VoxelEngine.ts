@@ -988,7 +988,7 @@ export class VoxelEngine {
     };
     const rig = createEntityRig(data);
     if (data.isBaby) rig.group.scale.setScalar(0.55);
-    if (data.kind === 'chicken') data.eggTimer = 22 + Math.random() * 28;
+    if (data.kind === 'chicken' && !data.isBaby) data.eggTimer = 22 + Math.random() * 28;
     rig.group.position.set(data.x, data.y, data.z);
     this.scene.add(rig.group);
     this.entities.set(id, { data, rig });
@@ -2271,7 +2271,7 @@ export class VoxelEngine {
           rig.group.scale.setScalar(1);
         }
       }
-      if (data.kind === 'chicken') {
+      if (data.kind === 'chicken' && !data.isBaby) {
         data.eggTimer = (data.eggTimer ?? 30) - dt;
         if (data.eggTimer <= 0) {
           this.spawnDroppedItem('egg', 1, data.x, data.y + 0.35, data.z);
