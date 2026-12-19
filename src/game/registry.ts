@@ -1895,6 +1895,25 @@ const nonBlockItems: ItemDef[] = [
   { key: 'host_armor_trim_smithing_template', name: 'Host Armor Trim Smithing Template', category: 'material', maxStack: 64, color: '#b18a62', iconKey: 'host_armor_trim_smithing_template' },
   { key: 'flow_armor_trim_smithing_template', name: 'Flow Armor Trim Smithing Template', category: 'material', maxStack: 64, color: '#b18a62', iconKey: 'flow_armor_trim_smithing_template' },
   { key: 'bolt_armor_trim_smithing_template', name: 'Bolt Armor Trim Smithing Template', category: 'material', maxStack: 64, color: '#b18a62', iconKey: 'bolt_armor_trim_smithing_template' },
+
+  // Safe vanilla 1.21.11 inventory additions. Combat and explosive items are
+  // deliberately excluded from this implementation.
+  { key: 'copper_helmet', name: 'Copper Helmet', category: 'armor', maxStack: 1, color: '#c47b55', armorSlot: 'helmet', armorPoints: 2, durability: 165, iconKey: 'copper_helmet' },
+  { key: 'copper_chestplate', name: 'Copper Chestplate', category: 'armor', maxStack: 1, color: '#c47b55', armorSlot: 'chestplate', armorPoints: 5, durability: 240, iconKey: 'copper_chestplate' },
+  { key: 'copper_leggings', name: 'Copper Leggings', category: 'armor', maxStack: 1, color: '#c47b55', armorSlot: 'leggings', armorPoints: 4, durability: 225, iconKey: 'copper_leggings' },
+  { key: 'copper_boots', name: 'Copper Boots', category: 'armor', maxStack: 1, color: '#c47b55', armorSlot: 'boots', armorPoints: 1, durability: 195, iconKey: 'copper_boots' },
+  { key: 'chainmail_helmet', name: 'Chainmail Helmet', category: 'armor', maxStack: 1, color: '#9da7a9', armorSlot: 'helmet', armorPoints: 2, durability: 165, iconKey: 'chainmail_helmet' },
+  { key: 'chainmail_chestplate', name: 'Chainmail Chestplate', category: 'armor', maxStack: 1, color: '#9da7a9', armorSlot: 'chestplate', armorPoints: 5, durability: 240, iconKey: 'chainmail_chestplate' },
+  { key: 'chainmail_leggings', name: 'Chainmail Leggings', category: 'armor', maxStack: 1, color: '#9da7a9', armorSlot: 'leggings', armorPoints: 4, durability: 225, iconKey: 'chainmail_leggings' },
+  { key: 'chainmail_boots', name: 'Chainmail Boots', category: 'armor', maxStack: 1, color: '#9da7a9', armorSlot: 'boots', armorPoints: 1, durability: 195, iconKey: 'chainmail_boots' },
+  // Canonical Java item IDs; existing gold_* entries remain as legacy aliases.
+  { key: 'golden_helmet', name: 'Golden Helmet', category: 'armor', maxStack: 1, color: '#e0b946', armorSlot: 'helmet', armorPoints: 2, durability: 77, iconKey: 'golden_helmet' },
+  { key: 'golden_chestplate', name: 'Golden Chestplate', category: 'armor', maxStack: 1, color: '#e0b946', armorSlot: 'chestplate', armorPoints: 5, durability: 112, iconKey: 'golden_chestplate' },
+  { key: 'golden_leggings', name: 'Golden Leggings', category: 'armor', maxStack: 1, color: '#e0b946', armorSlot: 'leggings', armorPoints: 3, durability: 105, iconKey: 'golden_leggings' },
+  { key: 'golden_boots', name: 'Golden Boots', category: 'armor', maxStack: 1, color: '#e0b946', armorSlot: 'boots', armorPoints: 1, durability: 91, iconKey: 'golden_boots' },
+  { key: 'potion', name: 'Potion', category: 'potion', maxStack: 1, color: '#a65bca', iconKey: 'potion' },
+  { key: 'dragon_breath', name: "Dragon's Breath", category: 'material', maxStack: 64, color: '#a46ac0', iconKey: 'dragon_breath' },
+  { key: 'ominous_bottle', name: 'Ominous Bottle', category: 'potion', maxStack: 64, color: '#496b9c', iconKey: 'ominous_bottle' },
 ];
 
 export const ITEMS: ItemDef[] = [
@@ -2115,6 +2134,15 @@ export const RECIPES: Recipe[] = [
   { id: 'loom_blue_banner', station: 'loom', result: { key: 'blue_banner', count: 1 }, ingredients: [{ key: 'white_banner', count: 1 }, { key: 'blue_dye', count: 1 }] },
   { id: 'loom_red_banner', station: 'loom', result: { key: 'red_banner', count: 1 }, ingredients: [{ key: 'white_banner', count: 1 }, { key: 'red_dye', count: 1 }] },
   { id: 'loom_black_banner', station: 'loom', result: { key: 'black_banner', count: 1 }, ingredients: [{ key: 'white_banner', count: 1 }, { key: 'black_dye', count: 1 }] },
+  // Copper and canonical golden armour recipes.
+  { id: 'copper_helmet', station: 'crafting_table', result: { key: 'copper_helmet', count: 1 }, ingredients: [{ key: 'copper_ingot', count: 5 }] },
+  { id: 'copper_chestplate', station: 'crafting_table', result: { key: 'copper_chestplate', count: 1 }, ingredients: [{ key: 'copper_ingot', count: 8 }] },
+  { id: 'copper_leggings', station: 'crafting_table', result: { key: 'copper_leggings', count: 1 }, ingredients: [{ key: 'copper_ingot', count: 7 }] },
+  { id: 'copper_boots', station: 'crafting_table', result: { key: 'copper_boots', count: 1 }, ingredients: [{ key: 'copper_ingot', count: 4 }] },
+  { id: 'golden_helmet', station: 'crafting_table', result: { key: 'golden_helmet', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 5 }] },
+  { id: 'golden_chestplate', station: 'crafting_table', result: { key: 'golden_chestplate', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 8 }] },
+  { id: 'golden_leggings', station: 'crafting_table', result: { key: 'golden_leggings', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 7 }] },
+  { id: 'golden_boots', station: 'crafting_table', result: { key: 'golden_boots', count: 1 }, ingredients: [{ key: 'gold_ingot', count: 4 }] },
   // Cartography table map creation
   { id: 'cartography_empty_map', station: 'cartography_table', result: { key: 'map', count: 1 }, ingredients: [{ key: 'paper', count: 8 }, { key: 'compass', count: 1 }] },
   ...VANILLA_SAFE_RECIPES,
