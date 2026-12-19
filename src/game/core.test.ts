@@ -899,3 +899,20 @@ test('farm animals accept their correct breeding foods', () => {
   assert.equal(canBreedTogether('cow', 'sheep'), false);
   assert.equal(canBreedTogether('hawk', 'hawk'), false);
 });
+
+
+test('expanded utility crafting recipes have registered ingredients and outputs', () => {
+  const expected = [
+    'glass_pane', 'flower_pot', 'ladder', 'barrel', 'composter', 'smoker',
+    'blast_furnace', 'stonecutter', 'lectern', 'cartography_table', 'loom', 'grindstone',
+  ];
+  for (const id of expected) {
+    const recipe = RECIPES.find((entry) => entry.id === id);
+    assert.ok(recipe, `missing utility recipe: ${id}`);
+    assert.equal(recipe.station, 'crafting_table');
+    assert.ok(ITEM_BY_KEY[recipe.result.key], `unregistered output for ${id}`);
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(ITEM_BY_KEY[ingredient.key], `unregistered ingredient ${ingredient.key} in ${id}`);
+    }
+  }
+});
