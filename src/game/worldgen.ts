@@ -818,31 +818,32 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
   }
 
   // Deterministic travel portals are generated in separate, discoverable chunks.
+  // Clamp their floor height so the complete structures always fit below the build limit.
   if (!opts.flatWorld && cx === 2 && cz === 0) {
-    const groundY = heights[8 * CHUNK_SIZE + 8];
+    const groundY = Math.min(heights[8 * CHUNK_SIZE + 8], CHUNK_HEIGHT - 7);
     const obsidian = B('obsidian');
     const portal = B('nether_portal');
-    if (groundY > 4 && groundY + 5 < CHUNK_HEIGHT) {
-      // Four-wide vertical obsidian frame with a two-by-three portal opening.
-      for (let y = 1; y <= 4; y++) {
+    if (groundY > 4) {
+      // Standard four-wide, five-high frame with a two-by-three opening.
+      for (let y = 1; y <= 5; y++) {
         set(6, groundY + y, 8, obsidian);
         set(9, groundY + y, 8, obsidian);
       }
       for (let x = 6; x <= 9; x++) {
         set(x, groundY + 1, 8, obsidian);
-        set(x, groundY + 4, 8, obsidian);
+        set(x, groundY + 5, 8, obsidian);
       }
-      for (let y = 2; y <= 3; y++) {
+      for (let y = 2; y <= 4; y++) {
         for (let x = 7; x <= 8; x++) set(x, groundY + y, 8, portal);
       }
     }
   }
 
   if (!opts.flatWorld && cx === 6 && cz === 6) {
-    const groundY = heights[8 * CHUNK_SIZE + 8];
+    const groundY = Math.min(heights[8 * CHUNK_SIZE + 8], CHUNK_HEIGHT - 3);
     const frame = B('end_portal_frame');
     const portal = B('end_portal');
-    if (groundY > 4 && groundY + 2 < CHUNK_HEIGHT) {
+    if (groundY > 4) {
       // A compact, already-awakened portal ring so the End is reachable.
       for (let z = 5; z <= 11; z++) {
         for (let x = 5; x <= 11; x++) {
