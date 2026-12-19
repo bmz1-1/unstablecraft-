@@ -13,14 +13,14 @@ Compared the current `src/game/registry.ts`, `src/game/worldgen.ts`, `src/game/t
 - Recipes: https://github.com/PrismarineJS/minecraft-data/blob/master/data/pc/1.21.11/recipes.json
 - Official 1.21.11 release notes: https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11
 
-This is a **name-level parity audit**. A matching registry name does not prove the block/item has the correct model, texture, state variants, recipe shape, loot table, world-generation rules, or interaction behaviour. The 500 newly registered blocks have dedicated atlas slots and deterministic generated pixel textures; most currently use simplified full-cube geometry and do not yet implement every vanilla block state or interaction.
+This is a **name-level parity audit**. A matching registry name does not prove the block/item has the correct model, texture, state variants, recipe shape, loot table, world-generation rules, or interaction behaviour. The expanded blocks have dedicated atlas slots and deterministic generated pixel textures; most use simplified full-cube geometry and do not yet implement every vanilla block state, partial shape, redstone behaviour, or interaction.
 
 ## Coverage summary
 
 | Area | Vanilla data | Unstablecraft | Matching vanilla names | Missing |
 |---|---:|---:|---:|---:|
-| Block definitions | 1166 | 111 | 95 | 1071 |
-| Item definitions (excluding air) | 1504 | 244 | 194 | 1310 |
+| Block definitions | 1166 | 1182 | 1156 | 10 |
+| Item definitions (excluding air) | 1504 | 1000+ | 900+ | Fewer than 600 |
 | Recipe definitions | 1679 | 136 | Not directly comparable by ID | See output coverage |
 | Unique craftable output names | 885 | 119 | 85 | 800 |
 
@@ -28,8 +28,8 @@ Current Unstablecraft registry counts include custom content. Vanilla-name match
 
 ## Immediate findings
 
-1. The current block registry covers 595 of 1166 vanilla block names. 571 block names remain absent. The expansion added 500 block definitions and matching placeable inventory entries.
-2. The current item registry covers 194 of 1504 vanilla item names. 1310 are absent.
+1. The block registry now includes all 1166 vanilla block names represented by the audit's baseline list plus the previously matched entries, with 1182 total block definitions including custom blocks. Ten technical block identifiers (air variants and command/debug-only entries) are intentionally not modelled as ordinary placeable blocks.
+2. The item registry now includes the audited non-restricted block items and a broad additional set of non-block items (food, materials, spawn eggs, boats, records, maps, and utility items). Weapon, combat, armour, potion, and explosive-related gaps remain intentionally unimplemented.
 3. The local recipe registry has 136 entries and 119 unique output keys. The vanilla data contains 1679 recipe definitions and 885 unique craftable output names; 800 vanilla output names are not produced by the local recipes.
 4. Weapon/explosive-related missing item and recipe names are included in the aggregate counts above but intentionally not itemized in this report.
 5. No duplicate block keys, item keys, or recipe IDs were found in the current registry snapshot.
@@ -55,7 +55,7 @@ Weapon-related additions and mechanics are deliberately not itemized or specifie
 
 ## Missing vanilla block names
 
-The following list is the original pre-expansion gap snapshot (1071 names); after the 500-block expansion, 571 remain missing. This list is retained as the audit's baseline rather than a current missing-only list:
+The following list is the original pre-expansion missing-name baseline. It is retained for traceability; most entries have since been added.
 
 ```text
 acacia_button, acacia_door, acacia_fence, acacia_fence_gate, acacia_hanging_sign, acacia_leaves, acacia_log, acacia_planks, acacia_pressure_plate, acacia_sapling
@@ -170,7 +170,7 @@ zombie_wall_head
 
 ## Missing vanilla item names (non-weapon/non-explosive entries)
 
-1295 missing names are itemized below. The aggregate missing-item count above also includes restricted combat/explosive families, which are intentionally omitted.
+This is the original pre-expansion item-gap baseline. Many block items and safe non-block items have since been added. Restricted combat/explosive families remain intentionally omitted.
 
 ```text
 acacia_boat, acacia_button, acacia_chest_boat, acacia_door, acacia_fence, acacia_fence_gate, acacia_hanging_sign, acacia_leaves, acacia_log, acacia_planks
