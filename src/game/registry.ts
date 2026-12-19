@@ -203,6 +203,7 @@ const nonBlockItems: ItemDef[] = [
   { key: 'diamond_pickaxe', name: 'Diamond Pickaxe', category: 'tool', maxStack: 1, color: '#58c9d1', toolKind: 'pickaxe', toolTier: 5, durability: 900, miningSpeed: 7.5, damage: 5 },
   { key: 'diamond_axe', name: 'Diamond Axe', category: 'tool', maxStack: 1, color: '#58c9d1', toolKind: 'axe', toolTier: 5, durability: 900, miningSpeed: 7.5, damage: 9 },
   { key: 'diamond_sword', name: 'Diamond Sword', category: 'weapon', maxStack: 1, color: '#58c9d1', toolKind: 'sword', toolTier: 5, durability: 900, damage: 10 },
+  { key: 'mace', name: 'Mace', category: 'weapon', maxStack: 1, color: '#85898d', toolKind: 'mace', durability: 500, damage: 12 },
   // Utility
   { key: 'fishing_rod', name: 'Fishing Rod', category: 'utility', maxStack: 1, color: '#7d6243', toolKind: 'fishing_rod', durability: 64 },
   { key: 'bow', name: 'Ash Bow', category: 'weapon', maxStack: 1, color: '#8f6942', toolKind: 'bow', durability: 200, damage: 7 },
