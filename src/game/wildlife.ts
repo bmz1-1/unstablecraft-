@@ -30,6 +30,18 @@ const SPAWN_TABLES: Partial<Record<BiomeId, readonly [PassiveAnimalKind, number]
   mangrove_swamp: [['pig', 0.35], ['chicken', 0.40], ['cow', 0.15], ['sheep', 0.10]],
   taiga: [['sheep', 0.65], ['chicken', 0.35]],
   snowy: [['sheep', 0.70], ['chicken', 0.30]],
+  snowy_plains: [['sheep', 0.70], ['chicken', 0.30]],
+  ice_spikes: [['sheep', 0.65], ['chicken', 0.35]],
+  old_growth_pine_taiga: [['sheep', 0.70], ['chicken', 0.30]],
+  old_growth_spruce_taiga: [['sheep', 0.70], ['chicken', 0.30]],
+  birch_forest: [['cow', 0.32], ['sheep', 0.32], ['pig', 0.18], ['chicken', 0.18]],
+  old_growth_birch_forest: [['cow', 0.35], ['sheep', 0.35], ['pig', 0.15], ['chicken', 0.15]],
+  flower_forest: [['cow', 0.30], ['sheep', 0.40], ['pig', 0.10], ['chicken', 0.20]],
+  sunflower_plains: [['cow', 0.40], ['sheep', 0.30], ['pig', 0.15], ['chicken', 0.15]],
+  windswept_hills: [['sheep', 0.55], ['cow', 0.30], ['chicken', 0.15]],
+  windswept_forest: [['cow', 0.32], ['sheep', 0.32], ['pig', 0.18], ['chicken', 0.18]],
+  windswept_savanna: [['cow', 0.20], ['sheep', 0.25], ['pig', 0.15], ['chicken', 0.40]],
+  mountains: [['sheep', 0.60], ['cow', 0.25], ['chicken', 0.15]],
 };
 
 export function choosePassiveWildlife(biome: BiomeId, roll = Math.random()): PassiveWildlifeProfile | null {
