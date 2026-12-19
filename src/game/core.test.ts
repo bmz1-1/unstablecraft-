@@ -28,6 +28,7 @@ import { tickStarvation } from './survival';
 import { getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from './wildlife';
+import { getFishingBiteDelay, getFishingCatch } from './fishing';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
 import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -1148,4 +1149,31 @@ test('aquatic wildlife only spawns in water-biome families', () => {
   for (const biome of ['plains', 'forest', 'desert', 'savanna', 'meadow', 'flower_forest'] as const) {
     assert.equal(canSpawnAquaticWildlife(biome), false, `${biome} should not allow fish`);
   }
+});
+
+
+test('fishing bite delays stay within the configured three-to-eight second range', () => {
+  assert.equal(getFishingBiteDelay(0), 3);
+  assert.equal(getFishingBiteDelay(1), 7.999995);
+  assert.equal(getFishingBiteDelay(-4), 3);
+  assert.equal(getFishingBiteDelay(Number.NaN), 3);
+  assert.ok(getFishingBiteDelay(0.5) >= 3 && getFishingBiteDelay(0.5) <= 8);
+});
+
+test('fishing catch table only returns registered fish, junk, and treasure items', () => {
+  const expected = [
+    [0, 'raw_fish'],
+    [0.65, 'string'],
+    [0.8, 'bone'],
+    [0.92, 'name_tag'],
+    [0.99, 'nautilus_shell'],
+  ] as const;
+  for (const [roll, key] of expected) {
+    const caught = getFishingCatch(roll);
+    assert.equal(caught.key, key);
+    assert.ok(caught.count >= 1 && caught.count <= 2);
+    assert.ok(ITEM_BY_KEY[caught.key], `fishing result ${caught.key} must exist in the item registry`);
+  }
+  assert.ok(ITEM_BY_KEY.fishing_rod);
+  assert.ok(RECIPES.some((recipe) => recipe.id === 'fishing_rod'));
 });
