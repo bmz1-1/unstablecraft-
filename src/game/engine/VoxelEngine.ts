@@ -5,7 +5,7 @@ import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import { getMatureCropDrops } from '../crops';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
-import { choosePassiveWildlife } from '../wildlife';
+import { canSpawnAquaticWildlife, choosePassiveWildlife } from '../wildlife';
 import {
   EntityData,
   EntityKind,
@@ -34,6 +34,7 @@ import {
   BIOME_LABELS,
   CHUNK_HEIGHT,
   CHUNK_SIZE,
+  SEA_LEVEL,
   chunkIndex,
   generateChunkData,
   getBiomeAt,
@@ -2279,13 +2280,14 @@ export class VoxelEngine {
     if (this.wildlifeSpawnTimer < 42) return;
     this.wildlifeSpawnTimer = 0;
 
+    const player = this.world.player;
+    this.spawnNaturalAquaticWildlife();
     const animalKinds = new Set<EntityKind>(['cow', 'sheep', 'pig', 'chicken']);
     const population = Array.from(this.entities.values()).filter(({ data }) =>
       animalKinds.has(data.kind) && data.behavior === 'passive'
     ).length;
     if (population >= 20) return;
 
-    const player = this.world.player;
     const spawnGround = new Set(['grass_block', 'snow_grass', 'podzol', 'mycelium', 'moss_block', 'dirt', 'coarse_dirt', 'rooted_dirt', 'snow_block']);
     for (let attempt = 0; attempt < 8; attempt++) {
       const angle = Math.random() * Math.PI * 2;
@@ -2320,6 +2322,62 @@ export class VoxelEngine {
         isAi: true,
         color: profile.color,
         accentColor: profile.accentColor,
+      });
+      return;
+    }
+  }
+
+  private spawnNaturalAquaticWildlife(): void {
+    if (!this.world) return;
+    const fishPopulation = Array.from(this.entities.values()).filter(({ data }) =>
+      data.kind === 'carp' && data.behavior === 'aquatic' && data.hp > 0
+    ).length;
+    if (fishPopulation >= 12) return;
+
+    const player = this.world.player;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 9 + Math.random() * 14;
+      const x = Math.floor(player.x + Math.cos(angle) * distance);
+      const z = Math.floor(player.z + Math.sin(angle) * distance);
+      const cx = Math.floor(x / CHUNK_SIZE);
+      const cz = Math.floor(z / CHUNK_SIZE);
+      if (!this.chunks.has(this.chunkKey(cx, cz))) continue;
+
+      const biome = getBiomeAt(x, z, this.worldSeedNum);
+      if (!canSpawnAquaticWildlife(biome)) continue;
+
+      let waterY = -1;
+      for (let y = SEA_LEVEL - 3; y >= Math.max(2, SEA_LEVEL - 14); y--) {
+        const key = BLOCK_BY_ID[this.getBlockAt(x, y, z)]?.key ?? '';
+        const aboveKey = BLOCK_BY_ID[this.getBlockAt(x, y + 1, z)]?.key ?? '';
+        const isWater = key === 'water' || key.startsWith('water_flow_');
+        const aboveIsWater = aboveKey === 'water' || aboveKey.startsWith('water_flow_');
+        if (isWater && aboveIsWater) {
+          waterY = y;
+          break;
+        }
+      }
+      if (waterY < 0) continue;
+
+      const occupied = Array.from(this.entities.values()).some(({ data }) =>
+        data.kind === 'carp' && data.hp > 0 && Math.hypot(data.x - (x + 0.5), data.z - (z + 0.5)) < 3.5
+      );
+      if (occupied || Math.hypot(player.x - (x + 0.5), player.z - (z + 0.5)) < 8) continue;
+
+      const riverFish = biome === 'river' || biome === 'swamp' || biome === 'mangrove_swamp';
+      this.spawnEntity({
+        kind: 'carp',
+        name: riverFish ? 'River Carp' : 'Wild Carp',
+        behavior: 'aquatic',
+        x: x + 0.5,
+        y: waterY + 0.2,
+        z: z + 0.5,
+        hp: 4,
+        maxHp: 4,
+        isAi: true,
+        color: '#568ba3',
+        accentColor: '#8cb7c9',
       });
       return;
     }
@@ -2533,6 +2591,35 @@ export class VoxelEngine {
           data.eggTimer = 28 + Math.random() * 35;
           this.emitParticles(data.x, data.y + 0.2, data.z, '#eee6d2', 4, 1.2);
         }
+      }
+
+      if (data.behavior === 'aquatic' || data.kind === 'carp') {
+        data.wanderTimer -= dt;
+        if (data.wanderTimer <= 0) {
+          data.wanderTimer = 2.2 + Math.random() * 3.2;
+          data.wanderYaw += (Math.random() - 0.5) * Math.PI * 1.6;
+        }
+        const swimSpeed = 0.75 + Math.sin(data.walkPhase * 0.7) * 0.18;
+        const nextX = data.x + Math.sin(data.wanderYaw) * swimSpeed * dt;
+        const nextZ = data.z + Math.cos(data.wanderYaw) * swimSpeed * dt;
+        const waterKey = BLOCK_BY_ID[this.getBlockAt(Math.floor(nextX), Math.floor(data.y + 0.35), Math.floor(nextZ))]?.key ?? '';
+        if (waterKey === 'water' || waterKey.startsWith('water_flow_')) {
+          data.x = nextX;
+          data.z = nextZ;
+          data.vx = Math.sin(data.wanderYaw) * swimSpeed;
+          data.vz = Math.cos(data.wanderYaw) * swimSpeed;
+        } else {
+          data.wanderYaw += Math.PI * (0.65 + Math.random() * 0.7);
+          data.vx = 0;
+          data.vz = 0;
+        }
+        data.yaw = data.wanderYaw;
+        data.onGround = false;
+        data.walkPhase += dt * 4.2;
+        data.y += Math.sin(performance.now() * 0.0018 + data.walkPhase) * 0.006;
+        rig.group.position.set(data.x, data.y, data.z);
+        rig.group.rotation.y = data.yaw;
+        continue;
       }
 
       if (data.kind === 'hawk') {
