@@ -1009,3 +1009,31 @@ test('passive wildlife spawn tables are biome-aware and deterministic', () => {
   assert.equal(choosePassiveWildlife('badlands', 0.5), null);
   assert.equal(choosePassiveWildlife('mushroom_fields', 0.5), null);
 });
+
+
+test('expanded overworld biome variants are reachable, labelled, and have bounded terrain', () => {
+  const expected = [
+    'birch_forest', 'old_growth_birch_forest', 'flower_forest', 'sunflower_plains',
+    'snowy_plains', 'ice_spikes', 'old_growth_pine_taiga', 'old_growth_spruce_taiga',
+    'deep_ocean', 'frozen_ocean', 'stony_shore', 'windswept_hills',
+    'windswept_forest', 'windswept_savanna', 'mountains',
+  ];
+  const found = new Set<string>();
+  const seed = 12345;
+  for (let x = -2048; x <= 2048; x += 16) {
+    for (let z = -2048; z <= 2048; z += 16) {
+      const biome = getBiomeAt(x, z, seed);
+      if (expected.includes(biome)) found.add(biome);
+      if (found.size === expected.length) break;
+    }
+    if (found.size === expected.length) break;
+  }
+  for (const biome of expected) {
+    assert.ok(found.has(biome), `expected biome variant to generate: ${biome}`);
+    assert.ok(BIOME_LABELS[biome as keyof typeof BIOME_LABELS], `missing label for ${biome}`);
+  }
+  for (const biome of expected) {
+    const height = getTerrainHeight(640, -896, seed, false, biome as keyof typeof BIOME_LABELS);
+    assert.ok(height >= 6 && height < CHUNK_HEIGHT, `invalid terrain height for ${biome}`);
+  }
+});
