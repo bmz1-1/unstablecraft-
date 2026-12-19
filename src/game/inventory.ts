@@ -244,6 +244,13 @@ export function transformHeldItem(player: PlayerState, slot: number, newKey: str
   return true;
 }
 
+export function canHarvestBlock(block: import('./types').BlockDef, held: ItemStack | null): boolean {
+  if (!block.requiresToolTier) return true;
+  if (!held) return false;
+  const item = ITEM_BY_KEY[held.key];
+  return item?.toolKind === 'pickaxe' && (item.toolTier ?? 0) >= block.requiresToolTier;
+}
+
 export function damageToolDurability(stack: ItemStack | null): ItemStack | null {
   if (!stack) return null;
   const def = ITEM_BY_KEY[stack.key];
