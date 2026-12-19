@@ -101,6 +101,12 @@ const FACES: FaceDef[] = [
   },
 ];
 
+/** Height of a simple half-block shape. Stair geometry is handled separately. */
+export function getBlockRenderHeight(blockKey: string): number {
+  if (blockKey.endsWith('_slab') || blockKey === 'stone_slab' || blockKey === 'smooth_stone_slab') return 0.5;
+  return 1;
+}
+
 export interface ChunkGeometries {
   opaque: THREE.BufferGeometry | null;
   cutout: THREE.BufferGeometry | null;
@@ -162,6 +168,7 @@ export function buildChunkGeometry(
           continue;
         }
 
+        const blockHeight = getBlockRenderHeight(def.key);
         const isWater = !!def.liquid;
         const target = isWater ? water : def.cutout ? cutout : opaque;
 
@@ -195,7 +202,7 @@ export function buildChunkGeometry(
 
           for (let ci = 0; ci < 4; ci++) {
             const [cxOff, cyOff, czOff] = face.corners[ci];
-            const py = isWater && cyOff === 1 && nId === 0 && face.dir[1] === 1 ? y + 0.86 : y + cyOff;
+            const py = isWater && cyOff === 1 && nId === 0 && face.dir[1] === 1 ? y + 0.86 : y + cyOff * blockHeight;
             target.pos.push(wx + cxOff, py, wz + czOff);
             target.norm.push(face.dir[0], face.dir[1], face.dir[2]);
 
