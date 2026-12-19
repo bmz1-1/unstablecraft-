@@ -99,8 +99,11 @@ export interface Recipe {
   cookTime?: number;
 }
 
+export type DimensionId = 'overworld' | 'nether' | 'end';
+
 export interface WorldSettings {
   id: string;
+  dimension?: DimensionId;
   name: string;
   seed: string;
   mode: GameMode;
@@ -168,6 +171,19 @@ export interface SpawnPoint {
   z: number;
 }
 
+export interface DimensionSavedState {
+  modifications: Record<string, number>;
+  chests: Record<string, (ItemStack | null)[]>;
+  furnaces: Record<string, FurnaceState>;
+  campfires?: Record<string, CampfireState>;
+  droppedItems?: { x: number; y: number; z: number; key: string; count: number }[];
+  entities?: EntityData[];
+  spawnPoint?: SpawnPoint;
+  playerPosition: { x: number; y: number; z: number; yaw: number; pitch: number };
+  worldTime: number;
+  weather: WeatherType;
+}
+
 export interface SavedWorldData {
   settings: WorldSettings;
   player: PlayerState;
@@ -178,6 +194,7 @@ export interface SavedWorldData {
   campfires?: Record<string, CampfireState>;
   droppedItems?: { x: number; y: number; z: number; key: string; count: number }[];
   entities?: EntityData[];
+  dimensions?: Partial<Record<DimensionId, DimensionSavedState>>;
 }
 
 export interface KeyBindings {
