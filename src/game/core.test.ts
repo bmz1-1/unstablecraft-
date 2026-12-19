@@ -23,6 +23,7 @@ import {
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { getBlockRenderHeight } from './engine/ChunkMesher';
 import { getFluidContactResult } from './fluids';
+import { getMatureCropDrops } from './crops';
 import { executeCommand, getCommandSuggestions } from './commands';
 import { createInitialPlayer, createSeededWorld, deleteKit, deleteWorld, importBackupJson, listWorlds, loadKits, saveKit, saveWorld } from './storage';
 import { getSmpEvent } from './smpData';
@@ -711,4 +712,24 @@ test('expanded overworld biome labels and terrain profiles are registered', () =
     const height = getTerrainHeight(512, -768, 12345, false, biome);
     assert.ok(height >= 6 && height < 64, `invalid terrain height for ${biome}`);
   }
+});
+
+
+test('mature crops yield produce and seeds as collectible drops', () => {
+  assert.deepEqual(getMatureCropDrops('wheat_crop_stage_4', 0.5), [
+    { key: 'wheat', count: 1 },
+    { key: 'wheat_seeds', count: 2 },
+  ]);
+  assert.deepEqual(getMatureCropDrops('carrots_stage_4', 0.8), [
+    { key: 'carrot', count: 4 },
+  ]);
+  assert.deepEqual(getMatureCropDrops('potatoes_stage_4', 0.99), [
+    { key: 'potato', count: 5 },
+    { key: 'poisonous_potato', count: 1 },
+  ]);
+  assert.deepEqual(getMatureCropDrops('beetroots_stage_4', 0.2), [
+    { key: 'beetroot', count: 1 },
+    { key: 'beetroot_seeds', count: 1 },
+  ]);
+  assert.deepEqual(getMatureCropDrops('wheat_crop_stage_2', 0.5), []);
 });
