@@ -120,6 +120,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 103, key: 'polished_blackstone', name: 'Polished Blackstone', category: 'nether', hardness: 2, transparent: false, solid: true, sound: 'stone', textures: { top: 'polished_blackstone', bottom: 'polished_blackstone', side: 'polished_blackstone' }, preferredTool: 'pickaxe', drop: 'polished_blackstone' },
   { id: 104, key: 'basalt', name: 'Basalt', category: 'nether', hardness: 1.25, transparent: false, solid: true, sound: 'stone', textures: { top: 'basalt', bottom: 'basalt', side: 'basalt' }, preferredTool: 'pickaxe', drop: 'basalt' },
   { id: 105, key: 'crying_obsidian', name: 'Crying Obsidian', category: 'nether', hardness: 50, transparent: false, solid: true, sound: 'stone', textures: { top: 'crying_obsidian', bottom: 'crying_obsidian', side: 'crying_obsidian' }, preferredTool: 'pickaxe', drop: 'crying_obsidian' },
+  { id: 106, key: 'sugar_cane', name: 'Sugar Cane', category: 'plant', hardness: 0, transparent: true, solid: false, cutout: true, cross: true, sound: 'foliage', textures: { top: 'sugar_cane', bottom: 'sugar_cane', side: 'sugar_cane' }, drop: 'sugar_cane' },
 ];
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
@@ -333,7 +334,7 @@ const nonBlockItems: ItemDef[] = [
   { key: 'spawn_sentinel', name: 'Spawn Sentinel', category: 'spawn', maxStack: 16, color: '#9ea5a8', spawnEntity: 'sentinel' },
   { key: 'amethyst_shard', name: 'Amethyst Shard', category: 'mineral', maxStack: 64, color: '#a77bd1' },
   { key: 'egg', name: 'Egg', category: 'material', maxStack: 16, color: '#e6dfc8' },
-  { key: 'sugar_cane', name: 'Sugar Cane', category: 'plant', maxStack: 64, color: '#7ba85a' },
+
   { key: 'sugar', name: 'Sugar', category: 'material', maxStack: 64, color: '#f0eee6' },
   { key: 'paper', name: 'Paper', category: 'material', maxStack: 64, color: '#e8e3d2' },
   { key: 'book', name: 'Book', category: 'material', maxStack: 64, color: '#8c553b' },
