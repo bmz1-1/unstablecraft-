@@ -29,6 +29,7 @@ import { getMatureCropDrops } from './crops';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from './trees';
 import { canSpawnAquaticWildlife, choosePassiveWildlife } from './wildlife';
 import { getFishingBiteDelay, getFishingCatch } from './fishing';
+import { getGrazingOutcome, getShearingYield } from './grazing';
 import { canBreedTogether, canFeedAnimalForBreeding } from './breeding';
 import { VANILLA_SAFE_RECIPES } from './vanillaRecipes';
 import { executeCommand, getCommandSuggestions } from './commands';
@@ -1273,4 +1274,31 @@ test('smoker and blast furnace blocks open the correct specialised workstation',
   assert.equal(BLOCK_BY_KEY.smoker.interactable, 'smoker');
   assert.equal(BLOCK_BY_KEY.blast_furnace.interactable, 'blast_furnace');
   assert.equal(BLOCK_BY_KEY.furnace.interactable, 'furnace');
+});
+
+
+test('cows and sheep graze grass into dirt while sheep regain their wool', () => {
+  assert.deepEqual(getGrazingOutcome('cow', 'grass_block', false), {
+    blockKey: 'dirt',
+    woolReady: false,
+  });
+  assert.deepEqual(getGrazingOutcome('sheep', 'grass_block', false), {
+    blockKey: 'dirt',
+    woolReady: true,
+  });
+  assert.deepEqual(getGrazingOutcome('sheep', 'snow_grass', false), {
+    blockKey: 'dirt',
+    woolReady: true,
+  });
+  assert.equal(getGrazingOutcome('pig', 'grass_block'), null);
+  assert.equal(getGrazingOutcome('sheep', 'stone'), null);
+});
+
+test('shearing produces one to three wool and prevents repeat shearing until regrowth', () => {
+  assert.equal(getShearingYield(true, 0), 1);
+  assert.equal(getShearingYield(true, 0.5), 2);
+  assert.equal(getShearingYield(true, 0.999), 3);
+  assert.equal(getShearingYield(false, 0.5), 0);
+  assert.equal(ITEM_BY_KEY.shears?.durability !== undefined, true);
+  assert.ok(ITEM_BY_KEY.white_wool);
 });
