@@ -115,6 +115,20 @@ export const ItemIcon: React.FC<ItemIconProps> = ({ itemKey, tileUrls, size = 32
       </svg>
     );
   }
+  const itemTexture = tileUrls[`item_${itemKey}`];
+  if (itemTexture) {
+    return (
+      <img
+        src={itemTexture}
+        alt={def.name}
+        width={size}
+        height={size}
+        className="pixelated block pointer-events-none"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+
   if (def.key === 'stick') {
     return (
       <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
