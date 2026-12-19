@@ -76,6 +76,7 @@ export const BLOCKS: BlockDef[] = [
   { id: 61, key: 'wool_obsidian', name: 'Null Banner', category: 'decorative', hardness: 0.7, transparent: false, solid: true, sound: 'grass', textures: { top: 'wool_obsidian', bottom: 'wool_obsidian', side: 'wool_obsidian' } },
   { id: 62, key: 'wool_royal', name: 'LAW Banner', category: 'decorative', hardness: 0.7, transparent: false, solid: true, sound: 'grass', textures: { top: 'wool_royal', bottom: 'wool_royal', side: 'wool_royal' } },
   { id: 63, key: 'wool_emerald', name: 'Mafia Banner', category: 'decorative', hardness: 0.7, transparent: false, solid: true, sound: 'grass', textures: { top: 'wool_emerald', bottom: 'wool_emerald', side: 'wool_emerald' } },
+  { id: 64, key: 'birch_leaves', name: 'Birch Leaves', category: 'leaves', hardness: 0.2, transparent: true, solid: true, cutout: true, sound: 'foliage', textures: { top: 'birch_leaves', bottom: 'birch_leaves', side: 'birch_leaves' }, flammable: true, drop: 'oak_sapling', dropCount: 1 },
 ];
 
 export const BLOCK_BY_ID: Record<number, BlockDef> = {};
