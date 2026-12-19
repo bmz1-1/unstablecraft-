@@ -1546,6 +1546,21 @@ export class VoxelEngine {
       }
     }
 
+    // Toggle doors, trapdoors and fence gates through explicit open block states.
+    if (this.targetHit) {
+      const bDef = BLOCK_BY_ID[this.targetHit.blockId];
+      if (bDef) {
+        const isOpen = bDef.key.endsWith('_open');
+        const baseKey = isOpen ? bDef.key.slice(0, -5) : bDef.key;
+        const openKey = isOpen ? baseKey : `${baseKey}_open`;
+        if ((baseKey.endsWith('_door') || baseKey.endsWith('_trapdoor') || baseKey.endsWith('_fence_gate')) && BLOCK_BY_KEY[openKey]) {
+          this.setBlockAt(this.targetHit.x, this.targetHit.y, this.targetHit.z, BLOCK_BY_KEY[openKey].id);
+          this.sound.playBlockPlace('wood');
+          return;
+        }
+      }
+    }
+
     // 2. Interact with workbench / furnace / chest / anvil
     if (this.targetHit) {
       const bDef = BLOCK_BY_ID[this.targetHit.blockId];
