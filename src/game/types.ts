@@ -58,7 +58,7 @@ export interface BlockDef {
   drop?: string; // item key
   dropCount?: number;
   flammable?: boolean;
-  interactable?: 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'chest' | 'bed' | 'lever' | 'anvil' | 'smithing_table';
+  interactable?: 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'stonecutter' | 'loom' | 'cartography_table' | 'chest' | 'bed' | 'lever' | 'anvil' | 'smithing_table';
 }
 
 export interface ItemDef {
@@ -92,7 +92,7 @@ export interface ItemStack {
 
 export interface Recipe {
   id: string;
-  station: 'hand' | 'crafting_table' | 'furnace' | 'smithing_table';
+  station: 'hand' | 'crafting_table' | 'furnace' | 'smithing_table' | 'stonecutter' | 'loom' | 'cartography_table';
   result: ItemStack;
   ingredients: { key: string; count: number }[];
   pattern?: string[]; // 2x2 or 3x3 visual hint
