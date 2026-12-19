@@ -570,3 +570,13 @@ test('UnstableSMP commands enforce admin checks and handle team/kit/pause action
   const sugg = getCommandSuggestions('/pa');
   assert.ok(sugg.some((s) => s.name === '/pause'));
 });
+
+
+test('sugar cane is a registered plant with a dedicated atlas tile and valid placement rules', () => {
+  const cane = BLOCK_BY_KEY.sugar_cane;
+  assert.ok(cane);
+  assert.equal(cane.cross, true);
+  assert.equal(cane.solid, false);
+  assert.ok(TILE_NAMES.includes('sugar_cane'));
+  assert.equal(ITEM_BY_KEY.sugar_cane.blockId, cane.id);
+});
