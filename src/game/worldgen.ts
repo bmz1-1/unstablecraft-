@@ -174,8 +174,8 @@ export function chunkIndex(lx: number, y: number, lz: number): number {
   return (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
 }
 
-export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions): Uint8Array {
-  const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions): Uint16Array {
+  const data = new Uint16Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
   const baseX = cx * CHUNK_SIZE;
   const baseZ = cz * CHUNK_SIZE;
 
@@ -598,8 +598,8 @@ function buildDesertObelisk(
 // ---------------------------------------------------------------------------
 // UnstableSMP Event Arena Generator (distinct visual identity per event!)
 // ---------------------------------------------------------------------------
-function generateSmpArenaChunk(cx: number, cz: number, event: SmpEvent, seed: number): Uint8Array {
-  const data = new Uint8Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
+function generateSmpArenaChunk(cx: number, cz: number, event: SmpEvent, seed: number): Uint16Array {
+  const data = new Uint16Array(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE);
   const baseX = cx * CHUNK_SIZE;
   const baseZ = cz * CHUNK_SIZE;
   const set = (lx: number, y: number, lz: number, id: number) => {
