@@ -193,7 +193,8 @@ export function buildChunkGeometry(
           const uv = uvMap[def.textures.side] || uvMap['tall_grass'];
           const [u0, v0, u1, v1] = uv;
           const b = cutout;
-          const hOff = def.key === 'lantern' ? 0.55 : def.key === 'torch' ? 0.75 : 0.92;
+          const cropStage = /^(?:wheat_crop|carrots|potatoes|beetroots)_stage_(\\d)$/.exec(def.key);
+           const hOff = cropStage ? 0.18 + Number(cropStage[1]) * 0.18 : def.key === 'wheat_crop' || ['carrots', 'potatoes', 'beetroots'].includes(def.key) ? 0.2 : def.key === 'lantern' ? 0.55 : def.key === 'torch' ? 0.75 : 0.92;
           const x0 = wx + 0.14, x1 = wx + 0.86, z0 = wz + 0.14, z1 = wz + 0.86;
           const emit = def.emissive ? 1.08 : 0.94;
 
