@@ -23,6 +23,7 @@ export interface VoxelHit {
 }
 
 export type SolidQuery = (x: number, y: number, z: number) => boolean;
+export type CollisionHeightQuery = (x: number, y: number, z: number) => number;
 export type BlockQuery = (x: number, y: number, z: number) => number;
 
 export function aabbCollidesWorld(
@@ -31,23 +32,65 @@ export function aabbCollidesWorld(
   z: number,
   isSolid: SolidQuery,
   halfW = PLAYER_HALF_W,
-  height = PLAYER_HEIGHT
+  height = PLAYER_HEIGHT,
+  getCollisionHeight?: CollisionHeightQuery
 ): boolean {
   const minX = Math.floor(x - halfW);
   const maxX = Math.floor(x + halfW);
-  const minY = Math.floor(y);
-  const maxY = Math.floor(y + height - 0.001);
   const minZ = Math.floor(z - halfW);
   const maxZ = Math.floor(z + halfW);
+  const top = y + height;
+
+  // Keep the original full-cube lookup for callers without shape metadata.
+  const minY = getCollisionHeight ? Math.floor(y) - 1 : Math.floor(y);
+  const maxY = getCollisionHeight ? Math.floor(top) : Math.floor(top - 0.001);
 
   for (let by = minY; by <= maxY; by++) {
     for (let bz = minZ; bz <= maxZ; bz++) {
       for (let bx = minX; bx <= maxX; bx++) {
-        if (isSolid(bx, by, bz)) return true;
+        if (!isSolid(bx, by, bz)) continue;
+        if (!getCollisionHeight) return true;
+        const blockHeight = getCollisionHeight(bx, by, bz);
+        if (blockHeight <= 0) continue;
+        const blockTop = by + blockHeight;
+        if (y < blockTop - 0.0001 && top > by + 0.0001) return true;
       }
     }
   }
   return false;
+}
+
+function findSupportSurface(
+  x: number,
+  previousY: number,
+  nextY: number,
+  z: number,
+  isSolid: SolidQuery,
+  getCollisionHeight: CollisionHeightQuery,
+  halfW: number
+): number | null {
+  const minX = Math.floor(x - halfW);
+  const maxX = Math.floor(x + halfW);
+  const minZ = Math.floor(z - halfW);
+  const maxZ = Math.floor(z + halfW);
+  const minY = Math.floor(nextY) - 1;
+  const maxY = Math.floor(previousY + 0.0001);
+  let support: number | null = null;
+
+  for (let by = minY; by <= maxY; by++) {
+    for (let bz = minZ; bz <= maxZ; bz++) {
+      for (let bx = minX; bx <= maxX; bx++) {
+        if (!isSolid(bx, by, bz)) continue;
+        const blockHeight = getCollisionHeight(bx, by, bz);
+        if (blockHeight <= 0) continue;
+        const surface = by + blockHeight;
+        if (surface <= previousY + 0.0001 && surface > nextY - 0.0001) {
+          support = support === null ? surface : Math.max(support, surface);
+        }
+      }
+    }
+  }
+  return support;
 }
 
 export interface PhysicsBody {
@@ -66,7 +109,8 @@ export function stepBodyWithCollisions(
   isSolid: SolidQuery,
   gravityEnabled = true,
   halfW = PLAYER_HALF_W,
-  height = PLAYER_HEIGHT
+  height = PLAYER_HEIGHT,
+  getCollisionHeight?: CollisionHeightQuery
 ): { landedSpeed: number } {
   const prevVy = body.vy;
   if (gravityEnabled) {
@@ -76,14 +120,14 @@ export function stepBodyWithCollisions(
 
   // Axis-separated sweep prevents tunneling and corner snagging
   const nextX = body.x + body.vx * dt;
-  if (!aabbCollidesWorld(nextX, body.y, body.z, isSolid, halfW, height)) {
+  if (!aabbCollidesWorld(nextX, body.y, body.z, isSolid, halfW, height, getCollisionHeight)) {
     body.x = nextX;
   } else {
     body.vx = 0;
   }
 
   const nextZ = body.z + body.vz * dt;
-  if (!aabbCollidesWorld(body.x, body.y, nextZ, isSolid, halfW, height)) {
+  if (!aabbCollidesWorld(body.x, body.y, nextZ, isSolid, halfW, height, getCollisionHeight)) {
     body.z = nextZ;
   } else {
     body.vz = 0;
@@ -91,15 +135,18 @@ export function stepBodyWithCollisions(
 
   const nextY = body.y + body.vy * dt;
   let landedSpeed = 0;
-  if (!aabbCollidesWorld(body.x, nextY, body.z, isSolid, halfW, height)) {
+  if (!aabbCollidesWorld(body.x, nextY, body.z, isSolid, halfW, height, getCollisionHeight)) {
     body.y = nextY;
     body.onGround = false;
   } else {
     if (body.vy < 0) {
       if (!body.onGround && prevVy < -6) landedSpeed = Math.abs(prevVy);
-      body.y = Math.floor(nextY) + 1.0001;
-      // Nudge down if floor block isn't directly under feet
-      if (aabbCollidesWorld(body.x, body.y, body.z, isSolid, halfW, height)) {
+      const support = getCollisionHeight
+        ? findSupportSurface(body.x, body.y, nextY, body.z, isSolid, getCollisionHeight, halfW)
+        : null;
+      body.y = support !== null ? support + 0.0001 : Math.floor(nextY) + 1.0001;
+      // Nudge clear if an overlapping block still occupies the body volume.
+      if (aabbCollidesWorld(body.x, body.y, body.z, isSolid, halfW, height, getCollisionHeight)) {
         body.y = Math.ceil(body.y);
       }
       body.onGround = true;
