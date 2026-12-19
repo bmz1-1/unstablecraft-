@@ -40,7 +40,20 @@ Current Unstablecraft registry counts include custom content. Vanilla-name match
 - The engine contains 15 explicit item keys in mob-drop calls. Restricted combat/ammunition entries are not itemized here; the remaining drops include food, materials, and creature resources.
 - Most mob drops currently go straight into the player's inventory rather than becoming collectible world entities. Chicken eggs have now been changed to physical dropped world items; their position and stack count are saved in the world data and they can be collected when the player approaches.
 - Block breaking uses the block's configured drop, or the block's own item key when no special drop is configured. This is not a replacement for vanilla loot tables, silk-touch/fortune rules, tool-specific drop conditions, or structure/container loot.
-- The current recipe list is not a full recipe-book implementation. Most generated crafting recipes retain ingredient counts and a pattern hint, but exact ingredient-slot semantics and recipe conditions are simplified. Furnace coverage has been expanded, but blast-furnace, smoker, campfire, smithing-template and special crafting conditions are not fully implemented.
+- The current recipe list is not a full recipe-book implementation. Most generated crafting recipes retain ingredient counts and a pattern hint, but exact ingredient-slot semantics and recipe conditions are simplified. Ordinary furnace coverage is expanded; smoker food filtering/speed, blast-furnace ore filtering/speed, and four-slot fuel-free campfire cooking are implemented. Full vanilla recipes, all item acceptance rules, furnace visuals/block states, campfire slot edge cases, smithing-template transformations, and special crafting conditions remain incomplete.
+
+## Implemented after the audit snapshot
+
+The following working subsets were added after the coverage figures above were generated. The name-count table is a point-in-time registry snapshot; these changes are behaviour additions and should not be read as proof of full vanilla parity.
+
+- **Survival:** starvation now applies difficulty-specific health limits; Peaceful refills hunger and restores health.
+- **Overworld:** the procedural biome catalogue now includes 33 variants, with terrain and vegetation rules for the added birch, flower, snowy, old-growth taiga, deep/frozen ocean, stony shore, and windswept variants.
+- **Fishing and aquatic life:** passive fish spawn in water-biome families; the fishing rod can cast at water, show a bobber and line, receive timed bites, and produce collectible catches.
+- **Animal behaviour:** cows and sheep graze grass into dirt; sheep regain wool after grazing; shears have durability and create physical wool drops.
+- **Cooking stations:** smokers accept food and cook it twice as fast; blast furnaces accept ores/raw metals and smelt them twice as fast; campfires have four independent saved cooking slots, need no fuel, and cook food over 30 seconds.
+- **Safe redstone building automation:** levers, timed buttons, occupied pressure plates, decaying wire signals, lamps, and ordinary doors/trapdoors/fence gates are connected. This does not implement the full redstone component set, and explosive/combat blocks are not circuit outputs.
+
+These systems have focused regression coverage. At the latest verified checkpoint, all 74 core tests, TypeScript checking, and the production build passed.
 
 ## 1.21.11-specific content gaps
 
