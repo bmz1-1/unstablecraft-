@@ -115,6 +115,56 @@ export const ItemIcon: React.FC<ItemIconProps> = ({ itemKey, tileUrls, size = 32
       </svg>
     );
   }
+  if (itemKey === 'stick') {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
+        <path d="M5 19 L18 5" stroke="#68462b" strokeWidth="4" strokeLinecap="square" />
+        <path d="M6 18 L18 6" stroke="#b18455" strokeWidth="1.6" strokeLinecap="square" />
+      </svg>
+    );
+  }
+  if (['iron_ingot', 'gold_ingot', 'copper_ingot', 'netherite_ingot', 'raw_iron', 'raw_gold', 'raw_copper'].includes(itemKey)) {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
+        <path d="M5 8 L9 4 H18 L21 8 L18 18 H6 Z" fill={col} stroke="#25292b" strokeWidth="1.4" />
+        <path d="M9 5 H17 L19 8 H7 Z" fill="rgba(255,255,255,.34)" />
+        <path d="M6 9 H20 L18 16 H7 Z" fill="rgba(0,0,0,.12)" />
+      </svg>
+    );
+  }
+  if (['diamond', 'emerald', 'amethyst_shard', 'quartz', 'lapis_lazuli'].includes(itemKey)) {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
+        <path d="M12 3 L19 8 L16 19 L8 19 L5 8 Z" fill={col} stroke="#20272a" strokeWidth="1.3" />
+        <path d="M12 3 L12 18 L8 19 L5 8 Z" fill="rgba(255,255,255,.2)" />
+        <path d="M12 3 L19 8 L12 10 Z" fill="rgba(255,255,255,.38)" />
+      </svg>
+    );
+  }
+  if (['wheat_seeds', 'beetroot_seeds', 'melon_seeds', 'pumpkin_seeds'].includes(itemKey)) {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
+        <path d="M6 7 L9 5 L11 8 L8 11 Z M14 5 L17 7 L15 11 L12 9 Z M5 14 L8 12 L11 16 L8 19 Z M14 13 L18 12 L19 16 L15 19 Z" fill={col} stroke="#283126" strokeWidth="1" />
+      </svg>
+    );
+  }
+  if (itemKey === 'bucket' || itemKey === 'water_bucket' || itemKey === 'lava_bucket') {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
+        <path d="M5 8 H19 L17 20 H7 Z" fill="#9aa5aa" stroke="#273137" strokeWidth="1.4" />
+        <path d="M7 8 Q7 3 12 3 Q17 3 17 8" fill="none" stroke="#c5cdd0" strokeWidth="1.6" />
+        {itemKey !== 'bucket' && <path d="M7 12 H17 L16 18 H8 Z" fill={itemKey === 'water_bucket' ? '#4b8fc1' : '#ed7131'} />}
+      </svg>
+    );
+  }
+  if (itemKey === 'paper' || itemKey === 'book') {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
+        <path d="M5 4 H17 L20 7 V20 H5 Z" fill={itemKey === 'book' ? '#8b5735' : '#eee7cf'} stroke="#292522" strokeWidth="1.3" />
+        {itemKey === 'book' ? <path d="M8 5 V19 M10 8 H17 M10 11 H17 M10 14 H16" stroke="#e4d1a7" strokeWidth="1.2" /> : <path d="M8 9 H17 M8 12 H17 M8 15 H15" stroke="#b4aa92" strokeWidth="1" />}
+      </svg>
+    );
+  }
   const itemTexture = tileUrls[`item_${itemKey}`];
   if (itemTexture) {
     return (
@@ -126,14 +176,6 @@ export const ItemIcon: React.FC<ItemIconProps> = ({ itemKey, tileUrls, size = 32
         className="pixelated block pointer-events-none"
         style={{ width: size, height: size }}
       />
-    );
-  }
-
-  if (def.key === 'stick') {
-    return (
-      <svg viewBox="0 0 24 24" width={size} height={size} className="pointer-events-none">
-        <path d="M6 18 L18 6" stroke={col} strokeWidth="3.2" strokeLinecap="square" />
-      </svg>
     );
   }
 
