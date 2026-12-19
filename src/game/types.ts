@@ -157,6 +157,7 @@ export interface SavedWorldData {
   modifications: Record<string, number>; // "x,y,z" -> blockId
   chests: Record<string, (ItemStack | null)[]>;
   furnaces: Record<string, FurnaceState>;
+  droppedItems?: { x: number; y: number; z: number; key: string; count: number }[];
 }
 
 export interface KeyBindings {
