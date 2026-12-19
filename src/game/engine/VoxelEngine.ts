@@ -39,6 +39,20 @@ import {
 import { buildChunkGeometry } from './ChunkMesher';
 import { EntityRig, createEntityRig } from './entities3d';
 
+// Ordinary blocks affected by gravity; intentionally excludes explosive/combat objects.
+export const FALLING_BLOCK_KEYS = [
+  'sand', 'red_sand', 'gravel',
+  'white_concrete_powder', 'orange_concrete_powder', 'magenta_concrete_powder',
+  'light_blue_concrete_powder', 'yellow_concrete_powder', 'lime_concrete_powder',
+  'pink_concrete_powder', 'gray_concrete_powder', 'light_gray_concrete_powder',
+  'cyan_concrete_powder', 'purple_concrete_powder', 'blue_concrete_powder',
+  'brown_concrete_powder', 'green_concrete_powder', 'red_concrete_powder',
+  'black_concrete_powder', 'anvil', 'chipped_anvil', 'damaged_anvil',
+] as const;
+const FALLING_BLOCK_IDS = new Set<number>(
+  FALLING_BLOCK_KEYS.map((key) => BLOCK_BY_KEY[key]?.id).filter((id): id is number => typeof id === 'number')
+);
+
 // Scratch objects outside frame loop (zero GC)
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
@@ -1768,17 +1782,7 @@ export class VoxelEngine {
     if (this.fallingBlockTimer < 0.22) return;
     this.fallingBlockTimer = 0;
 
-    const fallingKeys = [
-      'sand', 'red_sand', 'gravel',
-      'white_concrete_powder', 'orange_concrete_powder', 'magenta_concrete_powder',
-      'light_blue_concrete_powder', 'yellow_concrete_powder', 'lime_concrete_powder',
-      'pink_concrete_powder', 'gray_concrete_powder', 'light_gray_concrete_powder',
-      'cyan_concrete_powder', 'purple_concrete_powder', 'blue_concrete_powder',
-      'brown_concrete_powder', 'green_concrete_powder', 'red_concrete_powder',
-      'black_concrete_powder', 'anvil', 'chipped_anvil', 'damaged_anvil',
-    ];
-    const fallingIds = new Set(fallingKeys.map((key) => BLOCK_BY_KEY[key]?.id).filter((id): id is number => typeof id === 'number'));
-    if (fallingIds.size === 0) return;
+    if (FALLING_BLOCK_IDS.size === 0) return;
 
     const p = this.world.player;
     const centerX = Math.floor(p.x);
@@ -1797,7 +1801,7 @@ export class VoxelEngine {
       for (let z = minZ; z <= maxZ && moved < 24; z++) {
         for (let x = minX; x <= maxX && moved < 24; x++) {
           const id = this.getBlockAt(x, y, z);
-          if (!fallingIds.has(id)) continue;
+          if (!FALLING_BLOCK_IDS.has(id)) continue;
           const belowY = y - 1;
           const belowChunkKey = this.chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE));
           if (!this.chunks.has(belowChunkKey) || this.getBlockAt(x, belowY, z) !== 0) continue;
