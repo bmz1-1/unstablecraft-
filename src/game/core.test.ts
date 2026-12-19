@@ -1604,3 +1604,34 @@ test('Nether and End spawn areas contain return portals', () => {
   assert.ok(count(nether, 'nether_portal') >= 6);
   assert.ok(count(end, 'end_portal') >= 9);
 });
+
+
+test('safe Java 1.21.11 missing items are registered, craftable, and equip as armour', () => {
+  const armourKeys = [
+    'copper_helmet', 'copper_chestplate', 'copper_leggings', 'copper_boots',
+    'chainmail_helmet', 'chainmail_chestplate', 'chainmail_leggings', 'chainmail_boots',
+    'golden_helmet', 'golden_chestplate', 'golden_leggings', 'golden_boots',
+  ];
+  for (const key of armourKeys) {
+    assert.ok(ITEM_BY_KEY[key], `missing item ${key}`);
+    assert.ok(ITEM_BY_KEY[key].armorSlot, `${key} must have an armour slot`);
+    assert.ok((ITEM_BY_KEY[key].durability ?? 0) > 0, `${key} must have durability`);
+  }
+  for (const key of ['potion', 'dragon_breath', 'ominous_bottle']) {
+    assert.ok(ITEM_BY_KEY[key], `missing safe item ${key}`);
+  }
+  const armour = {
+    helmet: { key: 'copper_helmet', count: 1 },
+    chestplate: { key: 'copper_chestplate', count: 1 },
+    leggings: { key: 'copper_leggings', count: 1 },
+    boots: { key: 'copper_boots', count: 1 },
+  };
+  assert.equal(computeArmorPoints(armour), 12);
+
+  const player = createInitialPlayer('survival');
+  addItemToPlayer(player, { key: 'copper_ingot', count: 24 });
+  assert.equal(canCraftRecipe(player, 'copper_helmet', true), true);
+  assert.equal(craftRecipe(player, 'copper_helmet', true), true);
+  assert.equal(countItemInPlayer(player, 'copper_helmet'), 1);
+  assert.equal(countItemInPlayer(player, 'copper_ingot'), 19);
+});
