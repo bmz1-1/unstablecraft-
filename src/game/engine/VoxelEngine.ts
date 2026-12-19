@@ -1664,6 +1664,10 @@ export class VoxelEngine {
             }
           }
         }
+      } else if (data.tamed) {
+        // Stay close to the player once within lead-follow range.
+        data.vx *= 0.65;
+        data.vz *= 0.65;
       } else {
         // Gentle wandering
         data.wanderTimer -= dt;
