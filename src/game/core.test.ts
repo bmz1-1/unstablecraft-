@@ -18,11 +18,28 @@ import {
 } from './inventory';
 import { raycastVoxels, stepBodyWithCollisions } from './physics';
 import { executeCommand, getCommandSuggestions } from './commands';
-import { createInitialPlayer } from './storage';
+import { createInitialPlayer, importBackupJson } from './storage';
 import { getSmpEvent } from './smpData';
 import { BLOCKS, BLOCK_BY_KEY, DEFAULT_KITS, ITEM_BY_KEY, RECIPES } from './registry';
 import { findQuickSwapSlot } from './inventory';
 import { TILE_NAMES, ATLAS_COLS, ATLAS_ROWS } from './textures';
+
+
+test('backup restore rejects malformed JSON and unsupported backup versions', async () => {
+  await assert.rejects(() => importBackupJson('{not-json'));
+  await assert.rejects(() => importBackupJson(JSON.stringify({
+    app: 'UNSTABLECRAFT',
+    backupVersion: 99,
+    worlds: [],
+    kits: [],
+  })));
+  await assert.rejects(() => importBackupJson(JSON.stringify({
+    app: 'OTHER_APP',
+    backupVersion: 1,
+    worlds: [],
+    kits: [],
+  })));
+});
 
 test('worldgen seed hashing and terrain height are deterministic', () => {
   const s1 = hashStringSeed('unstablecraft-alpha');
