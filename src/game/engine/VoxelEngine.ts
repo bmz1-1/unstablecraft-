@@ -1855,7 +1855,7 @@ export class VoxelEngine {
       const nextId = flowIds[nextLevel - 1];
       const below = this.getBlockAt(cell.x, cell.y - 1, cell.z);
       if (below === 0) { queue(cell.x, cell.y - 1, cell.z, nextId); continue; }
-      if (BLOCK_BY_ID[below]?.liquid) continue;
+      // When the block below is already liquid, continue spreading across this level.
       for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
         const nx = cell.x + dx, nz = cell.z + dz;
         if (this.getBlockAt(nx, cell.y, nz) === 0) queue(nx, cell.y, nz, nextId);
