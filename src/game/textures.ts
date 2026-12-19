@@ -960,7 +960,7 @@ function drawTile(
       const item = name.startsWith('item_') ? ITEMS.find((entry) => entry.key === itemKey) : undefined;
       let seed = 0;
       for (let i = 0; i < itemKey.length; i++) seed = (seed * 31 + itemKey.charCodeAt(i)) | 0;
-      const cropMatch = !name.startsWith('item_') ? /^(wheat_crop|carrots|potatoes|beetroots)(?:_stage_(\\d))?$/.exec(name) : null;
+      const cropMatch = !name.startsWith('item_') ? /^(wheat_crop|carrots|potatoes|beetroots)(?:_stage_(\d))?$/.exec(name) : null;
       if (cropMatch) {
         const stage = Number(cropMatch[2] ?? 0);
         const crop = cropMatch[1];
