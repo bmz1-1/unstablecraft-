@@ -309,6 +309,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         } else if ((biome === 'forest' && r > 0.915) || (biome === 'plains' && r > 0.985)) {
           const isBirch = hash2D(wx, wz, opts.seed + 612) > 0.72;
           const trunkId = isBirch ? idBirchLog : idOakLog;
+          const leavesId = isBirch ? idBirchLeaves : idOakLeaves;
           const trunkH = 4 + (Math.floor(r * 1000) % 2);
           for (let ty = 1; ty <= trunkH; ty++) set(lx, h + ty, lz, trunkId);
           for (let dy = -1; dy <= 2; dy++) {
