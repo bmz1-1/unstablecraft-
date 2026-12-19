@@ -1,6 +1,21 @@
 import { ITEM_BY_KEY, RECIPES, SMELT_FUELS } from './registry';
 import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from './types';
 
+export function findQuickSwapSlot(hotbar: (ItemStack | null)[], selectedSlot: number): number {
+  const held = hotbar[selectedSlot];
+  const heldKind = held ? ITEM_BY_KEY[held.key]?.toolKind : undefined;
+  const wantedKind = heldKind === 'sword' ? 'mace' : 'sword';
+  let target = hotbar.findIndex((stack, index) =>
+    index !== selectedSlot && !!stack && ITEM_BY_KEY[stack.key]?.toolKind === wantedKind
+  );
+  if (target < 0 && heldKind !== 'sword' && heldKind !== 'mace') {
+    target = hotbar.findIndex((stack, index) =>
+      index !== selectedSlot && !!stack && ITEM_BY_KEY[stack.key]?.toolKind === 'mace'
+    );
+  }
+  return target;
+}
+
 export function cloneStack(stack: ItemStack | null): ItemStack | null {
   return stack ? { ...stack } : null;
 }
