@@ -5,6 +5,7 @@ import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import { getMatureCropDrops } from '../crops';
 import { canBreedTogether, canFeedAnimalForBreeding } from '../breeding';
 import { getTreeGrowthPlan, TREE_SAPLING_KEYS } from '../trees';
+import { choosePassiveWildlife } from '../wildlife';
 import {
   EntityData,
   EntityKind,
@@ -222,6 +223,7 @@ export class VoxelEngine {
   private sugarCaneGrowthTimer = 0;
   private cropGrowthTimer = 0;
   private saplingGrowthTimer = 0;
+  private wildlifeSpawnTimer = 0;
   private heldKeyCached = '';
 
   private handTexMat!: THREE.MeshLambertMaterial;
@@ -2149,6 +2151,58 @@ export class VoxelEngine {
     for (const crop of candidates.slice(0, 10)) this.setBlockAt(crop.x, crop.y, crop.z, crop.nextId);
   }
 
+  private updateNaturalWildlife(dt: number): void {
+    if (!this.world || this.smpEvent || this.world.settings.mode === 'spectator') return;
+    this.wildlifeSpawnTimer += dt;
+    if (this.wildlifeSpawnTimer < 42) return;
+    this.wildlifeSpawnTimer = 0;
+
+    const animalKinds = new Set<EntityKind>(['cow', 'sheep', 'pig', 'chicken']);
+    const population = Array.from(this.entities.values()).filter(({ data }) =>
+      animalKinds.has(data.kind) && data.behavior === 'passive'
+    ).length;
+    if (population >= 20) return;
+
+    const player = this.world.player;
+    const spawnGround = new Set(['grass_block', 'snow_grass', 'podzol', 'mycelium', 'moss_block', 'dirt', 'coarse_dirt', 'rooted_dirt', 'snow_block']);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 10 + Math.random() * 13;
+      const x = Math.floor(player.x + Math.cos(angle) * distance);
+      const z = Math.floor(player.z + Math.sin(angle) * distance);
+      const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+      if (!this.chunks.has(this.chunkKey(cx, cz))) continue;
+
+      const profile = choosePassiveWildlife(getBiomeAt(x, z, this.worldSeedNum));
+      if (!profile) continue;
+      const y = this.findSafeSurfaceY(x + 0.5, z + 0.5);
+      if (y <= 1 || y >= CHUNK_HEIGHT - 2) continue;
+      const ground = BLOCK_BY_ID[this.getBlockAt(x, y - 1, z)];
+      if (!ground?.solid || ground.liquid || !spawnGround.has(ground.key)) continue;
+      if (this.getBlockAt(x, y, z) !== 0 || this.getBlockAt(x, y + 1, z) !== 0) continue;
+
+      const occupied = Array.from(this.entities.values()).some(({ data }) =>
+        data.koTimer <= 0 && Math.hypot(data.x - (x + 0.5), data.z - (z + 0.5)) < 5
+      );
+      if (occupied || Math.hypot(player.x - (x + 0.5), player.z - (z + 0.5)) < 9) continue;
+
+      this.spawnEntity({
+        kind: profile.kind,
+        name: profile.name,
+        behavior: 'passive',
+        x: x + 0.5,
+        y,
+        z: z + 0.5,
+        hp: profile.maxHp,
+        maxHp: profile.maxHp,
+        isAi: true,
+        color: profile.color,
+        accentColor: profile.accentColor,
+      });
+      return;
+    }
+  }
+
   private updateSaplingGrowth(dt: number): void {
     if (!this.world) return;
     this.saplingGrowthTimer += dt;
@@ -2937,6 +2991,7 @@ export class VoxelEngine {
           }
           this.updatePlayer(dt);
           this.updateEntities(dt);
+          this.updateNaturalWildlife(dt);
           this.updateProjectiles(dt);
           this.updateDroppedItems(dt);
           this.updateDayNightAndWeather(dt);
