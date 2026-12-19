@@ -7,12 +7,13 @@ import {
   countItemInPlayer,
   craftRecipe,
   sortContainer,
+  canCookOnCampfire,
 } from '../game/inventory';
 import { ITEMS, ITEM_BY_KEY, RECIPES, VILLAGER_TRADES } from '../game/registry';
-import { ArmorSlot, FurnaceState, ItemStack, PlayerState } from '../game/types';
+import { ArmorSlot, CampfireState, FurnaceState, ItemStack, PlayerState } from '../game/types';
 import { ItemIcon } from './ItemIcon';
 
-export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
+export type StationMode = 'inventory' | 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'chest' | 'anvil' | 'smithing_table' | 'trade';
 
 interface InventoryModalProps {
   mode: StationMode;
@@ -20,9 +21,11 @@ interface InventoryModalProps {
   isCreative: boolean;
   tileUrls: Record<string, string>;
   furnace?: FurnaceState | null;
+  campfire?: CampfireState | null;
   chestSlots?: (ItemStack | null)[] | null;
   onUpdatePlayer: () => void;
   onUpdateFurnace?: (next: FurnaceState) => void;
+  onUpdateCampfire?: (next: CampfireState) => void;
   onUpdateChest?: (next: (ItemStack | null)[]) => void;
   onClose: () => void;
 }
@@ -33,6 +36,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   isCreative,
   tileUrls,
   furnace,
+  campfire,
   chestSlots,
   onUpdatePlayer,
   onUpdateFurnace,
@@ -150,6 +154,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
     furnace: 'Furnace Smelting',
     smoker: 'Smoker Cooking',
     blast_furnace: 'Blast Furnace Smelting',
+    campfire: 'Campfire Cooking',
     chest: 'Storage Chest',
     anvil: 'Forging Anvil',
     smithing_table: 'Smithing Table',
@@ -444,6 +449,71 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                         Fuel remaining: <span className="font-mono-num text-[#e6e1d7]">{Math.round(furnace.fuelLeft)}s</span>
                       </div>
                     </div>
+                  </div>
+                ) : mode === 'campfire' && campfire && onUpdateCampfire ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-xs text-[#e6e1d7] font-medium">
+                      <Flame className="w-4 h-4 text-[#e0933b]" /> Four-Slot Campfire
+                    </div>
+                    <p className="text-[11px] text-[#9aa5ac]">
+                      Cook raw food in four independent slots. Campfires need no fuel; each item takes 30 seconds.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {campfire.slots.map((slot, index) => (
+                        <div key={index} className="flex items-center gap-2 border border-[#30383d] bg-[#111517] p-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (selectedSlot) {
+                                const item = getSlot(selectedSlot.area, selectedSlot.index);
+                                if (!item || !canCookOnCampfire(item.key)) return;
+                                const nextSlots = campfire.slots.map((entry, slotIndex) =>
+                                  slotIndex === index ? { ...entry, input: item } : entry
+                                );
+                                onUpdateCampfire({ ...campfire, slots: nextSlots });
+                                setSlot(selectedSlot.area, selectedSlot.index, slot.input);
+                                setSelectedSlot(null);
+                              } else if (slot.input) {
+                                addItemToPlayer(player, slot.input);
+                                onUpdateCampfire({
+                                  ...campfire,
+                                  slots: campfire.slots.map((entry, slotIndex) =>
+                                    slotIndex === index ? { ...entry, input: null, progress: 0 } : entry
+                                  ),
+                                });
+                                onUpdatePlayer();
+                              }
+                            }}
+                            className="uc-slot w-12 h-12 flex items-center justify-center"
+                            title="Insert or remove raw food"
+                          >
+                            {slot.input ? <ItemIcon itemKey={slot.input.key} tileUrls={tileUrls} size={24} /> : <span className="text-[9px] text-[#77828a]">Food</span>}
+                          </button>
+                          <div className="w-16 h-2 bg-[#23292e]">
+                            <div className="h-full bg-[#e0933b]" style={{ width: `${Math.min(100, slot.progress * 100)}%` }} />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!slot.output) return;
+                              addItemToPlayer(player, slot.output);
+                              onUpdateCampfire({
+                                ...campfire,
+                                slots: campfire.slots.map((entry, slotIndex) =>
+                                  slotIndex === index ? { ...entry, output: null } : entry
+                                ),
+                              });
+                              onUpdatePlayer();
+                            }}
+                            className="uc-slot w-12 h-12 flex items-center justify-center"
+                            title="Collect cooked food"
+                          >
+                            {slot.output ? <ItemIcon itemKey={slot.output.key} tileUrls={tileUrls} size={24} /> : <span className="text-[9px] text-[#77828a]">Ready</span>}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-[#6f7b82]">Select a food item in your inventory, then tap an empty food slot. Tap the output slot to collect it.</p>
                   </div>
                 ) : mode === 'trade' ? (
                   <div className="space-y-2.5">
