@@ -58,7 +58,7 @@ export interface BlockDef {
   drop?: string; // item key
   dropCount?: number;
   flammable?: boolean;
-  interactable?: 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'chest' | 'bed' | 'lever' | 'anvil' | 'smithing_table';
+  interactable?: 'crafting_table' | 'furnace' | 'smoker' | 'blast_furnace' | 'campfire' | 'chest' | 'bed' | 'lever' | 'anvil' | 'smithing_table';
 }
 
 export interface ItemDef {
