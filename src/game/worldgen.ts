@@ -232,6 +232,12 @@ export interface ChunkGenOptions {
 
 const B = (k: string) => BLOCK_BY_KEY[k].id;
 
+/** Deterministic village-site selection; terrain suitability is checked during chunk generation. */
+export function shouldGenerateVillageHamlet(cx: number, cz: number, seed: number): boolean {
+  return Math.abs(cx) > 3 && Math.abs(cz) > 3 && hash2D(cx, cz, seed + 1501) > 0.994;
+}
+
+
 export function chunkIndex(lx: number, y: number, lz: number): number {
   return (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
 }
@@ -615,6 +621,34 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
     } else if (cx === 1 && cz === -1 && !opts.flatWorld) {
       const h = getTerrainHeight(baseX + 8, baseZ + 8, opts.seed, false);
       if (h >= SEA_LEVEL) buildWatchtower(set, 5, h, 5, B('stone_bricks'), B('mossy_cobble'), B('torch'));
+    } else if (!opts.flatWorld && shouldGenerateVillageHamlet(cx, cz, opts.seed)) {
+      const heightsInSite = heights.filter((height) => height > 0);
+      const minimum = Math.min(...Array.from(heightsInSite));
+      const maximum = Math.max(...Array.from(heightsInSite));
+      const centerBiome = biomes[8 * CHUNK_SIZE + 8];
+      const villageBiomes: BiomeId[] = [
+        'plains', 'sunflower_plains', 'forest', 'birch_forest',
+        'old_growth_birch_forest', 'flower_forest', 'taiga',
+        'old_growth_pine_taiga', 'old_growth_spruce_taiga',
+        'savanna', 'snowy', 'snowy_plains', 'meadow',
+      ];
+      if (minimum >= SEA_LEVEL && maximum - minimum <= 2 && villageBiomes.includes(centerBiome)) {
+        const average = Math.round(heightsInSite.reduce((total, height) => total + height, 0) / heightsInSite.length);
+        const groundY = Math.max(SEA_LEVEL, average);
+        // Level a compact settlement footprint before placing its buildings.
+        for (let lz = 1; lz < CHUNK_SIZE - 1; lz++) {
+          for (let lx = 1; lx < CHUNK_SIZE - 1; lx++) {
+            const oldHeight = heights[lz * CHUNK_SIZE + lx];
+            if (oldHeight < groundY) {
+              for (let y = oldHeight + 1; y <= groundY; y++) set(lx, y, lz, idDirt);
+            } else if (oldHeight > groundY) {
+              for (let y = groundY + 1; y <= oldHeight + 2; y++) set(lx, y, lz, 0);
+            }
+            set(lx, groundY, lz, idGrass);
+          }
+        }
+        buildVillageHamlet(set, groundY);
+      }
     } else if (!opts.flatWorld && Math.abs(cx) > 1 && Math.abs(cz) > 1 && hash2D(cx, cz, opts.seed + 1201) > 0.955) {
       const h = heights[8 * CHUNK_SIZE + 8];
       if (h >= SEA_LEVEL + 1) buildRuinedPortal(set, 5, h, 5);
@@ -785,6 +819,83 @@ function buildWatchtower(
     }
   }
   set(x0 + 2, groundY + 8, z0 + 2, lightId);
+}
+
+function buildVillageHamlet(
+  set: (lx: number, y: number, lz: number, id: number) => void,
+  groundY: number
+) {
+  const oakPlanks = B('oak_planks');
+  const oakLog = B('oak_log');
+  const cobble = B('cobblestone');
+  const glass = B('glass');
+  const water = B('water');
+  const wheat = B('wheat_crop');
+  const farmland = B('farmland');
+  const fence = B('oak_fence');
+  const door = B('oak_door');
+  const lantern = B('lantern');
+  const composter = B('composter');
+  const barrel = B('barrel');
+
+  const house = (x0: number, z0: number, accent: number) => {
+    for (let z = 0; z < 6; z++) {
+      for (let x = 0; x < 6; x++) {
+        const edge = x === 0 || x === 5 || z === 0 || z === 5;
+        const corner = (x === 0 || x === 5) && (z === 0 || z === 5);
+        set(x0 + x, groundY, z0 + z, cobble);
+        if (!edge) set(x0 + x, groundY + 1, z0 + z, oakPlanks);
+        for (let y = 1; y <= 3; y++) {
+          if (!edge) {
+            set(x0 + x, groundY + y, z0 + z, 0);
+          } else if (z === 5 && x === 2 && y <= 2) {
+            set(x0 + x, groundY + y, z0 + z, y === 1 ? door : 0);
+          } else if (y === 2 && ((x === 0 || x === 5) && z === 2 || z === 0 && x === 2 || z === 5 && x === 3)) {
+            set(x0 + x, groundY + y, z0 + z, glass);
+          } else {
+            set(x0 + x, groundY + y, z0 + z, corner ? oakLog : (y === 1 ? oakPlanks : accent));
+          }
+        }
+        set(x0 + x, groundY + 4, z0 + z, oakPlanks);
+      }
+    }
+    for (let x = 1; x <= 4; x++) {
+      set(x0 + x, groundY + 5, z0 + 1, oakPlanks);
+      set(x0 + x, groundY + 5, z0 + 4, oakPlanks);
+    }
+    set(x0 + 1, groundY + 1, z0 + 1, barrel);
+    set(x0 + 4, groundY + 1, z0 + 1, composter);
+    set(x0 + 3, groundY + 3, z0 + 3, lantern);
+  };
+
+  house(1, 1, oakPlanks);
+  house(9, 1, B('spruce_planks'));
+
+  // Central well with a low stone rim and water basin.
+  for (let z = 9; z <= 13; z++) {
+    for (let x = 9; x <= 13; x++) {
+      const edge = x === 9 || x === 13 || z === 9 || z === 13;
+      set(x, groundY, z, edge ? cobble : water);
+      if (edge) set(x, groundY + 1, z, fence);
+    }
+  }
+  set(11, groundY + 2, 11, lantern);
+  set(11, groundY + 1, 11, water);
+
+  // Shared crop plots, central irrigation, and a narrow path.
+  for (let z = 9; z <= 14; z++) {
+    for (let x = 1; x <= 6; x++) {
+      if (x === 3 && z >= 10 && z <= 13) set(x, groundY, z, water);
+      else {
+        set(x, groundY, z, farmland);
+        set(x, groundY + 1, z, wheat);
+      }
+      if (x === 7) set(x, groundY, z, cobble);
+    }
+  }
+  for (let x = 7; x <= 8; x++) {
+    for (let z = 6; z <= 14; z++) set(x, groundY, z, cobble);
+  }
 }
 
 function buildDesertObelisk(
