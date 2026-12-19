@@ -205,6 +205,29 @@ test('new tool and armor recipes can be crafted through the inventory system', (
   assert.equal(countItemInPlayer(p, 'leather_helmet'), 1);
 });
 
+test('expanded building blocks and utility recipes are fully registered', () => {
+  const addedBlocks = [
+    'andesite', 'diorite', 'polished_granite', 'polished_diorite', 'polished_andesite',
+    'calcite', 'tuff', 'dripstone_block', 'amethyst_block', 'copper_block',
+    'raw_iron_block', 'raw_copper_block', 'raw_gold_block', 'mossy_stone_bricks',
+    'cracked_stone_bricks', 'chiseled_stone_bricks', 'blackstone',
+    'polished_blackstone', 'basalt', 'crying_obsidian',
+  ];
+  for (const key of addedBlocks) {
+    assert.ok(BLOCK_BY_KEY[key], `missing block: ${key}`);
+    assert.ok(ITEM_BY_KEY[key], `missing placeable item: ${key}`);
+    assert.equal(ITEM_BY_KEY[key].blockId, BLOCK_BY_KEY[key].id);
+    assert.ok(RECIPES.some((recipe) => recipe.result.key === key), `missing recipe: ${key}`);
+  }
+  const utilityItems = ['amethyst_shard', 'egg', 'sugar', 'paper', 'book', 'arrow', 'flint_and_steel', 'bucket', 'compass', 'clock', 'lead', 'name_tag', 'gunpowder', 'blaze_rod', 'ender_pearl', 'slime_ball'];
+  for (const key of utilityItems) assert.ok(ITEM_BY_KEY[key], `missing utility item: ${key}`);
+  for (const recipe of RECIPES) {
+    assert.ok(ITEM_BY_KEY[recipe.result.key], `unknown output: ${recipe.id}`);
+    for (const ingredient of recipe.ingredients) assert.ok(ITEM_BY_KEY[ingredient.key], `unknown ingredient in ${recipe.id}`);
+  }
+  assert.equal(new Set(RECIPES.map((recipe) => recipe.id)).size, RECIPES.length);
+});
+
 test('inventory stacking, crafting, smelting, armor, and durability work correctly', () => {
   const p = createInitialPlayer('survival');
   p.hotbar = new Array(9).fill(null);
