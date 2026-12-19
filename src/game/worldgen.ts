@@ -346,7 +346,7 @@ export function generateChunkData(cx: number, cz: number, opts: ChunkGenOptions)
         if (r > 0.95 && (biome === 'swamp' || biome === 'jungle' || biome === 'beach' || biome === 'plains' || biome === 'river')) {
           const adjacentWater = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => {
             const nx=lx+dx, nz=lz+dz;
-            return nx>=0 && nx<CHUNK_SIZE && nz>=0 && nz<CHUNK_SIZE && data[chunkIndex(nx, h + 1, nz)]===idWater;
+            return nx>=0 && nx<CHUNK_SIZE && nz>=0 && nz<CHUNK_SIZE && data[chunkIndex(nx, h, nz)]===idWater;
           });
           const groundId=data[chunkIndex(lx,h,lz)];
           if (adjacentWater && (groundId===idSand || groundId===idGrass || groundId===idDirt || groundId===idClay || groundId===idGravel)) {
