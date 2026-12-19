@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SoundEngine } from '../audio';
 import { addItemToPlayer, computeArmorPoints, damageToolDurability, findQuickSwapSlot } from '../inventory';
-import { BLOCK_BY_ID, ITEM_BY_KEY } from '../registry';
+import { BLOCK_BY_ID, BLOCK_BY_KEY, ITEM_BY_KEY } from '../registry';
 import {
   EntityData,
   EntityKind,
