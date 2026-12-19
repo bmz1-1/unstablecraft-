@@ -1365,6 +1365,17 @@ export class VoxelEngine {
         return;
       }
       const heldForEntity = this.getHeldItem();
+      if (e && heldForEntity?.key === 'name_tag') {
+        const name = window.prompt('Enter a name for this creature:', e.data.name);
+        if (name && name.trim()) {
+          e.data.name = name.trim().slice(0, 32);
+          this.scene.remove(e.rig.group); e.rig.materials.forEach(m => m.dispose());
+          e.rig = createEntityRig(e.data); e.rig.group.position.set(e.data.x, e.data.y, e.data.z); this.scene.add(e.rig.group);
+          if (this.world.settings.mode === 'survival') this.consumeHeldOne();
+          this.callbacks.onChatLog('Creature renamed.', 'info');
+        }
+        return;
+      }
       if (e && heldForEntity?.key === 'lead' && (e.data.behavior === 'passive' || e.data.behavior === 'neutral')) {
         e.data.tamed = true;
         this.callbacks.onChatLog(`${e.data.name} will now follow you.`, 'info');
@@ -1387,6 +1398,38 @@ export class VoxelEngine {
     const def = ITEM_BY_KEY[held.key];
     if (!def) return;
 
+
+    if (held.key === 'flint_and_steel' && this.targetHit) {
+      const tx = this.targetHit.x + this.targetHit.nx, ty = this.targetHit.y + this.targetHit.ny, tz = this.targetHit.z + this.targetHit.nz;
+      if (BLOCK_BY_ID[this.targetHit.blockId]?.key === 'tnt') this.primeTnt(this.targetHit.x, this.targetHit.y, this.targetHit.z);
+      else if (this.getBlockAt(tx, ty, tz) === 0 && ty > 0 && ty < CHUNK_HEIGHT) this.setBlockAt(tx, ty, tz, BLOCK_BY_KEY.fire.id);
+      if (this.world.settings.mode === 'survival') p.hotbar[p.selectedSlot] = damageToolDurability(held);
+      this.callbacks.onInventoryChange(); return;
+    }
+    if (held.key === 'end_crystal' && this.targetHit && BLOCK_BY_ID[this.targetHit.blockId]?.key === 'obsidian') {
+      const x = this.targetHit.x + 0.5, y = this.targetHit.y + 1, z = this.targetHit.z + 0.5;
+      if (this.getBlockAt(this.targetHit.x, this.targetHit.y + 1, this.targetHit.z) === 0 && this.getBlockAt(this.targetHit.x, this.targetHit.y + 2, this.targetHit.z) === 0) {
+        const group = new THREE.Group();
+        group.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshLambertMaterial({ color: '#f2d9f4', transparent: true, opacity: 0.72 })));
+        group.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshLambertMaterial({ color: '#c56bd0', emissive: '#63266d' })));
+        group.position.set(x, y + 0.9, z); this.scene.add(group); this.crystals.push({ x, y: y + 0.9, z, mesh: group, phase: 0 });
+        if (this.world.settings.mode === 'survival') this.consumeHeldOne(); return;
+      }
+    }
+    if (held.key === 'bow' || held.key === 'crossbow') {
+      const ammo = countItemInPlayer(p, 'arrow') > 0 ? 'arrow' : countItemInPlayer(p, 'spectral_arrow') > 0 ? 'spectral_arrow' : null;
+      if (!ammo) { this.callbacks.onChatLog('You need arrows to fire.', 'warn'); return; }
+      if (this.world.settings.mode === 'survival') consumeItemFromPlayer(p, ammo, 1);
+      this.spawnProjectile('arrow', held.key === 'crossbow' ? 42 : 34, held.key === 'crossbow' ? 9 : 7);
+      if (this.world.settings.mode === 'survival') p.hotbar[p.selectedSlot] = damageToolDurability(held);
+      this.callbacks.onInventoryChange(); return;
+    }
+    if (held.key === 'trident') {
+      if (this.world.settings.mode === 'survival') p.hotbar[p.selectedSlot] = null;
+      this.spawnProjectile('trident', 30, 9); this.callbacks.onInventoryChange(); return;
+    }
+    if (held.key === 'egg') { this.spawnProjectile('egg', 18, 0); if (this.world.settings.mode === 'survival') this.consumeHeldOne(); return; }
+    if (held.key === 'wind_charge') { this.spawnProjectile('wind_charge', 18, 0); if (this.world.settings.mode === 'survival') this.consumeHeldOne(); return; }
 
     // Ender pearls blink the player to the open space on the targeted block face.
     if (held.key === 'ender_pearl' && this.targetHit) {
