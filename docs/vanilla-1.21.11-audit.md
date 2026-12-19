@@ -19,7 +19,7 @@ This is a **name-level parity audit**. A matching registry name does not prove t
 
 | Area | Vanilla data | Unstablecraft | Matching vanilla names | Missing |
 |---|---:|---:|---:|---:|
-| Block definitions | 1166 | 1182 | 1156 | 10 |
+| Block definitions | 1166 | 1182 | 1166 | 0 |
 | Item definitions (excluding air) | 1504 | 1625 | 1229 | 275 |
 | Recipe definitions | 1679 | 136 | Not directly comparable by ID | See output coverage |
 | Unique craftable output names | 885 | 119 | 85 | 800 |
@@ -28,7 +28,7 @@ Current Unstablecraft registry counts include custom content. Vanilla-name match
 
 ## Immediate findings
 
-1. The block registry now includes all 1166 vanilla block names represented by the audit's baseline list plus the previously matched entries, with 1182 total block definitions including custom blocks. Ten technical block identifiers (air variants and command/debug-only entries) are intentionally not modelled as ordinary placeable blocks.
+1. The block registry now includes all 1166 vanilla block names represented by the audit's baseline list plus the previously matched entries, with 1182 total block definitions including custom blocks. Technical identifiers such as command/debug blocks and portal blocks are registered with simplified placeholder visuals; their special vanilla behaviours are not implemented.
 2. The item registry now exposes 1625 unique item keys, including 1229 matches from the audit's non-restricted vanilla item baseline. Added families include food, materials, spawn eggs, boats, records, maps, and utility items. Weapon, combat, armour, potion, and explosive-related gaps remain intentionally unimplemented.
 3. The local recipe registry has 136 entries and 119 unique output keys. The vanilla data contains 1679 recipe definitions and 885 unique craftable output names; 800 vanilla output names are not produced by the local recipes.
 4. Weapon/explosive-related missing item and recipe names are included in the aggregate counts above but intentionally not itemized in this report.
@@ -55,7 +55,7 @@ Weapon-related additions and mechanics are deliberately not itemized or specifie
 
 ## Missing vanilla block names
 
-The following list is the original pre-expansion missing-name baseline. It is retained for traceability; most entries have since been added.
+The following list is the original pre-expansion missing-name baseline. All listed vanilla block names are now present in the registry; the list is retained for traceability.
 
 ```text
 acacia_button, acacia_door, acacia_fence, acacia_fence_gate, acacia_hanging_sign, acacia_leaves, acacia_log, acacia_planks, acacia_pressure_plate, acacia_sapling
